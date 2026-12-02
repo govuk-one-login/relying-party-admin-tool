@@ -261,10 +261,14 @@ export const integrationTest = test.extend<TestFixtures>({
 });
 
 integrationTest.beforeAll(async () => {
-  logger.info("Creating user permissions table");
-  await createUserPermissionsTable(dyanmoDbDocClient);
-  logger.info("Creating services table");
-  await createServicesTable(dyanmoDbDocClient);
+  try {
+    logger.info("Creating user permissions table");
+    await createUserPermissionsTable(dyanmoDbDocClient);
+    logger.info("Creating services table");
+    await createServicesTable(dyanmoDbDocClient);
+  } catch {
+    logger.info("Table alredy exists");
+  }
 });
 
 integrationTest.afterAll(async () => {
