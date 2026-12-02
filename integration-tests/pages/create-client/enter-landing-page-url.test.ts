@@ -4,59 +4,27 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: enter landing page url", () => {
   let token: string;
   let requestAgent: TestAgent;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
+  let serviceId: string;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    ({ serviceId } = await seedService());
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
+    const { createApp } = await import("../../../src/app.js");
+    requestAgent = request.agent(await createApp());
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
-
-      token = await getCsrfToken(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-          serviceId
-        )
-      );
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-    }
-  );
+    token = await getCsrfToken(
+      requestAgent,
+      getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
+        serviceId
+      )
+    );
+  });
 
   integrationTest("should return enter landing page url page", async () => {
     const res = await requestAgent.get(

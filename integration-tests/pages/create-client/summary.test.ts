@@ -4,14 +4,7 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 import { createTestApp } from "../../helpers/create-test-app.js";
 import {
   defaultBaseClientValues,
@@ -24,44 +17,19 @@ import {
 describe("Integration:: create client summary", () => {
   let token: string;
   let requestAgent: TestAgent;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
+  let serviceId: string;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    ({ serviceId } = await seedService());
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
+    const { createApp } = await import("../../../src/app.js");
+    requestAgent = request.agent(await createApp());
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
-
-      token = await getCsrfToken(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-      );
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-    }
-  );
+    token = await getCsrfToken(
+      requestAgent,
+      getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
+    );
+  });
 
   integrationTest("should return create client summary page", async () => {
     const res = await requestAgent.get(
@@ -587,18 +555,12 @@ describe("Integration:: create client summary", () => {
 
         identityVerificationSupportedToken = await getCsrfToken(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUMMARY,
-            existingService.serviceId
-          )
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
         );
 
         const res = await submitForm(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUMMARY,
-            existingService.serviceId
-          ),
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
           {
             _csrf: identityVerificationSupportedToken,
           }
@@ -628,18 +590,12 @@ describe("Integration:: create client summary", () => {
 
         identityVerificationSupportedToken = await getCsrfToken(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUMMARY,
-            existingService.serviceId
-          )
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
         );
 
         const res = await submitForm(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUMMARY,
-            existingService.serviceId
-          ),
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
           {
             _csrf: identityVerificationSupportedToken,
           }
@@ -667,27 +623,18 @@ describe("Integration:: create client summary", () => {
 
         identityVerificationSupportedToken = await getCsrfToken(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUMMARY,
-            existingService.serviceId
-          )
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
         );
 
         const res = await submitForm(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUMMARY,
-            existingService.serviceId
-          ),
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
           {
             _csrf: identityVerificationSupportedToken,
           }
         ).expect(
           "Location",
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SUCCESS,
-            existingService.serviceId
-          )
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
         );
         expect(res.statusCode).toBe(302);
 

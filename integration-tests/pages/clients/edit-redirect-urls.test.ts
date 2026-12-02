@@ -4,86 +4,33 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestClient,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 import { User } from "../../../src/models/user.js";
 import { UserPermission } from "../../../src/models/permissions.js";
 import { Relation } from "../../../src/models/relation.js";
 import { Service } from "../../../src/models/service.js";
-import { randomUUID } from "crypto";
 
 describe("Integration:: edit redirect urls", () => {
   let token: string;
   let requestAgent: TestAgent;
-  const existingUserId = randomUUID();
-  const existingUser: User = {
-    id: existingUserId,
-    name: "Test User",
-    email: "test@user.com",
-  };
-  const serviceId = randomUUID();
-  const clientId = randomUUID();
-  const existingRelation: Relation = {
-    userId: existingUserId,
-    object: `service:${serviceId}`,
-    relation: UserPermission.WRITER_INT,
-  };
-  const existingService: Service = {
-    serviceId: serviceId,
-    name: "Test service",
-  };
-  const existingClient = createTestClient(serviceId, clientId);
+  let serviceId: string;
+  let clientId: string;
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-      addClientsToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
-      await addClientsToDynamo([existingClient]);
+  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
+    ({ serviceId, clientId } = await seedServiceWithClient());
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
+    const { createApp } = await import("../../../src/app.js");
+    requestAgent = request.agent(await createApp());
 
-      token = await getCsrfToken(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
-        )
-      );
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-      deleteClientsFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-      await deleteClientsFromDynamo([existingClient]);
-    }
-  );
+    token = await getCsrfToken(
+      requestAgent,
+      getServicePaths(PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS, serviceId, clientId)
+    );
+  });
 
   integrationTest("should return edit redirect urls page", async () => {
     const res = await requestAgent.get(
-      getServicePaths(
-        PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-        existingService.serviceId,
-        existingClient.clientId
-      )
+      getServicePaths(PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS, serviceId, clientId)
     );
     expect(res.statusCode).toBe(200);
   });
@@ -95,8 +42,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           "redirect-urls": ["test-url.com"],
@@ -114,8 +61,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -138,8 +85,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -161,8 +108,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -186,8 +133,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -206,8 +153,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -217,11 +164,7 @@ describe("Integration:: edit redirect urls", () => {
       );
       expect(
         "Location",
-        getServicePaths(
-          PATH_NAMES.CLIENT,
-          existingService.serviceId,
-          existingClient.clientId
-        )
+        getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
       );
       expect(res.statusCode).toBe(302);
     }
@@ -234,8 +177,8 @@ describe("Integration:: edit redirect urls", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -244,11 +187,7 @@ describe("Integration:: edit redirect urls", () => {
         }
       ).expect(
         "Location",
-        getServicePaths(
-          PATH_NAMES.CLIENT,
-          existingService.serviceId,
-          existingClient.clientId
-        )
+        getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
       );
       expect(res.statusCode).toBe(302);
     }

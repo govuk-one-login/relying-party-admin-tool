@@ -4,67 +4,29 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestClient,
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit jar validation required", () => {
   let token: string;
   let requestAgent: TestAgent;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
-  const clientId = randomUUID();
+  let serviceId: string;
+  let clientId: string;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
-  const existingClient = createTestClient(serviceId, clientId);
+  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
+    ({ serviceId, clientId } = await seedServiceWithClient());
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-      addClientsToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
-      await addClientsToDynamo([existingClient]);
+    const { createApp } = await import("../../../src/app.js");
+    requestAgent = request.agent(await createApp());
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
-
-      token = await getCsrfToken(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          existingService.serviceId,
-          existingClient.clientId
-        )
-      );
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-      deleteClientsFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-      await deleteClientsFromDynamo([existingClient]);
-    }
-  );
+    token = await getCsrfToken(
+      requestAgent,
+      getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
+        serviceId,
+        clientId
+      )
+    );
+  });
 
   integrationTest(
     "should return edit jar validation required page",
@@ -72,8 +34,8 @@ describe("Integration:: edit jar validation required", () => {
       const res = await requestAgent.get(
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         )
       );
       expect(res.statusCode).toBe(200);
@@ -87,8 +49,8 @@ describe("Integration:: edit jar validation required", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           "jar-validation-required": "true",
@@ -106,8 +68,8 @@ describe("Integration:: edit jar validation required", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -128,8 +90,8 @@ describe("Integration:: edit jar validation required", () => {
         requestAgent,
         getServicePaths(
           PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          existingService.serviceId,
-          existingClient.clientId
+          serviceId,
+          clientId
         ),
         {
           _csrf: token,
@@ -137,11 +99,7 @@ describe("Integration:: edit jar validation required", () => {
         }
       ).expect(
         "Location",
-        getServicePaths(
-          PATH_NAMES.CLIENT,
-          existingService.serviceId,
-          existingClient.clientId
-        )
+        getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
       );
       expect(res.statusCode).toBe(302);
     }
