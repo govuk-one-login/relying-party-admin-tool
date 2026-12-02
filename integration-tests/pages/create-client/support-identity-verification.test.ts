@@ -1,4 +1,5 @@
 import request, { Response } from "supertest";
+import TestAgent from "supertest/lib/agent.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -10,11 +11,11 @@ import {
   testComponent,
 } from "../../helpers/helpers.js";
 import { randomUUID } from "crypto";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: support identity verification", () => {
   let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
+  let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
 
@@ -32,9 +33,8 @@ describe("Integration:: support identity verification", () => {
       await addUserRelationToDynamo(existingRelation);
       await addServiceToDynamo(existingService);
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
       await requestAgent
         .get(
@@ -59,10 +59,6 @@ describe("Integration:: support identity verification", () => {
       await deleteUserFromDynamo(existingUser);
       await deleteUserRelationFromDynamo(existingRelation);
       await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
     }
   );
 
@@ -167,28 +163,15 @@ describe("Integration:: support identity verification", () => {
   );
 
   describe("client secret is set", () => {
-    let clientSecretApp: any;
-    let clientSecretRequestAgent: any;
+    let clientSecretRequestAgent: TestAgent;
     let clientSecretToken: string | string[] | undefined;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            clientAuthenticationMethod: "CLIENT_SECRET",
-          };
-          return next();
-        }
+      clientSecretRequestAgent = request.agent(
+        await createTestApp({
+          newClientConfig: { clientAuthenticationMethod: "CLIENT_SECRET" },
+        })
       );
-
-      clientSecretApp = await (await import("../../../src/app.js")).createApp();
-
-      clientSecretRequestAgent = request.agent(clientSecretApp);
 
       await clientSecretRequestAgent
         .get(
@@ -201,12 +184,6 @@ describe("Integration:: support identity verification", () => {
           const $ = cheerio.load(res.text);
           clientSecretToken = $("[name=_csrf]").val();
         });
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      clientSecretApp = undefined;
     });
 
     integrationTest(

@@ -1,4 +1,5 @@
 import request, { Response } from "supertest";
+import TestAgent from "supertest/lib/agent.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -13,8 +14,7 @@ import { randomUUID } from "crypto";
 
 describe("Integration:: edit redirect urls", () => {
   let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
+  let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
 
@@ -32,9 +32,8 @@ describe("Integration:: edit redirect urls", () => {
       await addUserRelationToDynamo(existingRelation);
       await addServiceToDynamo(existingService);
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
       await requestAgent
         .get(
@@ -59,10 +58,6 @@ describe("Integration:: edit redirect urls", () => {
       await deleteUserFromDynamo(existingUser);
       await deleteUserRelationFromDynamo(existingRelation);
       await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
     }
   );
 
@@ -174,9 +169,7 @@ describe("Integration:: edit redirect urls", () => {
           action: "add",
           "redirect-url-input": "http://url.com",
         });
-      expect(res.req.path).toBe(
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId)
-      );
+      expect(res.statusCode).toBe(200);
     }
   );
 

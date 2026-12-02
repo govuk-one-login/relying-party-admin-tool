@@ -8,10 +8,9 @@ import {
   getServicePaths,
 } from "../../helpers/helpers.js";
 import { randomUUID } from "crypto";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: create client success", () => {
-  let app: any;
-  let requestAgent: any;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
   const clientId = randomUUID();
@@ -32,11 +31,6 @@ describe("Integration:: create client success", () => {
     }
   );
 
-  integrationTest.beforeEach(async () => {
-    vi.restoreAllMocks();
-    vi.resetModules();
-  });
-
   integrationTest.afterAll(
     async ({
       deleteUserFromDynamo,
@@ -46,28 +40,13 @@ describe("Integration:: create client success", () => {
       await deleteUserFromDynamo(existingUser);
       await deleteUserRelationFromDynamo(existingRelation);
       await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
     }
   );
 
   integrationTest("should return create client success page", async () => {
-    const noCacheMiddleware =
-      await import("../../../src/middleware/no-cache-middleware.js");
-    vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-      async (req: any, res: any, next: any): Promise<void> => {
-        req.session.newClientConfig = {
-          clientId,
-        };
-        return next();
-      }
+    const requestAgent = request.agent(
+      await createTestApp({ newClientConfig: { clientId } })
     );
-
-    app = await (await import("../../../src/app.js")).createApp();
-
-    requestAgent = request.agent(app);
 
     const res = await requestAgent.get(
       getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
@@ -78,9 +57,7 @@ describe("Integration:: create client success", () => {
   integrationTest(
     "should redirect to 500 when clientId is not present",
     async () => {
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
+      const requestAgent = request.agent(await createTestApp());
 
       const res = await requestAgent
         .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId))

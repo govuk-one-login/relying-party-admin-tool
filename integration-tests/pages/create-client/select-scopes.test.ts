@@ -1,4 +1,5 @@
 import request, { Response } from "supertest";
+import TestAgent from "supertest/lib/agent.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -13,8 +14,7 @@ import { randomUUID } from "crypto";
 
 describe("Integration:: select scopes", () => {
   let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
+  let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
 
@@ -32,9 +32,8 @@ describe("Integration:: select scopes", () => {
       await addUserRelationToDynamo(existingRelation);
       await addServiceToDynamo(existingService);
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
       await requestAgent
         .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_SCOPES, serviceId))
@@ -54,10 +53,6 @@ describe("Integration:: select scopes", () => {
       await deleteUserFromDynamo(existingUser);
       await deleteUserRelationFromDynamo(existingRelation);
       await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
     }
   );
 

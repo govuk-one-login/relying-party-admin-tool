@@ -1,4 +1,5 @@
 import request, { Response } from "supertest";
+import TestAgent from "supertest/lib/agent.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -10,6 +11,7 @@ import {
   testComponent,
 } from "../../helpers/helpers.js";
 import { randomUUID } from "crypto";
+import { createTestApp } from "../../helpers/create-test-app.js";
 import {
   defaultBaseClientValues,
   defaultClientSecretClientValues,
@@ -20,8 +22,7 @@ import {
 
 describe("Integration:: create client summary", () => {
   let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
+  let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
 
@@ -39,9 +40,8 @@ describe("Integration:: create client summary", () => {
       await addUserRelationToDynamo(existingRelation);
       await addServiceToDynamo(existingService);
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
       await requestAgent
         .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -61,10 +61,6 @@ describe("Integration:: create client summary", () => {
       await deleteUserFromDynamo(existingUser);
       await deleteUserRelationFromDynamo(existingRelation);
       await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
     }
   );
 
@@ -120,38 +116,19 @@ describe("Integration:: create client summary", () => {
   );
 
   describe("jwks url validation", () => {
-    let jwksUrlApp: any;
-    let jwksUrlRequestAgent: any;
+    let jwksUrlRequestAgent: TestAgent;
     let jwksUrlToken: string | string[] | undefined;
-
-    integrationTest.beforeEach(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      jwksUrlApp = undefined;
-    });
 
     integrationTest(
       "should fail validation when client authentication method is JWKS and empty jwks endpoint",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        jwksUrlRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "JWKS",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        jwksUrlApp = await (await import("../../../src/app.js")).createApp();
-
-        jwksUrlRequestAgent = request.agent(jwksUrlApp);
 
         await jwksUrlRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -177,22 +154,15 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should fail validation when client token authentication method is not private_key_jwt",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        jwksUrlRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "JWKS",
               jwksURL: "https://url.com",
               clientTokenAuthenticationMethod: "client_secret_post",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        jwksUrlApp = await (await import("../../../src/app.js")).createApp();
-
-        jwksUrlRequestAgent = request.agent(jwksUrlApp);
 
         await jwksUrlRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -218,21 +188,14 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should fail validation when client token authentication method is empty",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        jwksUrlRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "JWKS",
               jwksURL: "https://url.com",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        jwksUrlApp = await (await import("../../../src/app.js")).createApp();
-
-        jwksUrlRequestAgent = request.agent(jwksUrlApp);
 
         await jwksUrlRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -258,24 +221,17 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should pass validation when client authentication method is JWKS and valid url",
       async ({ getAllClientsByServiceId }) => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        jwksUrlRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationNotSupportedClientValues,
               clientAuthenticationMethod: "JWKS",
               jwksURL: "https://url.com",
               clientTokenAuthenticationMethod: "private_key_jwt",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        jwksUrlApp = await (await import("../../../src/app.js")).createApp();
-
-        jwksUrlRequestAgent = request.agent(jwksUrlApp);
 
         await jwksUrlRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -313,38 +269,19 @@ describe("Integration:: create client summary", () => {
   });
 
   describe("public key validation", () => {
-    let publicKeyApp: any;
-    let publicKeyRequestAgent: any;
+    let publicKeyRequestAgent: TestAgent;
     let publicKeyToken: string | string[] | undefined;
-
-    integrationTest.beforeEach(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      publicKeyApp = undefined;
-    });
 
     integrationTest(
       "should fail validation when client authentication method is STATIC and empty public key",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        publicKeyRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "STATIC",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        publicKeyApp = await (await import("../../../src/app.js")).createApp();
-
-        publicKeyRequestAgent = request.agent(publicKeyApp);
 
         await publicKeyRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -373,22 +310,15 @@ describe("Integration:: create client summary", () => {
         const validPublicKey =
           "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAluh9PbrQX91wl58R5QBG\n4SYgzR4ZlOL1Fj232nkLrLi/iLCWGLeL9Uil884zb3GcMY7wPhP5HbzXYSM9zxAr\nRdQ94s0mEi6v5Kuz07hF1UBMOCDrGRjSfFGQXx51ZXW8tqPTi6kR1U6F3CC7Qu1B\ny7cQDU6t6dBntEmSHK4mgbEnqL+6+tk/YLQtNZ3+E2HpOPaZIaRcVLpzATTrIqyI\nH5YhK2dQFhau04zPMAc/MLF8mQ1cMtYAbxopY91CsOVcmdni4cZYjquCP+Sx0dGK\nmBL3MQhqiWdmXyFlo1NKyHxn9/5zOP5lAi05dHgqjUC7AoF4nKedq0UbH2uxL72b\nrwIDAQAB\n-----END PUBLIC KEY-----"; // pragma: allowlist secret
 
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        publicKeyRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "STATIC",
               publicKey: validPublicKey,
               clientTokenAuthenticationMethod: "client_secret_post",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        publicKeyApp = await (await import("../../../src/app.js")).createApp();
-
-        publicKeyRequestAgent = request.agent(publicKeyApp);
 
         await publicKeyRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -417,21 +347,14 @@ describe("Integration:: create client summary", () => {
         const validPublicKey =
           "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAluh9PbrQX91wl58R5QBG\n4SYgzR4ZlOL1Fj232nkLrLi/iLCWGLeL9Uil884zb3GcMY7wPhP5HbzXYSM9zxAr\nRdQ94s0mEi6v5Kuz07hF1UBMOCDrGRjSfFGQXx51ZXW8tqPTi6kR1U6F3CC7Qu1B\ny7cQDU6t6dBntEmSHK4mgbEnqL+6+tk/YLQtNZ3+E2HpOPaZIaRcVLpzATTrIqyI\nH5YhK2dQFhau04zPMAc/MLF8mQ1cMtYAbxopY91CsOVcmdni4cZYjquCP+Sx0dGK\nmBL3MQhqiWdmXyFlo1NKyHxn9/5zOP5lAi05dHgqjUC7AoF4nKedq0UbH2uxL72b\nrwIDAQAB\n-----END PUBLIC KEY-----"; // pragma: allowlist secret
 
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        publicKeyRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "STATIC",
               publicKey: validPublicKey,
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        publicKeyApp = await (await import("../../../src/app.js")).createApp();
-
-        publicKeyRequestAgent = request.agent(publicKeyApp);
 
         await publicKeyRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -460,24 +383,17 @@ describe("Integration:: create client summary", () => {
         const validPublicKey =
           "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAluh9PbrQX91wl58R5QBG\n4SYgzR4ZlOL1Fj232nkLrLi/iLCWGLeL9Uil884zb3GcMY7wPhP5HbzXYSM9zxAr\nRdQ94s0mEi6v5Kuz07hF1UBMOCDrGRjSfFGQXx51ZXW8tqPTi6kR1U6F3CC7Qu1B\ny7cQDU6t6dBntEmSHK4mgbEnqL+6+tk/YLQtNZ3+E2HpOPaZIaRcVLpzATTrIqyI\nH5YhK2dQFhau04zPMAc/MLF8mQ1cMtYAbxopY91CsOVcmdni4cZYjquCP+Sx0dGK\nmBL3MQhqiWdmXyFlo1NKyHxn9/5zOP5lAi05dHgqjUC7AoF4nKedq0UbH2uxL72b\nrwIDAQAB\n-----END PUBLIC KEY-----"; // pragma: allowlist secret
 
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        publicKeyRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationNotSupportedClientValues,
               clientAuthenticationMethod: "STATIC",
               publicKey: validPublicKey,
               clientTokenAuthenticationMethod: "private_key_jwt",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        publicKeyApp = await (await import("../../../src/app.js")).createApp();
-
-        publicKeyRequestAgent = request.agent(publicKeyApp);
 
         await publicKeyRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -515,40 +431,19 @@ describe("Integration:: create client summary", () => {
   });
 
   describe("client secret validation", () => {
-    let clientSecretApp: any;
-    let clientSecretRequestAgent: any;
+    let clientSecretRequestAgent: TestAgent;
     let clientSecretToken: string | string[] | undefined;
-
-    integrationTest.beforeEach(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      clientSecretApp = undefined;
-    });
 
     integrationTest(
       "should fail validation when client authentication method is CLIENT_SECRET and empty client secret",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        clientSecretRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "CLIENT_SECRET",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        clientSecretApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        clientSecretRequestAgent = request.agent(clientSecretApp);
 
         await clientSecretRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -574,24 +469,15 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should fail validation when client token authentication method is not client_secret_post",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        clientSecretRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "CLIENT_SECRET",
               clientSecret: "client-secret", // pragma: allowlist secret
               clientTokenAuthenticationMethod: "private_key_jwt",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        clientSecretApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        clientSecretRequestAgent = request.agent(clientSecretApp);
 
         await clientSecretRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -617,23 +503,14 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should fail validation when client token authentication method is empty",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        clientSecretRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               clientAuthenticationMethod: "CLIENT_SECRET",
               clientSecret: "client-secret", // pragma: allowlist secret
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        clientSecretApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        clientSecretRequestAgent = request.agent(clientSecretApp);
 
         await clientSecretRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -659,26 +536,17 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should pass validation when client authentication method is CLIENT_SECRET and valid client secret",
       async ({ getAllClientsByServiceId }) => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        clientSecretRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationNotSupportedClientValues,
               clientAuthenticationMethod: "CLIENT_SECRET",
               clientSecret: "client-secret", // pragma: allowlist secret
               clientTokenAuthenticationMethod: "client_secret_post",
-            };
-            return next();
-          }
+            },
+          })
         );
-
-        clientSecretApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        clientSecretRequestAgent = request.agent(clientSecretApp);
 
         await clientSecretRequestAgent
           .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId))
@@ -716,43 +584,20 @@ describe("Integration:: create client summary", () => {
   });
 
   describe("identity verification supported", () => {
-    let identityVerificationSupportedApp: any;
-    let identityVerificationSupportedRequestAgent: any;
+    let identityVerificationSupportedRequestAgent: TestAgent;
     let identityVerificationSupportedToken: string | string[] | undefined;
-
-    integrationTest.beforeEach(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      identityVerificationSupportedApp = undefined;
-    });
 
     integrationTest(
       "should fail validation when client authentication method is CLIENT_SECRET",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        identityVerificationSupportedRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationSupportedClientValues,
               ...defaultClientSecretClientValues,
-            };
-            return next();
-          }
-        );
-
-        identityVerificationSupportedApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        identityVerificationSupportedRequestAgent = request.agent(
-          identityVerificationSupportedApp
+            },
+          })
         );
 
         await identityVerificationSupportedRequestAgent
@@ -789,27 +634,16 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should fail validation when client level of confidence is not selected",
       async () => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        identityVerificationSupportedRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultJWKSClientValues,
               isIdentityVerificationSupported: true,
               claims: [],
               landingPageUrl: "https://test.com/landing-page",
-            };
-            return next();
-          }
-        );
-
-        identityVerificationSupportedApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        identityVerificationSupportedRequestAgent = request.agent(
-          identityVerificationSupportedApp
+            },
+          })
         );
 
         await identityVerificationSupportedRequestAgent
@@ -846,25 +680,14 @@ describe("Integration:: create client summary", () => {
     integrationTest(
       "should pass validation with valid config",
       async ({ getAllClientsByServiceId }) => {
-        const noCacheMiddleware =
-          await import("../../../src/middleware/no-cache-middleware.js");
-        vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-          async (req: any, res: any, next: any): Promise<void> => {
-            req.session.newClientConfig = {
+        identityVerificationSupportedRequestAgent = request.agent(
+          await createTestApp({
+            newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationSupportedClientValues,
               ...defaultJWKSClientValues,
-            };
-            return next();
-          }
-        );
-
-        identityVerificationSupportedApp = await (
-          await import("../../../src/app.js")
-        ).createApp();
-
-        identityVerificationSupportedRequestAgent = request.agent(
-          identityVerificationSupportedApp
+            },
+          })
         );
 
         await identityVerificationSupportedRequestAgent
