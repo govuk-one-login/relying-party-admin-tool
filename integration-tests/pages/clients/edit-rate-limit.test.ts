@@ -7,6 +7,7 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit rate limit", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
@@ -14,33 +15,29 @@ describe("Integration:: edit rate limit", () => {
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
     ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(
+      PATH_NAMES.CLIENT_EDIT_RATE_LIMIT,
+      serviceId,
+      clientId
+    );
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_RATE_LIMIT, serviceId, clientId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return edit rate limit page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_RATE_LIMIT, serviceId, clientId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_RATE_LIMIT, serviceId, clientId),
-        {
-          "rate-limit": "http://url.com",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "rate-limit": "http://url.com",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -49,14 +46,10 @@ describe("Integration:: edit rate limit", () => {
   integrationTest(
     "should return validation error when rate limit is negative",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_RATE_LIMIT, serviceId, clientId),
-        {
-          _csrf: token,
-          "rate-limit": "-1",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "rate-limit": "-1",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("rate-limit-error")).text()).toContain(
         "Rate limit must be a positive number"
@@ -68,14 +61,10 @@ describe("Integration:: edit rate limit", () => {
   integrationTest(
     "should return validation error when rate limit is above the max limit",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_RATE_LIMIT, serviceId, clientId),
-        {
-          _csrf: token,
-          "rate-limit": "51",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "rate-limit": "51",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("rate-limit-error")).text()).toContain(
         "Rate limit must be below the max limit of 50"
@@ -87,14 +76,10 @@ describe("Integration:: edit rate limit", () => {
   integrationTest(
     "should redirect to /clients with valid rate limit",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_RATE_LIMIT, serviceId, clientId),
-        {
-          _csrf: token,
-          "rate-limit": "1",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "rate-limit": "1",
+      });
       expect(
         "Location",
         getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)

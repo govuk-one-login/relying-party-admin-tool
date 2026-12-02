@@ -7,48 +7,35 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: enter landing page url", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
     ({ serviceId } = await seedService());
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
+      serviceId
+    );
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(
-        PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-        serviceId
-      )
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return enter landing page url page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(
-        PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-        serviceId
-      )
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-          serviceId
-        ),
-        {
-          "landing-page-url": "http://url.com",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "landing-page-url": "http://url.com",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -57,17 +44,10 @@ describe("Integration:: enter landing page url", () => {
   integrationTest(
     "should fail validation when landing page url is not a URL",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-          serviceId
-        ),
-        {
-          _csrf: token,
-          "landing-page-url": "not-a-url",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "landing-page-url": "not-a-url",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("landing-page-url-error")).text()).toContain(
         "Your landing page URL must be a valid URL"
@@ -79,17 +59,10 @@ describe("Integration:: enter landing page url", () => {
   integrationTest(
     "should redirect to /levels-of-confidence with a valid url",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-          serviceId
-        ),
-        {
-          _csrf: token,
-          "landing-page-url": "http://url.com",
-        }
-      ).expect(
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "landing-page-url": "http://url.com",
+      }).expect(
         "Location",
         getServicePaths(
           PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,

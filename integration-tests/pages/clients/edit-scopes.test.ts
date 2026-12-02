@@ -7,6 +7,7 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit scopes", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
@@ -14,20 +15,16 @@ describe("Integration:: edit scopes", () => {
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
     ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId, clientId);
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId, clientId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return edit scopes page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId, clientId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
@@ -49,14 +46,10 @@ describe("Integration:: edit scopes", () => {
   integrationTest(
     "should return validation error when scopes has an invalid scope",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId, clientId),
-        {
-          _csrf: token,
-          "selected-scopes": "invalid-scope",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "selected-scopes": "invalid-scope",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("selected-scopes-error")).text()).toContain(
         'Invalid scope provided: "invalid-scope"'
@@ -66,14 +59,10 @@ describe("Integration:: edit scopes", () => {
   );
 
   integrationTest("should redirect to /clients with valid scope", async () => {
-    const res = await submitForm(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId, clientId),
-      {
-        _csrf: token,
-        "selected-scopes": ["email", "am"],
-      }
-    );
+    const res = await submitForm(requestAgent, path, {
+      _csrf: token,
+      "selected-scopes": ["email", "am"],
+    });
     expect("Location", getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId));
     expect(res.statusCode).toBe(302);
   });

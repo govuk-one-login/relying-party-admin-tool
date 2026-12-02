@@ -7,6 +7,7 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit is active", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
@@ -14,33 +15,29 @@ describe("Integration:: edit is active", () => {
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
     ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(
+      PATH_NAMES.CLIENT_EDIT_IS_ACTIVE,
+      serviceId,
+      clientId
+    );
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_IS_ACTIVE, serviceId, clientId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return edit is active page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_IS_ACTIVE, serviceId, clientId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_IS_ACTIVE, serviceId, clientId),
-        {
-          "is-active": "true",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "is-active": "true",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -49,13 +46,9 @@ describe("Integration:: edit is active", () => {
   integrationTest(
     "should return validation error when is active is empty",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_IS_ACTIVE, serviceId, clientId),
-        {
-          _csrf: token,
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("is-active-error")).text()).toContain(
         "Select an option"
@@ -67,14 +60,10 @@ describe("Integration:: edit is active", () => {
   integrationTest(
     "should redirect to /clients when valid is active option",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_IS_ACTIVE, serviceId, clientId),
-        {
-          _csrf: token,
-          "is-active": "true",
-        }
-      ).expect(
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "is-active": "true",
+      }).expect(
         "Location",
         getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
       );

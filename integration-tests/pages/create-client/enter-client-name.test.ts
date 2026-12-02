@@ -7,39 +7,35 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: enter client name", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
     ({ serviceId } = await seedService());
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME,
+      serviceId
+    );
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return enter client name page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId),
-        {
-          name: "Test Client",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        name: "Test Client",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -48,14 +44,10 @@ describe("Integration:: enter client name", () => {
   integrationTest(
     "should fail validation when name begins with a colon",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId),
-        {
-          _csrf: token,
-          "client-name": ":my client",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "client-name": ":my client",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("client-name-error")).text()).toContain(
         "Your client name cannot start with ':'"
@@ -67,14 +59,10 @@ describe("Integration:: enter client name", () => {
   integrationTest(
     "should redirect to /select-client-authentication-method when client name is valid",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId),
-        {
-          _csrf: token,
-          "client-name": "my client",
-        }
-      ).expect(
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "client-name": "my client",
+      }).expect(
         "Location",
         getServicePaths(
           PATH_NAMES.CREATE_CLIENT_SELECT_CLIENT_AUTHENTICATION,
