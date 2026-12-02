@@ -23,10 +23,8 @@ export interface TestFixtures {
   deleteUserFromDynamo: (user: User) => Promise<void>;
   addUserRelationToDynamo: (relation: Relation) => Promise<void>;
   userPermissionExistsInDynamo: (relation: Relation) => Promise<boolean>;
-  deleteUserRelationFromDynamo: (relation: Relation) => Promise<void>;
   addServiceToDynamo: (service: Service) => Promise<void>;
   getServiceFromDynamo: (serviceId: string) => Promise<any>;
-  deleteServiceFromDynamo: (service: Service) => Promise<void>;
   addClientsToDynamo: (clients: ClientServiceSummary[]) => Promise<void>;
   getClientFromDynamo: (
     serviceId: string,
@@ -37,7 +35,6 @@ export interface TestFixtures {
     serviceId: string,
     env: "production" | "integration"
   ) => Promise<ClientSummary[]>;
-  deleteClientsFromDynamo: (clients: ClientServiceSummary[]) => Promise<void>;
   seedService: () => Promise<{ serviceId: string }>;
   seedServiceWithClient: () => Promise<{ serviceId: string; clientId: string }>;
 }
@@ -133,21 +130,6 @@ export const integrationTest = test.extend<TestFixtures>({
     });
   },
 
-  deleteUserRelationFromDynamo: [
-    async ({}, use) => {
-      await use(async (relation: Relation) => {
-        await dyanmoDbDocClient.delete({
-          TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
-          Key: {
-            subject: `user:${relation.userId}`,
-            sk: `relation#${relation.object}#${relation.relation}`,
-          },
-        });
-      });
-    },
-    { scope: "file" },
-  ],
-
   addServiceToDynamo: [
     async ({}, use) => {
       await use(async (service: Service) => {
@@ -174,21 +156,6 @@ export const integrationTest = test.extend<TestFixtures>({
       ).Item;
     });
   },
-
-  deleteServiceFromDynamo: [
-    async ({}, use) => {
-      await use(async (service: Service) => {
-        await dyanmoDbDocClient.delete({
-          TableName: `${process.env.VITEST_WORKER_ID}-services`,
-          Key: {
-            serviceId: service.serviceId,
-            sk: "service",
-          },
-        });
-      });
-    },
-    { scope: "file" },
-  ],
 
   addClientsToDynamo: [
     async ({}, use) => {
@@ -262,22 +229,6 @@ export const integrationTest = test.extend<TestFixtures>({
     });
   },
 
-  deleteClientsFromDynamo: [
-    async ({}, use) => {
-      await use(async (clients: ClientServiceSummary[]) => {
-        for (const client of clients) {
-          await dyanmoDbDocClient.delete({
-            TableName: `${process.env.VITEST_WORKER_ID}-services`,
-            Key: {
-              serviceId: client.serviceId,
-              sk: `client#${client.env}#${client.clientId}`,
-            },
-          });
-        }
-      });
-    },
-    { scope: "file" },
-  ],
   seedService: [
     async ({ addServiceToDynamo }, use) => {
       await use(async () => {
