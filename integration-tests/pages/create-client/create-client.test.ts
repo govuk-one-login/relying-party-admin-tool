@@ -18,7 +18,9 @@ describe("Integration:: create client", () => {
       await seedUserRelation(serviceId, userId);
       path = getServicePaths(PATH_NAMES.CREATE_CLIENT, serviceId);
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

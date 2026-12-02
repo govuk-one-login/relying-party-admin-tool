@@ -16,9 +16,16 @@ describe("Integration:: edit support identity verification", () => {
   integrationTest.beforeAll(
     async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
       const { serviceId, clientId } = await seedServiceWithClient();
-      requestAgent = request.agent(await createTestApp());
       const { userId } = await seedUser();
       await seedUserRelation(serviceId, userId);
+
+      requestAgent = request.agent(
+        await createTestApp({
+          isAuthenticated: true,
+          userId,
+        })
+      );
+
       path = getServicePaths(
         PATH_NAMES.CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
         serviceId,

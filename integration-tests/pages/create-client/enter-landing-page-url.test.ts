@@ -27,7 +27,9 @@ describe("Integration:: enter landing page url", () => {
         serviceId
       );
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

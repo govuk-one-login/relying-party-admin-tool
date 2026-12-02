@@ -24,7 +24,9 @@ describe("Integration:: edit client name", () => {
       );
       nextPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

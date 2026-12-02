@@ -21,7 +21,9 @@ describe("Integration:: edit claims", () => {
       path = getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_CLAIMS, serviceId);
       nextPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

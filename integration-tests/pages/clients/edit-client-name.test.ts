@@ -23,7 +23,9 @@ describe("Integration:: edit client name", () => {
         clientId
       );
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

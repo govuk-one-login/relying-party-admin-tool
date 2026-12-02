@@ -17,7 +17,9 @@ describe("Integration:: services router tests", () => {
       const { userId } = await seedUser();
       await seedUserRelation(serviceId, userId);
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
     }
   );
 

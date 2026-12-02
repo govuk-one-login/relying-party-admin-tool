@@ -18,6 +18,7 @@ describe("Integration:: edit landing page url", () => {
       const { serviceId, clientId } = await seedServiceWithClient();
       const { userId } = await seedUser();
       await seedUserRelation(serviceId, userId);
+
       path = getServicePaths(
         PATH_NAMES.CREATE_CLIENT_EDIT_LANDING_PAGE_URL,
         serviceId,
@@ -28,7 +29,14 @@ describe("Integration:: edit landing page url", () => {
         serviceId,
         clientId
       );
-      requestAgent = request.agent(await createTestApp());
+
+      requestAgent = request.agent(
+        await createTestApp({
+          isAuthenticated: true,
+          userId,
+        })
+      );
+
       token = await getCsrfToken(requestAgent, path);
     }
   );

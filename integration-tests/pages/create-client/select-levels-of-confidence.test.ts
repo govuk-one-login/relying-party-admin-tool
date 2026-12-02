@@ -9,13 +9,14 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select levels of confidence", () => {
   let requestAgent: TestAgent;
+  let userId: string;
   let path: string;
   let summaryPath: string;
 
   integrationTest.beforeAll(
     async ({ seedService, seedUser, seedUserRelation }) => {
       const { serviceId } = await seedService();
-      const { userId } = await seedUser();
+      ({ userId } = await seedUser());
       await seedUserRelation(serviceId, userId);
       path = getServicePaths(
         PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
@@ -26,7 +27,9 @@ describe("Integration:: select levels of confidence", () => {
         serviceId
       );
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
     }
   );
 
@@ -56,6 +59,8 @@ describe("Integration:: select levels of confidence", () => {
     integrationTest.beforeAll(async () => {
       agent = request.agent(
         await createTestApp({
+          isAuthenticated: true,
+          userId,
           newClientConfig: { isIdentityVerificationSupported: true },
         })
       );
@@ -93,6 +98,8 @@ describe("Integration:: select levels of confidence", () => {
     integrationTest.beforeAll(async () => {
       agent = request.agent(
         await createTestApp({
+          isAuthenticated: true,
+          userId,
           newClientConfig: { isIdentityVerificationSupported: false },
         })
       );

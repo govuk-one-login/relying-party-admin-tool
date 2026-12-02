@@ -25,7 +25,9 @@ describe("Integration:: edit rate limit", () => {
       );
       nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-      requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }
