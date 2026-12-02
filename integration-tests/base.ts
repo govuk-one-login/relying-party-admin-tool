@@ -281,8 +281,6 @@ integrationTest.beforeAll(async () => {
   await createUserPermissionsTable(dyanmoDbDocClient);
   logger.info("Creating services table");
   await createServicesTable(dyanmoDbDocClient);
-  logger.info("Creating session table");
-  await createSessionTable(dyanmoDbDocClient);
 });
 
 integrationTest.afterAll(async () => {
@@ -291,8 +289,6 @@ integrationTest.afterAll(async () => {
     await deleteUserPermissionsTable(dyanmoDbDocClient);
     logger.info("Deleting services table");
     await deleteServicesTable(dyanmoDbDocClient);
-    logger.info("Deleting session table");
-    await deleteSessionTable(dyanmoDbDocClient);
   } catch {
     logger.info("Table does not exist");
   }
@@ -365,34 +361,6 @@ const createServicesTable = async (dynamoClient: DynamoDBClient) => {
 const deleteServicesTable = async (dynamoClient: DynamoDBClient) => {
   const command = new DeleteTableCommand({
     TableName: `${process.env.VITEST_WORKER_ID}-services`,
-  });
-
-  await dynamoClient.send(command);
-};
-
-const createSessionTable = async (dynamoClient: DynamoDBClient) => {
-  const command = new CreateTableCommand({
-    TableName: `${process.env.VITEST_WORKER_ID}-frontend-sessions`,
-    AttributeDefinitions: [
-      {
-        AttributeName: "id",
-        AttributeType: "S",
-      },
-    ],
-    KeySchema: [
-      {
-        AttributeName: "id",
-        KeyType: "HASH",
-      },
-    ],
-    BillingMode: "PAY_PER_REQUEST",
-  });
-  await dynamoClient.send(command);
-};
-
-const deleteSessionTable = async (dynamoClient: DynamoDBClient) => {
-  const command = new DeleteTableCommand({
-    TableName: `${process.env.VITEST_WORKER_ID}-frontend-sessions`,
   });
 
   await dynamoClient.send(command);
