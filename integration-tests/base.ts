@@ -12,6 +12,8 @@ import { logger } from "../src/utils/logger.js";
 import { Service } from "../src/models/service.js";
 import { Relation } from "../src/models/relation.js";
 import { ClientServiceSummary, ClientSummary } from "../src/models/client.js";
+import { randomUUID } from "crypto";
+import { createTestClient, createTestService } from "./helpers/helpers.js";
 
 export interface TestFixtures {
   addUserToDynamo: (user: User) => Promise<void>;
@@ -36,6 +38,8 @@ export interface TestFixtures {
     env: "production" | "integration"
   ) => Promise<ClientSummary[]>;
   deleteClientsFromDynamo: (clients: ClientServiceSummary[]) => Promise<void>;
+  seedService: () => Promise<{ serviceId: string }>;
+  seedServiceWithClient: () => Promise<{ serviceId: string; clientId: string }>;
 }
 
 const dyanmoDbDocClient = DynamoDBDocument.from(
@@ -270,6 +274,27 @@ export const integrationTest = test.extend<TestFixtures>({
             },
           });
         }
+      });
+    },
+    { scope: "file" },
+  ],
+  seedService: [
+    async ({ addServiceToDynamo }, use) => {
+      await use(async () => {
+        const serviceId = randomUUID();
+        await addServiceToDynamo(createTestService(serviceId));
+        return { serviceId };
+      });
+    },
+    { scope: "file" },
+  ],
+  seedServiceWithClient: [
+    async ({ seedService, addClientsToDynamo }, use) => {
+      await use(async () => {
+        const { serviceId } = await seedService();
+        const clientId = randomUUID();
+        await addClientsToDynamo([createTestClient(serviceId, clientId)]);
+        return { serviceId, clientId };
       });
     },
     { scope: "file" },
