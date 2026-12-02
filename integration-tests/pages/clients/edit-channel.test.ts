@@ -7,6 +7,7 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit channel", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
@@ -14,20 +15,16 @@ describe("Integration:: edit channel", () => {
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
     ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId);
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return edit channel page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
@@ -49,13 +46,9 @@ describe("Integration:: edit channel", () => {
   integrationTest(
     "should return validation error when channel is empty",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId),
-        {
-          _csrf: token,
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("channel-error")).text()).toContain(
         "Channel is required"
@@ -67,14 +60,10 @@ describe("Integration:: edit channel", () => {
   integrationTest(
     "should return validation error when channel is an invalid channel",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId),
-        {
-          _csrf: token,
-          channel: "invalid-channel",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        channel: "invalid-channel",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("channel-error")).text()).toContain(
         'Invalid channel provided: "invalid-channel"'
@@ -86,14 +75,10 @@ describe("Integration:: edit channel", () => {
   integrationTest(
     "should redirect to /clients when valid channel",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId),
-        {
-          _csrf: token,
-          channel: "web",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        channel: "web",
+      });
       expect(
         "Location",
         getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)

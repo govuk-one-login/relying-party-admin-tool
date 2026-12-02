@@ -7,6 +7,7 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit backchannel logout url", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
@@ -14,30 +15,22 @@ describe("Integration:: edit backchannel logout url", () => {
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
     ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(
+      PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
+      serviceId,
+      clientId
+    );
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(
-        PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-        serviceId,
-        clientId
-      )
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest(
     "should return edit backchannel logout url page",
     async () => {
-      const res = await requestAgent.get(
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-          serviceId,
-          clientId
-        )
-      );
+      const res = await requestAgent.get(path);
       expect(res.statusCode).toBe(200);
     }
   );
@@ -45,17 +38,9 @@ describe("Integration:: edit backchannel logout url", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-          serviceId,
-          clientId
-        ),
-        {
-          "backchannel-logout-url": "http://url.com",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "backchannel-logout-url": "http://url.com",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -64,18 +49,10 @@ describe("Integration:: edit backchannel logout url", () => {
   integrationTest(
     "should return validation error when url is not a valid url",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-          serviceId,
-          clientId
-        ),
-        {
-          _csrf: token,
-          "backchannel-logout-url": "not-a-url",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "backchannel-logout-url": "not-a-url",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("backchannel-logout-url-error")).text()).toContain(
         "Your backchannel logout URL must be a valid URL"
@@ -87,18 +64,10 @@ describe("Integration:: edit backchannel logout url", () => {
   integrationTest(
     "should redirect to /clients when valid backchannel url",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-          serviceId,
-          clientId
-        ),
-        {
-          _csrf: token,
-          "backchannel-logout-url": "http://url.com",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "backchannel-logout-url": "http://url.com",
+      });
       expect("Location", getServicePaths(PATH_NAMES.CLIENT));
       expect(res.statusCode).toBe(302);
     }
@@ -107,17 +76,9 @@ describe("Integration:: edit backchannel logout url", () => {
   integrationTest(
     "should redirect to /clients when backchannel url is empty",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-          serviceId,
-          clientId
-        ),
-        {
-          _csrf: token,
-        }
-      ).expect(
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      }).expect(
         "Location",
         getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
       );

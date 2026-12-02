@@ -9,10 +9,16 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select levels of confidence", () => {
   let requestAgent: TestAgent;
-  let serviceId: string;
+  let path: string;
+  let summaryPath: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
+      serviceId
+    );
+    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
@@ -21,12 +27,7 @@ describe("Integration:: select levels of confidence", () => {
   integrationTest(
     "should return select levels of confidence page",
     async () => {
-      const res = await requestAgent.get(
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-          serviceId
-        )
-      );
+      const res = await requestAgent.get(path);
       expect(res.statusCode).toBe(200);
     }
   );
@@ -34,54 +35,31 @@ describe("Integration:: select levels of confidence", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-          serviceId
-        ),
-        {
-          "selected-loc": ["P2"],
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "selected-locs": "P2",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
   );
 
   describe("identity verification is supported", () => {
-    let identityVerificationSupportedRequestAgent: TestAgent;
-    let identityVerificationSupportedToken: string;
+    let agent: TestAgent;
+    let token: string;
 
     integrationTest.beforeAll(async () => {
-      identityVerificationSupportedRequestAgent = request.agent(
+      agent = request.agent(
         await createTestApp({
           newClientConfig: { isIdentityVerificationSupported: true },
         })
       );
-
-      identityVerificationSupportedToken = await getCsrfToken(
-        identityVerificationSupportedRequestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-          serviceId
-        )
-      );
+      token = await getCsrfToken(agent, path);
     });
 
     integrationTest(
       "should fail validation with empty level-of-confidence",
       async () => {
-        const res = await submitForm(
-          identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-            serviceId
-          ),
-          {
-            _csrf: identityVerificationSupportedToken,
-          }
-        );
+        const res = await submitForm(agent, path, { _csrf: token });
         const $ = cheerio.load(res.text);
         expect($(testComponent("selected-locs-error")).text()).toContain(
           "You must select one level of confidence"
@@ -93,59 +71,35 @@ describe("Integration:: select levels of confidence", () => {
     integrationTest(
       "should redirect to /summary with valid level-of-confidence",
       async () => {
-        const res = await submitForm(
-          identityVerificationSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-            serviceId
-          ),
-          {
-            _csrf: identityVerificationSupportedToken,
-            "selected-locs": "P2",
-          }
-        ).expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        const res = await submitForm(agent, path, {
+          _csrf: token,
+          "selected-locs": "P2",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );
   });
 
   describe("identity verification is not supported", () => {
-    let identityVerificationNotSupportedRequestAgent: TestAgent;
-    let identityVerificationNotSupportedToken: string;
+    let agent: TestAgent;
+    let token: string;
 
     integrationTest.beforeAll(async () => {
-      identityVerificationNotSupportedRequestAgent = request.agent(
+      agent = request.agent(
         await createTestApp({
           newClientConfig: { isIdentityVerificationSupported: false },
         })
       );
-
-      identityVerificationNotSupportedToken = await getCsrfToken(
-        identityVerificationNotSupportedRequestAgent,
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-          serviceId
-        )
-      );
+      token = await getCsrfToken(agent, path);
     });
 
     integrationTest(
       "should fail validation with P1 level of confidence",
       async () => {
-        const res = await submitForm(
-          identityVerificationNotSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-            serviceId
-          ),
-          {
-            _csrf: identityVerificationNotSupportedToken,
-            "selected-locs": "P1",
-          }
-        );
+        const res = await submitForm(agent, path, {
+          _csrf: token,
+          "selected-locs": "P1",
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("selected-locs-error")).text()).toContain(
           "Identity verification must be supported"
@@ -157,20 +111,10 @@ describe("Integration:: select levels of confidence", () => {
     integrationTest(
       "should redirect to /summary with P0 level of confidence",
       async () => {
-        const res = await submitForm(
-          identityVerificationNotSupportedRequestAgent,
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-            serviceId
-          ),
-          {
-            _csrf: identityVerificationNotSupportedToken,
-            "selected-locs": "P0",
-          }
-        ).expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        const res = await submitForm(agent, path, {
+          _csrf: token,
+          "selected-locs": "P0",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );
