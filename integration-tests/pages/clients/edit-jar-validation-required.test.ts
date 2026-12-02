@@ -7,6 +7,7 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit jar validation required", () => {
+  let path: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
@@ -14,30 +15,22 @@ describe("Integration:: edit jar validation required", () => {
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
     ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(
+      PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
+      serviceId,
+      clientId
+    );
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(
-        PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-        serviceId,
-        clientId
-      )
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest(
     "should return edit jar validation required page",
     async () => {
-      const res = await requestAgent.get(
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          serviceId,
-          clientId
-        )
-      );
+      const res = await requestAgent.get(path);
       expect(res.statusCode).toBe(200);
     }
   );
@@ -45,17 +38,9 @@ describe("Integration:: edit jar validation required", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          serviceId,
-          clientId
-        ),
-        {
-          "jar-validation-required": "true",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "jar-validation-required": "true",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -64,17 +49,9 @@ describe("Integration:: edit jar validation required", () => {
   integrationTest(
     "should return validation error when jar validation required is empty",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          serviceId,
-          clientId
-        ),
-        {
-          _csrf: token,
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      });
       const $ = cheerio.load(res.text);
       expect(
         $(testComponent("jar-validation-required-error")).text()
@@ -86,18 +63,10 @@ describe("Integration:: edit jar validation required", () => {
   integrationTest(
     "should redirect to /clients with valid jar validation required",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-          serviceId,
-          clientId
-        ),
-        {
-          _csrf: token,
-          "jar-validation-required": "true",
-        }
-      ).expect(
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "jar-validation-required": "true",
+      }).expect(
         "Location",
         getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
       );

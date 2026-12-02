@@ -15,36 +15,32 @@ import {
 } from "../../helpers/default-client-values.js";
 
 describe("Integration:: create client summary", () => {
+  let path: string;
+  let successPath: string;
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
     ({ serviceId } = await seedService());
+    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+    successPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return create client summary page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-      );
+      const res = await submitForm(requestAgent, path);
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -53,13 +49,9 @@ describe("Integration:: create client summary", () => {
   integrationTest(
     "should fail validation when all client fields are empty",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-        {
-          _csrf: token,
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      });
       const $ = cheerio.load(res.text);
       expect(res.statusCode).toBe(400);
       expect($(testComponent("error-summary")).text()).toContain(
@@ -98,18 +90,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        jwksUrlToken = await getCsrfToken(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        jwksUrlToken = await getCsrfToken(jwksUrlRequestAgent, path);
 
-        const res = await submitForm(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: jwksUrlToken,
-          }
-        );
+        const res = await submitForm(jwksUrlRequestAgent, path, {
+          _csrf: jwksUrlToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Enter a JWKS endpoint URL"
@@ -131,18 +116,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        jwksUrlToken = await getCsrfToken(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        jwksUrlToken = await getCsrfToken(jwksUrlRequestAgent, path);
 
-        const res = await submitForm(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: jwksUrlToken,
-          }
-        );
+        const res = await submitForm(jwksUrlRequestAgent, path, {
+          _csrf: jwksUrlToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL"
@@ -163,18 +141,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        jwksUrlToken = await getCsrfToken(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        jwksUrlToken = await getCsrfToken(jwksUrlRequestAgent, path);
 
-        const res = await submitForm(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: jwksUrlToken,
-          }
-        );
+        const res = await submitForm(jwksUrlRequestAgent, path, {
+          _csrf: jwksUrlToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL"
@@ -198,21 +169,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        jwksUrlToken = await getCsrfToken(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        jwksUrlToken = await getCsrfToken(jwksUrlRequestAgent, path);
 
-        const res = await submitForm(
-          jwksUrlRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: jwksUrlToken,
-          }
-        ).expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
-        );
+        const res = await submitForm(jwksUrlRequestAgent, path, {
+          _csrf: jwksUrlToken,
+        }).expect("Location", successPath);
         expect(res.statusCode).toBe(302);
 
         const clientsForService = await getAllClientsByServiceId(
@@ -246,18 +207,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        publicKeyToken = await getCsrfToken(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        publicKeyToken = await getCsrfToken(publicKeyRequestAgent, path);
 
-        const res = await submitForm(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: publicKeyToken,
-          }
-        );
+        const res = await submitForm(publicKeyRequestAgent, path, {
+          _csrf: publicKeyToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Enter a public key"
@@ -282,18 +236,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        publicKeyToken = await getCsrfToken(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        publicKeyToken = await getCsrfToken(publicKeyRequestAgent, path);
 
-        const res = await submitForm(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: publicKeyToken,
-          }
-        );
+        const res = await submitForm(publicKeyRequestAgent, path, {
+          _csrf: publicKeyToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Token authentication method must be private_key_jwt if client authentication method is a public key"
@@ -317,18 +264,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        publicKeyToken = await getCsrfToken(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        publicKeyToken = await getCsrfToken(publicKeyRequestAgent, path);
 
-        const res = await submitForm(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: publicKeyToken,
-          }
-        );
+        const res = await submitForm(publicKeyRequestAgent, path, {
+          _csrf: publicKeyToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Token authentication method must be private_key_jwt if client authentication method is a public key"
@@ -355,21 +295,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        publicKeyToken = await getCsrfToken(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        publicKeyToken = await getCsrfToken(publicKeyRequestAgent, path);
 
-        const res = await submitForm(
-          publicKeyRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: publicKeyToken,
-          }
-        ).expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
-        );
+        const res = await submitForm(publicKeyRequestAgent, path, {
+          _csrf: publicKeyToken,
+        }).expect("Location", successPath);
         expect(res.statusCode).toBe(302);
 
         const clientsForService = await getAllClientsByServiceId(
@@ -403,18 +333,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        clientSecretToken = await getCsrfToken(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        clientSecretToken = await getCsrfToken(clientSecretRequestAgent, path);
 
-        const res = await submitForm(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: clientSecretToken,
-          }
-        );
+        const res = await submitForm(clientSecretRequestAgent, path, {
+          _csrf: clientSecretToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Enter a client secret"
@@ -436,18 +359,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        clientSecretToken = await getCsrfToken(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        clientSecretToken = await getCsrfToken(clientSecretRequestAgent, path);
 
-        const res = await submitForm(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: clientSecretToken,
-          }
-        );
+        const res = await submitForm(clientSecretRequestAgent, path, {
+          _csrf: clientSecretToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Token authentication method must be client_secret_post if client authentication method is client secret"
@@ -468,18 +384,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        clientSecretToken = await getCsrfToken(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        clientSecretToken = await getCsrfToken(clientSecretRequestAgent, path);
 
-        const res = await submitForm(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: clientSecretToken,
-          }
-        );
+        const res = await submitForm(clientSecretRequestAgent, path, {
+          _csrf: clientSecretToken,
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("error-summary")).text()).toContain(
           "Token authentication method must be client_secret_post if client authentication method is client secret"
@@ -503,21 +412,11 @@ describe("Integration:: create client summary", () => {
           })
         );
 
-        clientSecretToken = await getCsrfToken(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        clientSecretToken = await getCsrfToken(clientSecretRequestAgent, path);
 
-        const res = await submitForm(
-          clientSecretRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
-          {
-            _csrf: clientSecretToken,
-          }
-        ).expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
-        );
+        const res = await submitForm(clientSecretRequestAgent, path, {
+          _csrf: clientSecretToken,
+        }).expect("Location", successPath);
         expect(res.statusCode).toBe(302);
 
         const clientsForService = await getAllClientsByServiceId(
@@ -555,12 +454,12 @@ describe("Integration:: create client summary", () => {
 
         identityVerificationSupportedToken = await getCsrfToken(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
+          path
         );
 
         const res = await submitForm(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
+          path,
           {
             _csrf: identityVerificationSupportedToken,
           }
@@ -590,12 +489,12 @@ describe("Integration:: create client summary", () => {
 
         identityVerificationSupportedToken = await getCsrfToken(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
+          path
         );
 
         const res = await submitForm(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
+          path,
           {
             _csrf: identityVerificationSupportedToken,
           }
@@ -623,19 +522,16 @@ describe("Integration:: create client summary", () => {
 
         identityVerificationSupportedToken = await getCsrfToken(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
+          path
         );
 
         const res = await submitForm(
           identityVerificationSupportedRequestAgent,
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId),
+          path,
           {
             _csrf: identityVerificationSupportedToken,
           }
-        ).expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
-        );
+        ).expect("Location", successPath);
         expect(res.statusCode).toBe(302);
 
         const clientsForService = await getAllClientsByServiceId(

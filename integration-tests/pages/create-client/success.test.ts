@@ -6,11 +6,13 @@ import { randomUUID } from "crypto";
 import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: create client success", () => {
+  let path: string;
   let serviceId: string;
   const clientId = randomUUID();
 
   integrationTest.beforeAll(async ({ seedService }) => {
     ({ serviceId } = await seedService());
+    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
   });
 
   integrationTest("should return create client success page", async () => {
@@ -18,9 +20,7 @@ describe("Integration:: create client success", () => {
       await createTestApp({ newClientConfig: { clientId } })
     );
 
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
@@ -30,7 +30,7 @@ describe("Integration:: create client success", () => {
       const requestAgent = request.agent(await createTestApp());
 
       const res = await requestAgent
-        .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId))
+        .get(path)
         .expect("Location", getServicePaths(PATH_NAMES.SERVICE, serviceId));
       expect(res.statusCode).toBe(302);
     }

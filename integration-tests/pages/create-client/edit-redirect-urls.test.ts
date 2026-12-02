@@ -7,40 +7,37 @@ import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit redirect urls", () => {
+  let path: string;
+  let summaryPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS,
+      serviceId
+    );
+    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
     const { createApp } = await import("../../../src/app.js");
     requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId)
-    );
+    token = await getCsrfToken(requestAgent, path);
   });
 
   integrationTest("should return edit redirect urls page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-        {
-          "redirect-urls": ["http://url.com"],
-          action: "continue",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "redirect-urls": ["http://url.com"],
+        action: "continue",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -49,14 +46,10 @@ describe("Integration:: edit redirect urls", () => {
   integrationTest(
     "should fail validation when redirect url input is empty",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-        {
-          _csrf: token,
-          action: "add",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        action: "add",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("redirect-urls-error")).text()).toContain(
         "Enter a redirect URL"
@@ -68,16 +61,12 @@ describe("Integration:: edit redirect urls", () => {
   integrationTest(
     "should fail validation when redirect url already exists in the table",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-        {
-          _csrf: token,
-          action: "add",
-          "redirect-url-input": "http://url.com",
-          "redirect-urls": ["http://url.com"],
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        action: "add",
+        "redirect-url-input": "http://url.com",
+        "redirect-urls": ["http://url.com"],
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("redirect-urls-error")).text()).toContain(
         "You have already added this redirect URL"
@@ -87,14 +76,10 @@ describe("Integration:: edit redirect urls", () => {
   );
 
   integrationTest("should fail validation when table is empty", async () => {
-    const res = await submitForm(
-      requestAgent,
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-      {
-        _csrf: token,
-        action: "continue",
-      }
-    );
+    const res = await submitForm(requestAgent, path, {
+      _csrf: token,
+      action: "continue",
+    });
     const $ = cheerio.load(res.text);
     expect($(testComponent("redirect-urls-error")).text()).toContain(
       "You must have at least one redirect URL"
@@ -105,15 +90,11 @@ describe("Integration:: edit redirect urls", () => {
   integrationTest(
     "should pass validation and stay on the redirect urls page with valid redirect url input",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-        {
-          _csrf: token,
-          action: "add",
-          "redirect-url-input": "http://url.com",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        action: "add",
+        "redirect-url-input": "http://url.com",
+      });
       expect(res.statusCode).toBe(200);
     }
   );
@@ -121,18 +102,11 @@ describe("Integration:: edit redirect urls", () => {
   integrationTest(
     "should redirect to /summary with one valid redirect url",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-        {
-          _csrf: token,
-          action: "continue",
-          "redirect-urls": "http://url.com",
-        }
-      ).expect(
-        "Location",
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        action: "continue",
+        "redirect-urls": "http://url.com",
+      }).expect("Location", summaryPath);
       expect(res.statusCode).toBe(302);
     }
   );
@@ -140,18 +114,11 @@ describe("Integration:: edit redirect urls", () => {
   integrationTest(
     "should redirect to /summary with multiple valid redirect urls",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_REDIRECT_URLS, serviceId),
-        {
-          _csrf: token,
-          action: "continue",
-          "redirect-urls": ["http://url.com", "http://url2.com"],
-        }
-      ).expect(
-        "Location",
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        action: "continue",
+        "redirect-urls": ["http://url.com", "http://url2.com"],
+      }).expect("Location", summaryPath);
       expect(res.statusCode).toBe(302);
     }
   );
