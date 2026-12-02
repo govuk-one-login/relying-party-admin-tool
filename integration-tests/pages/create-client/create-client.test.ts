@@ -1,6 +1,6 @@
-import request, { Response } from "supertest";
+import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
-import * as cheerio from "cheerio";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
 import {
@@ -12,7 +12,7 @@ import {
 import { randomUUID } from "crypto";
 
 describe("Integration:: create client", () => {
-  let token: string | string[] | undefined;
+  let token: string;
   let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
@@ -34,12 +34,10 @@ describe("Integration:: create client", () => {
       const { createApp } = await import("../../../src/app.js");
       requestAgent = request.agent(await createApp());
 
-      await requestAgent
-        .get(getServicePaths(PATH_NAMES.CREATE_CLIENT, serviceId))
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
+      token = await getCsrfToken(
+        requestAgent,
+        getServicePaths(PATH_NAMES.CREATE_CLIENT, serviceId)
+      );
     }
   );
 
@@ -65,10 +63,10 @@ describe("Integration:: create client", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(getServicePaths(PATH_NAMES.CREATE_CLIENT, serviceId))
-        .type("form")
-        .send();
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(PATH_NAMES.CREATE_CLIENT, serviceId)
+      );
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }

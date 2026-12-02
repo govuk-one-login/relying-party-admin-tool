@@ -1,5 +1,6 @@
-import request, { Response } from "supertest";
+import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -14,7 +15,7 @@ import {
 import { randomUUID } from "crypto";
 
 describe("Integration:: edit post logout redirect urls", () => {
-  let token: string | string[] | undefined;
+  let token: string;
   let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
@@ -40,18 +41,14 @@ describe("Integration:: edit post logout redirect urls", () => {
       const { createApp } = await import("../../../src/app.js");
       requestAgent = request.agent(await createApp());
 
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-            existingService.serviceId,
-            existingClient.clientId
-          )
+      token = await getCsrfToken(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+          existingService.serviceId,
+          existingClient.clientId
         )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
+      );
     }
   );
 
@@ -86,18 +83,17 @@ describe("Integration:: edit post logout redirect urls", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           "post-logout-redirect-urls": ["test-url.com"],
-        });
+        }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -106,20 +102,19 @@ describe("Integration:: edit post logout redirect urls", () => {
   integrationTest(
     "should return validation error when redirect url input is not a valid url",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           action: "add",
           "post-logout-redirect-url-input": "not-a-url",
-        });
+        }
+      );
       const $ = cheerio.load(res.text);
       expect(
         $(testComponent("post-logout-redirect-urls-error")).text()
@@ -131,21 +126,20 @@ describe("Integration:: edit post logout redirect urls", () => {
   integrationTest(
     "should return validation error when redirect url input already exists in the table",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           action: "add",
           "post-logout-redirect-url-input": "http://url.com",
           "post-logout-redirect-urls": ["http://url.com"],
-        });
+        }
+      );
       const $ = cheerio.load(res.text);
       expect(
         $(testComponent("post-logout-redirect-urls-error")).text()
@@ -157,20 +151,19 @@ describe("Integration:: edit post logout redirect urls", () => {
   integrationTest(
     "should pass validation and stay on the post logout redirect urls page with valid redirect url input",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           action: "add",
           "post-logout-redirect-url-input": "http://url.com",
-        });
+        }
+      );
       expect(res.statusCode).toBe(200);
     }
   );
@@ -178,20 +171,19 @@ describe("Integration:: edit post logout redirect urls", () => {
   integrationTest(
     "should redirect to /clients with one valid redirect url",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           action: "continue",
           "post-logout-redirect-urls": "http://url.com",
-        });
+        }
+      );
       expect(
         "Location",
         getServicePaths(

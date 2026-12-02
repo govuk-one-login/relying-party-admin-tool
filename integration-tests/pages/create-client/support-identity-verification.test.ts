@@ -1,5 +1,6 @@
-import request, { Response } from "supertest";
+import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -14,7 +15,7 @@ import { randomUUID } from "crypto";
 import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: support identity verification", () => {
-  let token: string | string[] | undefined;
+  let token: string;
   let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
@@ -36,17 +37,13 @@ describe("Integration:: support identity verification", () => {
       const { createApp } = await import("../../../src/app.js");
       requestAgent = request.agent(await createApp());
 
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
+      token = await getCsrfToken(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+          serviceId
         )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
+      );
     }
   );
 
@@ -78,17 +75,16 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+          serviceId
+        ),
+        {
           "support-identity-verification": "true",
-        });
+        }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -97,17 +93,16 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should fail validation when support identity verification is empty",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+          serviceId
+        ),
+        {
           _csrf: token,
-        });
+        }
+      );
       const $ = cheerio.load(res.text);
       expect(
         $(testComponent("support-identity-verification-error")).text()
@@ -119,22 +114,20 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should redirect to /select-claims when support identity verification is true",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+          serviceId
+        ),
+        {
           _csrf: token,
           "support-identity-verification": "true",
-        })
-        .expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId)
-        );
+        }
+      ).expect(
+        "Location",
+        getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId)
+      );
       expect(res.statusCode).toBe(302);
     }
   );
@@ -142,29 +135,27 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should redirect to /summary when support identity verification is false",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+          serviceId
+        ),
+        {
           _csrf: token,
           "support-identity-verification": "false",
-        })
-        .expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+        }
+      ).expect(
+        "Location",
+        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
+      );
       expect(res.statusCode).toBe(302);
     }
   );
 
   describe("client secret is set", () => {
     let clientSecretRequestAgent: TestAgent;
-    let clientSecretToken: string | string[] | undefined;
+    let clientSecretToken: string;
 
     integrationTest.beforeAll(async () => {
       clientSecretRequestAgent = request.agent(
@@ -173,34 +164,29 @@ describe("Integration:: support identity verification", () => {
         })
       );
 
-      await clientSecretRequestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
+      clientSecretToken = await getCsrfToken(
+        clientSecretRequestAgent,
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+          serviceId
         )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          clientSecretToken = $("[name=_csrf]").val();
-        });
+      );
     });
 
     integrationTest(
       "should return validation error when support identity verification is true and client secret is set",
       async () => {
-        const res = await clientSecretRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
+        const res = await submitForm(
+          clientSecretRequestAgent,
+          getServicePaths(
+            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+            serviceId
+          ),
+          {
             _csrf: clientSecretToken,
             "support-identity-verification": "true",
-          });
+          }
+        );
         const $ = cheerio.load(res.text);
         expect(
           $(testComponent("support-identity-verification-error")).text()
@@ -214,22 +200,20 @@ describe("Integration:: support identity verification", () => {
     integrationTest(
       "should redirect to /summary when support identity verification is false and client secret is set",
       async () => {
-        const res = await clientSecretRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
+        const res = await submitForm(
+          clientSecretRequestAgent,
+          getServicePaths(
+            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+            serviceId
+          ),
+          {
             _csrf: clientSecretToken,
             "support-identity-verification": "false",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-          );
+          }
+        ).expect(
+          "Location",
+          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
+        );
         expect(res.statusCode).toBe(302);
       }
     );
