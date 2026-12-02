@@ -1,4 +1,5 @@
 import request, { Response } from "supertest";
+import TestAgent from "supertest/lib/agent.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -10,10 +11,10 @@ import {
   testComponent,
 } from "../../helpers/helpers.js";
 import { randomUUID } from "crypto";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select levels of confidence", () => {
-  let app: any;
-  let requestAgent: any;
+  let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
 
@@ -31,9 +32,8 @@ describe("Integration:: select levels of confidence", () => {
       await addUserRelationToDynamo(existingRelation);
       await addServiceToDynamo(existingService);
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
     }
   );
 
@@ -46,10 +46,6 @@ describe("Integration:: select levels of confidence", () => {
       await deleteUserFromDynamo(existingUser);
       await deleteUserRelationFromDynamo(existingRelation);
       await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
     }
   );
 
@@ -86,31 +82,14 @@ describe("Integration:: select levels of confidence", () => {
   );
 
   describe("identity verification is supported", () => {
-    let identityVerificationSupportedApp: any;
-    let identityVerificationSupportedRequestAgent: any;
+    let identityVerificationSupportedRequestAgent: TestAgent;
     let identityVerificationSupportedToken: string | string[] | undefined;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            isIdentityVerificationSupported: true,
-          };
-          return next();
-        }
-      );
-
-      identityVerificationSupportedApp = await (
-        await import("../../../src/app.js")
-      ).createApp();
-
       identityVerificationSupportedRequestAgent = request.agent(
-        identityVerificationSupportedApp
+        await createTestApp({
+          newClientConfig: { isIdentityVerificationSupported: true },
+        })
       );
 
       await identityVerificationSupportedRequestAgent
@@ -124,12 +103,6 @@ describe("Integration:: select levels of confidence", () => {
           const $ = cheerio.load(res.text);
           identityVerificationSupportedToken = $("[name=_csrf]").val();
         });
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      identityVerificationSupportedApp = undefined;
     });
 
     integrationTest(
@@ -179,31 +152,14 @@ describe("Integration:: select levels of confidence", () => {
   });
 
   describe("identity verification is not supported", () => {
-    let identityVerificationNotSupportedApp: any;
-    let identityVerificationNotSupportedRequestAgent: any;
+    let identityVerificationNotSupportedRequestAgent: TestAgent;
     let identityVerificationNotSupportedToken: string | string[] | undefined;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            isIdentityVerificationSupported: "true",
-          };
-          return next();
-        }
-      );
-
-      identityVerificationNotSupportedApp = await (
-        await import("../../../src/app.js")
-      ).createApp();
-
       identityVerificationNotSupportedRequestAgent = request.agent(
-        identityVerificationNotSupportedApp
+        await createTestApp({
+          newClientConfig: { isIdentityVerificationSupported: false },
+        })
       );
 
       await identityVerificationNotSupportedRequestAgent
@@ -217,12 +173,6 @@ describe("Integration:: select levels of confidence", () => {
           const $ = cheerio.load(res.text);
           identityVerificationNotSupportedToken = $("[name=_csrf]").val();
         });
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      identityVerificationNotSupportedApp = undefined;
     });
 
     integrationTest(
