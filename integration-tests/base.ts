@@ -35,16 +35,8 @@ export interface TestFixtures {
     serviceId: string,
     env: "production" | "integration"
   ) => Promise<ClientSummary[]>;
-  seedService: () => Promise<SeededService>;
-  seedServiceWithClient: () => Promise<SeededServiceWithClient>;
-}
-
-export interface SeededService {
-  serviceId: string;
-}
-
-export interface SeededServiceWithClient extends SeededService {
-  clientId: string;
+  seedService: () => Promise<{ serviceId: string }>;
+  seedServiceWithClient: () => Promise<{ serviceId: string; clientId: string }>;
 }
 
 const dyanmoDbDocClient = DynamoDBDocument.from(
