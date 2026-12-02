@@ -4,17 +4,19 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit client name", () => {
   let path: string;
   let token: string;
   let requestAgent: TestAgent;
+  let userId: string;
 
   integrationTest.beforeAll(
     async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
       const { serviceId, clientId } = await seedServiceWithClient();
-      const { userId } = await seedUser();
+      ({ userId } = await seedUser());
       await seedUserRelation(serviceId, userId);
       path = getServicePaths(
         PATH_NAMES.CLIENT_EDIT_CLIENT_NAME,
@@ -22,8 +24,9 @@ describe("Integration:: edit client name", () => {
         clientId
       );
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

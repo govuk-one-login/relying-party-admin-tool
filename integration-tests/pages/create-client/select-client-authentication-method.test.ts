@@ -4,6 +4,7 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: select client authentication method", () => {
@@ -11,11 +12,12 @@ describe("Integration:: select client authentication method", () => {
   let enterRedirectUrlsPath: string;
   let token: string;
   let requestAgent: TestAgent;
+  let userId: string;
 
   integrationTest.beforeAll(
     async ({ seedService, seedUser, seedUserRelation }) => {
       const { serviceId } = await seedService();
-      const { userId } = await seedUser();
+      ({ userId } = await seedUser());
       await seedUserRelation(serviceId, userId);
       path = getServicePaths(
         PATH_NAMES.CREATE_CLIENT_SELECT_CLIENT_AUTHENTICATION,
@@ -26,8 +28,9 @@ describe("Integration:: select client authentication method", () => {
         serviceId
       );
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

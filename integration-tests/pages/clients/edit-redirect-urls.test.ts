@@ -4,6 +4,7 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 import { User } from "../../../src/models/user.js";
 import { UserPermission } from "../../../src/models/permissions.js";
@@ -15,11 +16,12 @@ describe("Integration:: edit redirect urls", () => {
   let clientPath: string;
   let token: string;
   let requestAgent: TestAgent;
+  let userId: string;
 
   integrationTest.beforeAll(
     async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
       const { serviceId, clientId } = await seedServiceWithClient();
-      const { userId } = await seedUser();
+      ({ userId } = await seedUser());
       await seedUserRelation(serviceId, userId);
       path = getServicePaths(
         PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
@@ -28,8 +30,9 @@ describe("Integration:: edit redirect urls", () => {
       );
       clientPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }

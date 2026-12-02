@@ -30,8 +30,9 @@ describe("Integration:: support identity verification", () => {
         serviceId
       );
 
-      const { createApp } = await import("../../../src/app.js");
-      requestAgent = request.agent(await createApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       token = await getCsrfToken(requestAgent, path);
     }
@@ -102,6 +103,8 @@ describe("Integration:: support identity verification", () => {
     integrationTest.beforeAll(async () => {
       clientSecretRequestAgent = request.agent(
         await createTestApp({
+          isAuthenticated: true,
+          userId,
           newClientConfig: { clientAuthenticationMethod: "CLIENT_SECRET" },
         })
       );
