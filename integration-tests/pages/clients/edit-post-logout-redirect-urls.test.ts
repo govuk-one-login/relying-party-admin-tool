@@ -12,20 +12,25 @@ describe("Integration:: edit post logout redirect urls", () => {
   let requestAgent: TestAgent;
   let serviceId: string;
   let clientId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
-      serviceId,
-      clientId
-    );
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      ({ serviceId, clientId } = await seedServiceWithClient());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
+        serviceId,
+        clientId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return edit post logout redirect urls page",

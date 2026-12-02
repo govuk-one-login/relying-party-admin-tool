@@ -20,17 +20,25 @@ describe("Integration:: create client summary", () => {
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
-    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
-    successPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      ({ serviceId } = await seedService());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+      successPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUCCESS,
+        serviceId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return create client summary page", async () => {
     const res = await requestAgent.get(path);

@@ -14,23 +14,30 @@ describe("Integration:: support identity verification", () => {
   let token: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-      serviceId
-    );
-    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
-    selectClaimsPath = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS,
-      serviceId
-    );
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
+        serviceId
+      );
+      summaryPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUMMARY,
+        serviceId
+      );
+      selectClaimsPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS,
+        serviceId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return is identity verification supported page",

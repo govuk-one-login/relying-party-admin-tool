@@ -12,17 +12,24 @@ describe("Integration:: select levels of confidence", () => {
   let path: string;
   let summaryPath: string;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-      serviceId
-    );
-    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
+        serviceId
+      );
+      summaryPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUMMARY,
+        serviceId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
-  });
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
+    }
+  );
 
   integrationTest(
     "should return select levels of confidence page",

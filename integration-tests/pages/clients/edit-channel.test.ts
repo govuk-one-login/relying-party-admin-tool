@@ -12,16 +12,26 @@ describe("Integration:: edit channel", () => {
   let requestAgent: TestAgent;
   let serviceId: string;
   let clientId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
-    path = getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId);
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      ({ serviceId, clientId } = await seedServiceWithClient());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_CHANNEL,
+        serviceId,
+        clientId
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
+
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return edit channel page", async () => {
     const res = await requestAgent.get(path);

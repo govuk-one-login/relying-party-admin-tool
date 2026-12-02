@@ -12,20 +12,25 @@ describe("Integration:: edit sector identifier uri", () => {
   let requestAgent: TestAgent;
   let serviceId: string;
   let clientId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
-      serviceId,
-      clientId
-    );
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      ({ serviceId, clientId } = await seedServiceWithClient());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
+        serviceId,
+        clientId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return edit sector identifier uri page", async () => {
     const res = await requestAgent.get(path);

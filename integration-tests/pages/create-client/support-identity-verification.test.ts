@@ -13,20 +13,29 @@ describe("Integration:: support identity verification", () => {
   let token: string;
   let requestAgent: TestAgent;
   let serviceId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
-    path = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-      serviceId
-    );
-    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      ({ serviceId } = await seedService());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      path = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+        serviceId
+      );
+      summaryPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUMMARY,
+        serviceId
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
+
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return is identity verification supported page",

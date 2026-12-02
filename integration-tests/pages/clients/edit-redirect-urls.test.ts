@@ -16,20 +16,24 @@ describe("Integration:: edit redirect urls", () => {
   let token: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    const { serviceId, clientId } = await seedServiceWithClient();
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
-      serviceId,
-      clientId
-    );
-    clientPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      const { serviceId, clientId } = await seedServiceWithClient();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_REDIRECT_URLS,
+        serviceId,
+        clientId
+      );
+      clientPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      const { createApp } = await import("../../../src/app.js");
+      requestAgent = request.agent(await createApp());
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return edit redirect urls page", async () => {
     const res = await requestAgent.get(path);
