@@ -13,7 +13,12 @@ import { Service } from "../src/models/service.js";
 import { Relation } from "../src/models/relation.js";
 import { ClientServiceSummary, ClientSummary } from "../src/models/client.js";
 import { randomUUID } from "crypto";
-import { createTestClient, createTestService } from "./helpers/helpers.js";
+import {
+  createTestClient,
+  createTestRelation,
+  createTestService,
+  createTestUser,
+} from "./helpers/helpers.js";
 
 export interface TestFixtures {
   addUserToDynamo: (user: User) => Promise<void>;
@@ -37,6 +42,8 @@ export interface TestFixtures {
   ) => Promise<ClientSummary[]>;
   seedService: () => Promise<{ serviceId: string }>;
   seedServiceWithClient: () => Promise<{ serviceId: string; clientId: string }>;
+  seedUser: () => Promise<{ userId: string }>;
+  seedUserRelation: (serviceId: string, userId: string) => Promise<void>;
 }
 
 const dyanmoDbDocClient = DynamoDBDocument.from(
@@ -246,6 +253,24 @@ export const integrationTest = test.extend<TestFixtures>({
         const clientId = randomUUID();
         await addClientsToDynamo([createTestClient(serviceId, clientId)]);
         return { serviceId, clientId };
+      });
+    },
+    { scope: "file" },
+  ],
+  seedUser: [
+    async ({ addUserToDynamo }, use) => {
+      await use(async () => {
+        const userId = randomUUID();
+        await addUserToDynamo(createTestUser(userId));
+        return { userId };
+      });
+    },
+    { scope: "file" },
+  ],
+  seedUserRelation: [
+    async ({ addUserRelationToDynamo }, use) => {
+      await use(async (serviceId: string, userId: string) => {
+        await addUserRelationToDynamo(createTestRelation(serviceId, userId));
       });
     },
     { scope: "file" },

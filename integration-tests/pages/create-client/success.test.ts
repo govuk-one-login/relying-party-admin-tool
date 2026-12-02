@@ -10,11 +10,15 @@ describe("Integration:: create client success", () => {
   let nextPath: string;
   const clientId = randomUUID();
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
-    nextPath = getServicePaths(PATH_NAMES.SERVICE, serviceId);
-  });
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
+      nextPath = getServicePaths(PATH_NAMES.SERVICE, serviceId);
+    }
+  );
 
   integrationTest("should return create client success page", async () => {
     const requestAgent = request.agent(

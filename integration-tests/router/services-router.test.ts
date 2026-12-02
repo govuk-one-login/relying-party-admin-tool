@@ -11,9 +11,15 @@ describe("Integration:: services router tests", () => {
 
   const serviceRoute = [PATH_NAMES.SERVICE];
 
-  integrationTest.beforeAll(async ({}) => {
-    requestAgent = request.agent(await createTestApp());
-  });
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+
+      requestAgent = request.agent(await createTestApp());
+    }
+  );
 
   integrationTest.each(serviceRoute)(
     "it renders a 403 for a non-existent service ID on route: %s",

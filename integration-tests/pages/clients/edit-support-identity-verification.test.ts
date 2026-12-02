@@ -13,17 +13,21 @@ describe("Integration:: edit support identity verification", () => {
   let path: string;
   let nextPath: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    const { serviceId, clientId } = await seedServiceWithClient();
-    requestAgent = request.agent(await createTestApp());
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-      serviceId,
-      clientId
-    );
-    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
-    token = await getCsrfToken(requestAgent, path);
-  });
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      const { serviceId, clientId } = await seedServiceWithClient();
+      requestAgent = request.agent(await createTestApp());
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
+        serviceId,
+        clientId
+      );
+      nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return is identity verification supported page",

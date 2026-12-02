@@ -12,18 +12,22 @@ describe("Integration:: edit client name", () => {
   let token: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    const { serviceId, clientId } = await seedServiceWithClient();
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_CLIENT_NAME,
-      serviceId,
-      clientId
-    );
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      const { serviceId, clientId } = await seedServiceWithClient();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_CLIENT_NAME,
+        serviceId,
+        clientId
+      );
 
-    requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(await createTestApp());
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return edit client name page", async () => {
     const res = await requestAgent.get(path);
