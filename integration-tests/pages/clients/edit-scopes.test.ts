@@ -1,5 +1,6 @@
-import request, { Response } from "supertest";
+import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -14,7 +15,7 @@ import {
 import { randomUUID } from "crypto";
 
 describe("Integration:: edit scopes", () => {
-  let token: string | string[] | undefined;
+  let token: string;
   let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
@@ -40,18 +41,14 @@ describe("Integration:: edit scopes", () => {
       const { createApp } = await import("../../../src/app.js");
       requestAgent = request.agent(await createApp());
 
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SCOPES,
-            existingService.serviceId,
-            existingClient.clientId
-          )
+      token = await getCsrfToken(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SCOPES,
+          existingService.serviceId,
+          existingClient.clientId
         )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
+      );
     }
   );
 
@@ -83,17 +80,16 @@ describe("Integration:: edit scopes", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SCOPES,
-            existingService.serviceId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SCOPES,
+          existingService.serviceId
+        ),
+        {
           "selected-scopes": "web",
-        });
+        }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -102,19 +98,18 @@ describe("Integration:: edit scopes", () => {
   integrationTest(
     "should return validation error when scopes has an invalid scope",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SCOPES,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SCOPES,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           "selected-scopes": "invalid-scope",
-        });
+        }
+      );
       const $ = cheerio.load(res.text);
       expect($(testComponent("selected-scopes-error")).text()).toContain(
         'Invalid scope provided: "invalid-scope"'
@@ -124,19 +119,18 @@ describe("Integration:: edit scopes", () => {
   );
 
   integrationTest("should redirect to /clients with valid scope", async () => {
-    const res = await requestAgent
-      .post(
-        getServicePaths(
-          PATH_NAMES.CLIENT_EDIT_SCOPES,
-          existingService.serviceId,
-          existingClient.clientId
-        )
-      )
-      .type("form")
-      .send({
+    const res = await submitForm(
+      requestAgent,
+      getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_SCOPES,
+        existingService.serviceId,
+        existingClient.clientId
+      ),
+      {
         _csrf: token,
         "selected-scopes": ["email", "am"],
-      });
+      }
+    );
     expect(
       "Location",
       getServicePaths(

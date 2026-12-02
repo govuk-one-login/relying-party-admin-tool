@@ -1,5 +1,6 @@
-import request, { Response } from "supertest";
+import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -14,7 +15,7 @@ import {
 import { randomUUID } from "crypto";
 
 describe("Integration:: edit sector identifier uri", () => {
-  let token: string | string[] | undefined;
+  let token: string;
   let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
@@ -40,18 +41,14 @@ describe("Integration:: edit sector identifier uri", () => {
       const { createApp } = await import("../../../src/app.js");
       requestAgent = request.agent(await createApp());
 
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
-            existingService.serviceId,
-            existingClient.clientId
-          )
+      token = await getCsrfToken(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
+          existingService.serviceId,
+          existingClient.clientId
         )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
+      );
     }
   );
 
@@ -83,18 +80,17 @@ describe("Integration:: edit sector identifier uri", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           "sector-identifier-uri": "test-url.com",
-        });
+        }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -103,19 +99,18 @@ describe("Integration:: edit sector identifier uri", () => {
   integrationTest(
     "should return validation error when uri is not a valid uri",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           "sector-identifier-uri": "not-a-uri",
-        });
+        }
+      );
       const $ = cheerio.load(res.text);
       expect($(testComponent("sector-identifier-uri-error")).text()).toContain(
         "Your sector identifier URI must be a valid URL"
@@ -127,27 +122,25 @@ describe("Integration:: edit sector identifier uri", () => {
   integrationTest(
     "should redirect to /clients when valid sector identifier uri",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(
+          PATH_NAMES.CLIENT_EDIT_SECTOR_IDENTIFIER_URI,
+          existingService.serviceId,
+          existingClient.clientId
+        ),
+        {
           _csrf: token,
           "sector-identifier-uri": "http://url.com",
-        })
-        .expect(
-          "Location",
-          getServicePaths(
-            PATH_NAMES.CLIENT,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        );
+        }
+      ).expect(
+        "Location",
+        getServicePaths(
+          PATH_NAMES.CLIENT,
+          existingService.serviceId,
+          existingClient.clientId
+        )
+      );
       expect(res.statusCode).toBe(302);
     }
   );

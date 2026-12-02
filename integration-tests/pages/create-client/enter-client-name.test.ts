@@ -1,5 +1,6 @@
-import request, { Response } from "supertest";
+import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
@@ -13,7 +14,7 @@ import {
 import { randomUUID } from "crypto";
 
 describe("Integration:: enter client name", () => {
-  let token: string | string[] | undefined;
+  let token: string;
   let requestAgent: TestAgent;
   const existingUserId = randomUUID();
   const serviceId = randomUUID();
@@ -35,14 +36,10 @@ describe("Integration:: enter client name", () => {
       const { createApp } = await import("../../../src/app.js");
       requestAgent = request.agent(await createApp());
 
-      await requestAgent
-        .get(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
+      token = await getCsrfToken(
+        requestAgent,
+        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
+      );
     }
   );
 
@@ -68,14 +65,13 @@ describe("Integration:: enter client name", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId),
+        {
           name: "Test Client",
-        });
+        }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -84,15 +80,14 @@ describe("Integration:: enter client name", () => {
   integrationTest(
     "should fail validation when name begins with a colon",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId),
+        {
           _csrf: token,
           "client-name": ":my client",
-        });
+        }
+      );
       const $ = cheerio.load(res.text);
       expect($(testComponent("client-name-error")).text()).toContain(
         "Your client name cannot start with ':'"
@@ -104,22 +99,20 @@ describe("Integration:: enter client name", () => {
   integrationTest(
     "should redirect to /select-client-authentication-method when client name is valid",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId)
-        )
-        .type("form")
-        .send({
+      const res = await submitForm(
+        requestAgent,
+        getServicePaths(PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME, serviceId),
+        {
           _csrf: token,
           "client-name": "my client",
-        })
-        .expect(
-          "Location",
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SELECT_CLIENT_AUTHENTICATION,
-            serviceId
-          )
-        );
+        }
+      ).expect(
+        "Location",
+        getServicePaths(
+          PATH_NAMES.CREATE_CLIENT_SELECT_CLIENT_AUTHENTICATION,
+          serviceId
+        )
+      );
       expect(res.statusCode).toBe(302);
     }
   );
