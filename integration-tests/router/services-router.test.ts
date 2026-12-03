@@ -6,12 +6,10 @@ import { Service } from "../../src/models/service.js";
 import { User } from "../../src/models/user.js";
 import { integrationTest } from "../base.js";
 import { getServicePaths } from "../helpers/helpers.js";
-import { Application } from "express";
 import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
 
 describe("Integration:: services router tests", () => {
-  let app: Application;
   let requestAgent: TestAgent;
 
   const serviceRoute = [PATH_NAMES.SERVICE];
@@ -43,8 +41,8 @@ describe("Integration:: services router tests", () => {
       await addUserRelationToDynamo(existingRelation);
       await addServiceToDynamo(existingService);
 
-      app = await (await import("../../src/app.js")).createApp();
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../src/app.js");
+      requestAgent = request.agent(await createApp());
     }
   );
 

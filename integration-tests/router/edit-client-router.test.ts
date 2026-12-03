@@ -6,14 +6,12 @@ import { Service } from "../../src/models/service.js";
 import { User } from "../../src/models/user.js";
 import { integrationTest } from "../base.js";
 import { createTestClient, getServicePaths } from "../helpers/helpers.js";
-import { Application } from "express";
 import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
 import { ClientServiceSummary } from "../../src/models/client.js";
 import { addClientToService } from "../../src/datastores/services-data-store.js";
 
 describe("Integration:: edit client router tests", () => {
-  let app: Application;
   let requestAgent: TestAgent;
 
   const editClientRoutes = Object.entries(PATH_NAMES)
@@ -55,8 +53,8 @@ describe("Integration:: edit client router tests", () => {
       await addServiceToDynamo(existingService);
       await addClientToService(existingClient);
 
-      app = await (await import("../../src/app.js")).createApp();
-      requestAgent = request.agent(app);
+      const { createApp } = await import("../../src/app.js");
+      requestAgent = request.agent(await createApp());
     }
   );
 
