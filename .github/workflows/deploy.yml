@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Build and push test image
         if: ${{ inputs.PUSH_TEST_IMAGE }}
-        uses: govuk-one-login/devplatform-upload-action-ecr@d839fc3ead8c9d9f18f7a8cceb7ab4a3eab18a58 # v1.7.0
+        uses: govuk-one-login/devplatform-upload-action-ecr@ff8f2582dca8f03810142612ac7734c66c1b3345 # v1.7.2
         with:
           role-to-assume-arn: ${{ secrets.GH_ACTIONS_ROLE_ARN  }}
           build-and-push-image-only: true
@@ -53,7 +53,7 @@ jobs:
           role-to-assume: ${{ secrets.GH_ACTIONS_ROLE_ARN }}
           aws-region: eu-west-2
       - name: Upload to ECR and tag
-        uses: govuk-one-login/devplatform-upload-action-ecr@d839fc3ead8c9d9f18f7a8cceb7ab4a3eab18a58 # v1.7.0
+        uses: govuk-one-login/devplatform-upload-action-ecr@ff8f2582dca8f03810142612ac7734c66c1b3345 # v1.7.2
         with:
           role-to-assume-arn: ${{ secrets.GH_ACTIONS_ROLE_ARN  }}
           container-sign-kms-key-arn: ${{ secrets.CONTAINER_SIGN_KMS_KEY }}
