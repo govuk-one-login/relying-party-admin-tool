@@ -88,7 +88,8 @@ describe("Integration:: edit scopes", () => {
         .post(
           getServicePaths(
             PATH_NAMES.CLIENT_EDIT_SCOPES,
-            existingService.serviceId
+            existingService.serviceId,
+            existingClient.clientId
           )
         )
         .type("form")

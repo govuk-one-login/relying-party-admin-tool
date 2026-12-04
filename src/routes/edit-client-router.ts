@@ -79,6 +79,11 @@ import {
   editRedirectUrlsPost,
 } from "../components/clients/edit-redirect-urls/edit-redirect-urls-controller.js";
 import { validateEditRedirectUrlsRequest } from "../components/clients/edit-redirect-urls/validation.js";
+import { validateEditClaimsRequest } from "../components/create-client/claims/validation.js";
+import {
+  editClaimsGet,
+  editClaimsPost,
+} from "../components/clients/edit-claims/edit-claims-controller.js";
 
 const router = express.Router();
 
@@ -98,6 +103,14 @@ router.post(
   PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
   validateEditBackchannelLogoutUrlRequest(),
   editBackchannelLogoutUrlPost()
+);
+
+router.get(PATH_NAMES.CLIENT_EDIT_CLAIMS, editClaimsGet());
+
+router.post(
+  PATH_NAMES.CLIENT_EDIT_CLAIMS,
+  validateEditClaimsRequest(),
+  editClaimsPost()
 );
 
 router.get(PATH_NAMES.CLIENT_EDIT_CHANNEL, editChannelGet());

@@ -44,6 +44,7 @@ export const PATH_NAMES = {
   CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL:
     "/services/:serviceId/clients/:clientId/edit-backchannel-logout-url",
   CLIENT_EDIT_CHANNEL: "/services/:serviceId/clients/:clientId/edit-channel",
+  CLIENT_EDIT_CLAIMS: "/services/:serviceId/clients/:clientId/edit-claims",
   CLIENT_EDIT_CLIENT_NAME:
     "/services/:serviceId/clients/:clientId/edit-client-name",
   CLIENT_EDIT_ID_TOKEN_SIGNING_ALGORITHM:
