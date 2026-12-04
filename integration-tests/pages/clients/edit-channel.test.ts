@@ -85,7 +85,13 @@ describe("Integration:: edit channel", () => {
     "should redirect to forbidden when csrf not present",
     async () => {
       const res = await requestAgent
-        .post(getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId))
+        .post(
+          getServicePaths(
+            PATH_NAMES.CLIENT_EDIT_CHANNEL,
+            existingService.serviceId,
+            existingClient.clientId
+          )
+        )
         .type("form")
         .send({
           channel: "web",
