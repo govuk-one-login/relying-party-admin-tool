@@ -19,6 +19,7 @@ const pageNameToPath: Record<string, string> = {
   "client - edit backchannel logout url":
     "/services/1/clients/intClientId1/edit-backchannel-logout-url",
   "client - edit channel": "/services/1/clients/intClientId1/edit-channel",
+  "client - edit claims": "/services/1/clients/intClientId1/edit-claims",
   "client - edit client name":
     "/services/1/clients/intClientId1/edit-client-name",
   "client - edit id token signing algorithm":

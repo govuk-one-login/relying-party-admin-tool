@@ -84,6 +84,11 @@ import {
   editIsIdentityVerificationSupportedPost,
 } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-controller.js";
 import { validateEditIsIdentityVerificationSupportedRequest } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-validation.js";
+import {
+  editClaimsGet,
+  editClaimsPost,
+} from "../components/clients/edit-claims/edit-claims-controller.js";
+import { validateEditClaimsRequest } from "../components/clients/edit-claims/validation.js";
 
 const router = express.Router();
 
@@ -103,6 +108,14 @@ router.post(
   PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
   validateEditBackchannelLogoutUrlRequest(),
   editBackchannelLogoutUrlPost()
+);
+
+router.get(PATH_NAMES.CLIENT_EDIT_CLAIMS, editClaimsGet());
+
+router.post(
+  PATH_NAMES.CLIENT_EDIT_CLAIMS,
+  validateEditClaimsRequest(),
+  editClaimsPost()
 );
 
 router.get(PATH_NAMES.CLIENT_EDIT_CHANNEL, editChannelGet());
