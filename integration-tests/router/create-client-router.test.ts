@@ -1,66 +1,25 @@
-import { randomBytes, randomUUID } from "crypto";
+import { randomBytes } from "crypto";
 import { PATH_NAMES } from "../../src/app.constants.js";
-import { UserPermission } from "../../src/models/permissions.js";
-import { Relation } from "../../src/models/relation.js";
-import { Service } from "../../src/models/service.js";
-import { User } from "../../src/models/user.js";
 import { integrationTest } from "../base.js";
 import { getServicePaths } from "../helpers/helpers.js";
-import { Application } from "express";
 import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
 
 describe("Integration:: create client router tests", () => {
-  let app: Application;
   let requestAgent: TestAgent;
 
   const createClientRoutes = Object.entries(PATH_NAMES)
     .filter(([_, v]) => v.includes(PATH_NAMES.CREATE_CLIENT))
     .map(([_, v]) => v);
 
-  const existingUserId = randomUUID();
-  const existingUser: User = {
-    id: existingUserId,
-    name: "Test User",
-    email: "test@user.com",
-  };
-  const serviceId = randomUUID();
-  const existingRelation: Relation = {
-    userId: existingUserId,
-    object: `service:${serviceId}`,
-    relation: UserPermission.WRITER_INT,
-  };
-  const existingService: Service = {
-    serviceId: serviceId,
-    name: "Test service",
-  };
+  let serviceId: string;
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    ({ serviceId } = await seedService());
 
-      app = await (await import("../../src/app.js")).createApp();
-      requestAgent = request.agent(app);
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-    }
-  );
+    const { createApp } = await import("../../src/app.js");
+    requestAgent = request.agent(await createApp());
+  });
 
   integrationTest.each(createClientRoutes)(
     "it renders a 403 for a non-existent service ID on route: %s",

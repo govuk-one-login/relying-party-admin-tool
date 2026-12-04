@@ -1,101 +1,43 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestClient,
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit permit missing nonce", () => {
-  let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
-  const clientId = randomUUID();
+  let path: string;
+  let token: string;
+  let requestAgent: TestAgent;
+  let serviceId: string;
+  let clientId: string;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
-  const existingClient = createTestClient(serviceId, clientId);
+  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
+    ({ serviceId, clientId } = await seedServiceWithClient());
+    path = getServicePaths(
+      PATH_NAMES.CLIENT_EDIT_PERMIT_MISSING_NONCE,
+      serviceId,
+      clientId
+    );
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-      addClientsToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
-      await addClientsToDynamo([existingClient]);
+    const { createApp } = await import("../../../src/app.js");
+    requestAgent = request.agent(await createApp());
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
-
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_PERMIT_MISSING_NONCE,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-      deleteClientsFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-      await deleteClientsFromDynamo([existingClient]);
-    }
-  );
+    token = await getCsrfToken(requestAgent, path);
+  });
 
   integrationTest("should return edit permit missing nonce page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(
-        PATH_NAMES.CLIENT_EDIT_PERMIT_MISSING_NONCE,
-        existingService.serviceId,
-        existingClient.clientId
-      )
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_PERMIT_MISSING_NONCE,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
-          "permit-missing-nonce": "true",
-        });
+      const res = await submitForm(requestAgent, path, {
+        "permit-missing-nonce": "true",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -104,18 +46,9 @@ describe("Integration:: edit permit missing nonce", () => {
   integrationTest(
     "should return validation error when permit missing nonce is empty",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_PERMIT_MISSING_NONCE,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-        });
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("permit-missing-nonce-error")).text()).toContain(
         "Select an option"
@@ -127,27 +60,13 @@ describe("Integration:: edit permit missing nonce", () => {
   integrationTest(
     "should redirect to /clients when valid permit missing nonce option",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_PERMIT_MISSING_NONCE,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          "permit-missing-nonce": "true",
-        })
-        .expect(
-          "Location",
-          getServicePaths(
-            PATH_NAMES.CLIENT,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "permit-missing-nonce": "true",
+      }).expect(
+        "Location",
+        getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
+      );
       expect(res.statusCode).toBe(302);
     }
   );

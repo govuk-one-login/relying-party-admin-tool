@@ -69,11 +69,6 @@ describe("user permissions data store tests", () => {
       await addUserRelationToDynamo(existingRelation2);
     });
 
-    integrationTest.afterAll(async ({ deleteUserRelationFromDynamo }) => {
-      await deleteUserRelationFromDynamo(existingRelation1);
-      await deleteUserRelationFromDynamo(existingRelation2);
-    });
-
     integrationTest(
       "should get services with relation from table by ID if user exists",
       async () => {
@@ -144,14 +139,6 @@ describe("user permissions data store tests", () => {
       async ({ addUserToDynamo, addUserRelationToDynamo }) => {
         await addUserToDynamo(testUser);
         await addUserRelationToDynamo(existingRelation);
-      }
-    );
-
-    integrationTest.afterAll(
-      async ({ deleteUserFromDynamo, deleteUserRelationFromDynamo }) => {
-        await deleteUserFromDynamo(testUser);
-        await deleteUserRelationFromDynamo(relation);
-        await deleteUserRelationFromDynamo(existingRelation);
       }
     );
 

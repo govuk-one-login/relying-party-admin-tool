@@ -51,22 +51,6 @@ describe("user permissions data store tests", () => {
     await addServiceToDynamo(existingService);
   });
 
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteServiceFromDynamo,
-      deleteUserRelationFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteServiceFromDynamo(existingService);
-      await deleteServiceFromDynamo(newService);
-      await deleteUserRelationFromDynamo(readerUserRelation);
-      await deleteUserRelationFromDynamo(writerIntUserRelation);
-      await deleteUserRelationFromDynamo(managerUserRelation);
-      await deleteUserRelationFromDynamo(existingReaderUserRelation);
-    }
-  );
-
   integrationTest(
     "should create service and add user permission if user exists",
     async ({ getServiceFromDynamo, userPermissionExistsInDynamo }) => {

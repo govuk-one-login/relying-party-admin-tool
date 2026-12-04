@@ -12,10 +12,10 @@ import { logger } from "../src/utils/logger.js";
 import { Service } from "../src/models/service.js";
 import { Relation } from "../src/models/relation.js";
 import { ClientServiceSummary, ClientSummary } from "../src/models/client.js";
+import { randomUUID } from "crypto";
+import { createTestClient, createTestService } from "./helpers/helpers.js";
 
 export interface TestFixtures {
-  dynamoClient: DynamoDBClient;
-  dynamoDocClient: DynamoDBDocument;
   addUserToDynamo: (user: User) => Promise<void>;
   getUserFromDynamo: (
     userId: string
@@ -23,10 +23,8 @@ export interface TestFixtures {
   deleteUserFromDynamo: (user: User) => Promise<void>;
   addUserRelationToDynamo: (relation: Relation) => Promise<void>;
   userPermissionExistsInDynamo: (relation: Relation) => Promise<boolean>;
-  deleteUserRelationFromDynamo: (relation: Relation) => Promise<void>;
   addServiceToDynamo: (service: Service) => Promise<void>;
   getServiceFromDynamo: (serviceId: string) => Promise<any>;
-  deleteServiceFromDynamo: (service: Service) => Promise<void>;
   addClientsToDynamo: (clients: ClientServiceSummary[]) => Promise<void>;
   getClientFromDynamo: (
     serviceId: string,
@@ -37,34 +35,32 @@ export interface TestFixtures {
     serviceId: string,
     env: "production" | "integration"
   ) => Promise<ClientSummary[]>;
-  deleteClientsFromDynamo: (clients: ClientServiceSummary[]) => Promise<void>;
+  seedService: () => Promise<SeededService>;
+  seedServiceWithClient: () => Promise<SeededServiceWithClient>;
 }
 
+export interface SeededService {
+  serviceId: string;
+}
+
+export interface SeededServiceWithClient extends SeededService {
+  clientId: string;
+}
+
+const dyanmoDbDocClient = DynamoDBDocument.from(
+  new DynamoDBClient({
+    region: "eu-west-2",
+    ...(process.env.FLOCI_ENDPOINT && {
+      endpoint: process.env.FLOCI_ENDPOINT,
+    }),
+  })
+);
+
 export const integrationTest = test.extend<TestFixtures>({
-  dynamoClient: [
-    async ({}, use) => {
-      const client = new DynamoDBClient({
-        region: "eu-west-2",
-        ...(process.env.FLOCI_ENDPOINT && {
-          endpoint: process.env.FLOCI_ENDPOINT,
-        }),
-      });
-      await use(client);
-    },
-    { scope: "file" },
-  ],
-
-  dynamoDocClient: [
-    async ({ dynamoClient }, use) => {
-      await use(DynamoDBDocument.from(dynamoClient));
-    },
-    { scope: "file" },
-  ],
-
   addUserToDynamo: [
-    async ({ dynamoDocClient }, use) => {
+    async ({}, use) => {
       await use(async (user: User) => {
-        await dynamoDocClient.put({
+        await dyanmoDbDocClient.put({
           TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
           Item: {
             subject: `user:${user.id}`,
@@ -78,10 +74,10 @@ export const integrationTest = test.extend<TestFixtures>({
     { scope: "file" },
   ],
 
-  getUserFromDynamo: async ({ dynamoDocClient }, use) => {
+  getUserFromDynamo: async ({}, use) => {
     await use(async (userId: string) => {
       const item = (
-        await dynamoDocClient.get({
+        await dyanmoDbDocClient.get({
           TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
           Key: { subject: `user:${userId}`, sk: "user" },
         })
@@ -96,9 +92,9 @@ export const integrationTest = test.extend<TestFixtures>({
   },
 
   deleteUserFromDynamo: [
-    async ({ dynamoDocClient }, use) => {
+    async ({}, use) => {
       await use(async (user: User) => {
-        await dynamoDocClient.delete({
+        await dyanmoDbDocClient.delete({
           TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
           Key: {
             subject: `user:${user.id}`,
@@ -111,9 +107,9 @@ export const integrationTest = test.extend<TestFixtures>({
   ],
 
   addUserRelationToDynamo: [
-    async ({ dynamoDocClient }, use) => {
+    async ({}, use) => {
       await use(async (relation: Relation) => {
-        await dynamoDocClient.put({
+        await dyanmoDbDocClient.put({
           TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
           Item: {
             subject: `user:${relation.userId}`,
@@ -127,10 +123,10 @@ export const integrationTest = test.extend<TestFixtures>({
     { scope: "file" },
   ],
 
-  userPermissionExistsInDynamo: async ({ dynamoDocClient }, use) => {
+  userPermissionExistsInDynamo: async ({}, use) => {
     await use(async (relation: Relation) => {
       const item = (
-        await dynamoDocClient.get({
+        await dyanmoDbDocClient.get({
           TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
           Key: {
             subject: `user:${relation.userId}`,
@@ -142,25 +138,10 @@ export const integrationTest = test.extend<TestFixtures>({
     });
   },
 
-  deleteUserRelationFromDynamo: [
-    async ({ dynamoDocClient }, use) => {
-      await use(async (relation: Relation) => {
-        await dynamoDocClient.delete({
-          TableName: `${process.env.VITEST_WORKER_ID}-user-permissions`,
-          Key: {
-            subject: `user:${relation.userId}`,
-            sk: `relation#${relation.object}#${relation.relation}`,
-          },
-        });
-      });
-    },
-    { scope: "file" },
-  ],
-
   addServiceToDynamo: [
-    async ({ dynamoDocClient }, use) => {
+    async ({}, use) => {
       await use(async (service: Service) => {
-        await dynamoDocClient.put({
+        await dyanmoDbDocClient.put({
           TableName: `${process.env.VITEST_WORKER_ID}-services`,
           Item: {
             serviceId: service.serviceId,
@@ -173,10 +154,10 @@ export const integrationTest = test.extend<TestFixtures>({
     { scope: "file" },
   ],
 
-  getServiceFromDynamo: async ({ dynamoDocClient }, use) => {
+  getServiceFromDynamo: async ({}, use) => {
     await use(async (serviceId: string) => {
       return (
-        await dynamoDocClient.get({
+        await dyanmoDbDocClient.get({
           TableName: `${process.env.VITEST_WORKER_ID}-services`,
           Key: { serviceId: serviceId, sk: "service" },
         })
@@ -184,26 +165,11 @@ export const integrationTest = test.extend<TestFixtures>({
     });
   },
 
-  deleteServiceFromDynamo: [
-    async ({ dynamoDocClient }, use) => {
-      await use(async (service: Service) => {
-        await dynamoDocClient.delete({
-          TableName: `${process.env.VITEST_WORKER_ID}-services`,
-          Key: {
-            serviceId: service.serviceId,
-            sk: "service",
-          },
-        });
-      });
-    },
-    { scope: "file" },
-  ],
-
   addClientsToDynamo: [
-    async ({ dynamoDocClient }, use) => {
+    async ({}, use) => {
       await use(async (clients: ClientServiceSummary[]) => {
         for (const client of clients) {
-          await dynamoDocClient.put({
+          await dyanmoDbDocClient.put({
             TableName: `${process.env.VITEST_WORKER_ID}-services`,
             Item: {
               serviceId: client.serviceId,
@@ -219,7 +185,7 @@ export const integrationTest = test.extend<TestFixtures>({
     { scope: "file" },
   ],
 
-  getClientFromDynamo: async ({ dynamoDocClient }, use) => {
+  getClientFromDynamo: async ({}, use) => {
     await use(
       async (
         serviceId: string,
@@ -227,7 +193,7 @@ export const integrationTest = test.extend<TestFixtures>({
         clientId: string
       ): Promise<ClientSummary> => {
         const item = (
-          await dynamoDocClient.get({
+          await dyanmoDbDocClient.get({
             TableName: `${process.env.VITEST_WORKER_ID}-services`,
             Key: {
               serviceId: serviceId,
@@ -245,9 +211,9 @@ export const integrationTest = test.extend<TestFixtures>({
     );
   },
 
-  getAllClientsByServiceId: async ({ dynamoDocClient }, use) => {
+  getAllClientsByServiceId: async ({}, use) => {
     await use(async (serviceId: string): Promise<ClientSummary[]> => {
-      const result = await dynamoDocClient.query({
+      const result = await dyanmoDbDocClient.query({
         TableName: `${process.env.VITEST_WORKER_ID}-services`,
         KeyConditionExpression: "serviceId = :pk AND begins_with(sk, :prefix)",
         ExpressionAttributeValues: {
@@ -271,41 +237,46 @@ export const integrationTest = test.extend<TestFixtures>({
     });
   },
 
-  deleteClientsFromDynamo: [
-    async ({ dynamoDocClient }, use) => {
-      await use(async (clients: ClientServiceSummary[]) => {
-        for (const client of clients) {
-          await dynamoDocClient.delete({
-            TableName: `${process.env.VITEST_WORKER_ID}-services`,
-            Key: {
-              serviceId: client.serviceId,
-              sk: `client#${client.env}#${client.clientId}`,
-            },
-          });
-        }
+  seedService: [
+    async ({ addServiceToDynamo }, use) => {
+      await use(async () => {
+        const serviceId = randomUUID();
+        await addServiceToDynamo(createTestService(serviceId));
+        return { serviceId };
+      });
+    },
+    { scope: "file" },
+  ],
+  seedServiceWithClient: [
+    async ({ seedService, addClientsToDynamo }, use) => {
+      await use(async () => {
+        const { serviceId } = await seedService();
+        const clientId = randomUUID();
+        await addClientsToDynamo([createTestClient(serviceId, clientId)]);
+        return { serviceId, clientId };
       });
     },
     { scope: "file" },
   ],
 });
 
-integrationTest.beforeAll(async ({ dynamoClient }) => {
-  logger.info("Creating user permissions table");
-  await createUserPermissionsTable(dynamoClient);
-  logger.info("Creating services table");
-  await createServicesTable(dynamoClient);
-  logger.info("Creating session table");
-  await createSessionTable(dynamoClient);
+integrationTest.beforeAll(async () => {
+  try {
+    logger.info("Creating user permissions table");
+    await createUserPermissionsTable(dyanmoDbDocClient);
+    logger.info("Creating services table");
+    await createServicesTable(dyanmoDbDocClient);
+  } catch {
+    logger.info("Table alredy exists");
+  }
 });
 
-integrationTest.afterAll(async ({ dynamoClient }) => {
+integrationTest.afterAll(async () => {
   try {
     logger.info("Deleting user permissions table");
-    await deleteUserPermissionsTable(dynamoClient);
+    await deleteUserPermissionsTable(dyanmoDbDocClient);
     logger.info("Deleting services table");
-    await deleteServicesTable(dynamoClient);
-    logger.info("Deleting session table");
-    await deleteSessionTable(dynamoClient);
+    await deleteServicesTable(dyanmoDbDocClient);
   } catch {
     logger.info("Table does not exist");
   }
@@ -378,34 +349,6 @@ const createServicesTable = async (dynamoClient: DynamoDBClient) => {
 const deleteServicesTable = async (dynamoClient: DynamoDBClient) => {
   const command = new DeleteTableCommand({
     TableName: `${process.env.VITEST_WORKER_ID}-services`,
-  });
-
-  await dynamoClient.send(command);
-};
-
-const createSessionTable = async (dynamoClient: DynamoDBClient) => {
-  const command = new CreateTableCommand({
-    TableName: `${process.env.VITEST_WORKER_ID}-frontend-sessions`,
-    AttributeDefinitions: [
-      {
-        AttributeName: "id",
-        AttributeType: "S",
-      },
-    ],
-    KeySchema: [
-      {
-        AttributeName: "id",
-        KeyType: "HASH",
-      },
-    ],
-    BillingMode: "PAY_PER_REQUEST",
-  });
-  await dynamoClient.send(command);
-};
-
-const deleteSessionTable = async (dynamoClient: DynamoDBClient) => {
-  const command = new DeleteTableCommand({
-    TableName: `${process.env.VITEST_WORKER_ID}-frontend-sessions`,
   });
 
   await dynamoClient.send(command);
