@@ -10,10 +10,6 @@ services:
       - "6001:6001"
       - "3002:3002"
       - "4566:4566"
-    environment:
-      - DEBUG=express-session
-      - ENVIRONMENT=${ENVIRONMENT}
-      - SESSION_SECRET=${SESSION_SECRET}
     restart: on-failure
   floci:
     image: floci/floci:latest-compat@sha256:bb98b11f837bdacdda21ce6635a0773509e50aa471c35be9332a9efef502127c
