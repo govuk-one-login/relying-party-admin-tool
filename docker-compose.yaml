@@ -11,6 +11,15 @@ services:
       - "3002:3002"
       - "4566:4566"
     restart: on-failure
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: ./package.json
   floci:
     image: floci/floci:latest-compat@sha256:bb98b11f837bdacdda21ce6635a0773509e50aa471c35be9332a9efef502127c
     container_name: floci-rpat
@@ -34,6 +43,15 @@ services:
       context: ../oidc-development-stub
       dockerfile: ../oidc-development-stub/Dockerfile
     network_mode: "service:relying-party-admin-tool-frontend"
+    develop:
+      watch:
+        - action: sync
+          path: ../oidc-development-stub/src
+          target: /app/src
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: ../oidc-development-stub/package.json
     env_file:
       - .env
     volumes:
