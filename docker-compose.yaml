@@ -39,7 +39,7 @@ services:
     build:
       context: ../oidc-development-stub
       dockerfile: Dockerfile
-    network_mode: "host"
+    network_mode: "service:relying-party-admin-tool-frontend"
     develop:
       watch:
         - action: sync
