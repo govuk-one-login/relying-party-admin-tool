@@ -11,7 +11,7 @@
     "copy-assets": "copyfiles -u 1 src/**/*.njk dist/ && npm run copy-scripts",
     "copy-scripts": "rm -r dist/public/scripts || true && mkdir -p dist/public/scripts && cp node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.js dist/public/scripts",
     "coverage:unit": "vitest run --coverage",
-    "dev": "docker compose build && docker compose up --watch",
+    "dev": "BUILDX_BAKE_ENTITLEMENTS_FS=0 docker compose build && docker compose up --watch",
     "install-all": "npm ci",
     "lint": "prettier . --check \"*/**/*.{ts,json,njk}\" ; eslint . ",
     "lint:fix": "prettier . --write \"*/**/*.{ts,json,njk}\" ; eslint . --fix",

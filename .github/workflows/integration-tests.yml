@@ -20,6 +20,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          path: relying-party-admin-tool
+
+      - name: Checkout OIDC stub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: govuk-one-login/oidc-development-stub
+          path: oidc-development-stub
+          ref: main
+          persist-credentials: false
+
+      - name: change dir
+        run: |
+          cd relying-party-admin-tool
 
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -29,11 +42,22 @@ jobs:
       - name: Install dependencies
         run: npm run install-all
 
-      - name: Build app
-        run: npm run build
+      - name: Setup .env
+        run: | # pragma: allowlist secret (what is the secret??)
+          touch .env
+          echo "SESSION_SECRET=secret" >> .env
+          echo "SESSION_EXPIRY=1800000" >> .env
+          echo "FLOCI_ENDPOINT=http://127.0.0.1:4566" >> .env
+          echo "AWS_ACCESS_KEY_ID=DUMMYIDEXAMPLE" >> .env
+          echo "AWS_SECRET_ACCESS_KEY=DUMMYEXAMPLEKEY" >> .env
+          echo "AWS_REGION=eu-west-2" >> .env
+          echo "ENVIRONMENT=local" >> .env
+          echo "TEST_ENVIRONMENT=local" >> .env
+          echo "PROVIDER_ISSUER=http://localhost:3002" >> .env
+          echo "LOCAL_PROVIDER_EC_SIGNING_KEY=\"$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1)\"">> .env
 
-      - name: Setup floci
-        run: npm run floci:up
+      - name: Setup app
+        run: npm run dev
 
       - name: Run integration tests
         run: npm run test:integration
@@ -45,14 +69,4 @@ jobs:
           touch .env
           echo "PRE_OR_POST_DEPLOY=pre" >> .env
           echo "PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/" >> .env
-          echo "SESSION_SECRET=secret" >> .env
-          echo "SESSION_EXPIRY=1800000" >> .env
-          echo "FLOCI_ENDPOINT=http://127.0.0.1:4566" >> .env
-          echo "AWS_ACCESS_KEY_ID=DUMMYIDEXAMPLE" >> .env
-          echo "AWS_SECRET_ACCESS_KEY=DUMMYEXAMPLEKEY" >> .env
-          echo "AWS_REGION=eu-west-2" >> .env
-          echo "ENVIRONMENT=local" >> .env
-          echo "TEST_ENVIRONMENT=local" >> .env
-          echo "PROVIDER_ISSUER="http://localhost:3002" >> .env
-          echo "LOCAL_PROVIDER_EC_SIGNING_KEY=\"$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1)\"">> .env
           npm run test

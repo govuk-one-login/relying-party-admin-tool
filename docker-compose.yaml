@@ -41,7 +41,7 @@ services:
   oidc-stub:
     build:
       context: ../oidc-development-stub
-      dockerfile: ../oidc-development-stub/Dockerfile
+      dockerfile: Dockerfile
     network_mode: "service:relying-party-admin-tool-frontend"
     develop:
       watch:
