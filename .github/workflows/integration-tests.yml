@@ -53,4 +53,6 @@ jobs:
           echo "AWS_REGION=eu-west-2" >> .env
           echo "ENVIRONMENT=local" >> .env
           echo "TEST_ENVIRONMENT=local" >> .env
+          echo "PROVIDER_ISSUER="http://localhost:3002" >> .env
+          echo "LOCAL_PROVIDER_EC_SIGNING_KEY=\"$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1)\"">> .env
           npm run test
