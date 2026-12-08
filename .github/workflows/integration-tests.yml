@@ -54,6 +54,11 @@ jobs:
           echo "PROVIDER_ISSUER=http://localhost:3002" >> .env
           echo "LOCAL_PROVIDER_EC_SIGNING_KEY=\"$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1)\"">> .env
 
+      - name: Setup config
+        working-directory: oidc-development-stub/
+        run: |
+          cp config.template.json config.local.json
+
       - name: Setup app
         working-directory: relying-party-admin-tool/
         run: npm run dev
