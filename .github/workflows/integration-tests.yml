@@ -27,7 +27,7 @@ jobs:
         with:
           repository: govuk-one-login/oidc-development-stub
           path: oidc-development-stub
-          ref: main
+          ref: 2a62d65eff9b1cf0100530beff9e77aa13ce1bf3 # pragma: allowlist secret
           persist-credentials: false
 
       - name: Set up Node
