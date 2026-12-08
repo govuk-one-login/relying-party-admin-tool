@@ -71,7 +71,7 @@ jobs:
         working-directory: relying-party-admin-tool/tests/ui-tests
         # the environment variables set for the UI test is also used and set for the local frontend
         run: | #pragma: allowlist secret
-          touch .env
+          cat cat ../../.env >> .env
           echo "PRE_OR_POST_DEPLOY=pre" >> .env
           echo "PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/" >> .env
           npm run test
