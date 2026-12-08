@@ -61,7 +61,7 @@ jobs:
 
       - name: Setup app
         working-directory: relying-party-admin-tool/
-        run: npm run dev
+        run: npm run dev:ci
 
       - name: Run integration tests
         working-directory: relying-party-admin-tool/
