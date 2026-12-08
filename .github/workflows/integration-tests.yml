@@ -30,19 +30,17 @@ jobs:
           ref: main
           persist-credentials: false
 
-      - name: change dir
-        run: |
-          cd relying-party-admin-tool
-
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: .nvmrc
+          node-version-file: relying-party-admin-tool/.nvmrc
 
       - name: Install dependencies
+        working-directory: relying-party-admin-tool/
         run: npm run install-all
 
       - name: Setup .env
+        working-directory: relying-party-admin-tool/
         run: | # pragma: allowlist secret (what is the secret??)
           touch .env
           echo "SESSION_SECRET=secret" >> .env
@@ -57,15 +55,17 @@ jobs:
           echo "LOCAL_PROVIDER_EC_SIGNING_KEY=\"$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1)\"">> .env
 
       - name: Setup app
+        working-directory: relying-party-admin-tool/
         run: npm run dev
 
       - name: Run integration tests
+        working-directory: relying-party-admin-tool/
         run: npm run test:integration
 
       - name: Run UI tests
+        working-directory: relying-party-admin-tool/tests/ui-tests
         # the environment variables set for the UI test is also used and set for the local frontend
         run: | #pragma: allowlist secret
-          cd tests/ui-tests
           touch .env
           echo "PRE_OR_POST_DEPLOY=pre" >> .env
           echo "PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/" >> .env
