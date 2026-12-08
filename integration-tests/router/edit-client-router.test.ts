@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { PATH_NAMES } from "../../src/app.constants.js";
 import { integrationTest } from "../base.js";
+import { createTestApp } from "../helpers/create-test-app.js";
 import { getServicePaths } from "../helpers/helpers.js";
 import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
@@ -16,13 +17,19 @@ describe("Integration:: edit client router tests", () => {
 
   let serviceId: string;
   let clientId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      ({ serviceId, clientId } = await seedServiceWithClient());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
 
-    const { createApp } = await import("../../src/app.js");
-    requestAgent = request.agent(await createApp());
-  });
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
+    }
+  );
 
   integrationTest.each(editClientRoutes)(
     "it renders a 403 for a non-existent service ID on route: %s",

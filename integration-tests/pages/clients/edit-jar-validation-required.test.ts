@@ -4,6 +4,7 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: edit jar validation required", () => {
@@ -12,20 +13,26 @@ describe("Integration:: edit jar validation required", () => {
   let requestAgent: TestAgent;
   let serviceId: string;
   let clientId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
-      serviceId,
-      clientId
-    );
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      ({ serviceId, clientId } = await seedServiceWithClient());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_JAR_VALIDATION_REQUIRED,
+        serviceId,
+        clientId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return edit jar validation required page",

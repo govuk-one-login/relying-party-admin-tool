@@ -8,16 +8,25 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 describe("Integration:: create client success", () => {
   let path: string;
   let serviceId: string;
+  let userId: string;
   const clientId = randomUUID();
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
-    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
-  });
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      ({ serviceId } = await seedService());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
+    }
+  );
 
   integrationTest("should return create client success page", async () => {
     const requestAgent = request.agent(
-      await createTestApp({ newClientConfig: { clientId } })
+      await createTestApp({
+        isAuthenticated: true,
+        userId,
+        newClientConfig: { clientId },
+      })
     );
 
     const res = await requestAgent.get(path);
@@ -27,7 +36,9 @@ describe("Integration:: create client success", () => {
   integrationTest(
     "should redirect to 500 when clientId is not present",
     async () => {
-      const requestAgent = request.agent(await createTestApp());
+      const requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
       const res = await requestAgent
         .get(path)

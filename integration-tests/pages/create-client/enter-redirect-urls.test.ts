@@ -4,6 +4,7 @@ import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 
 describe("Integration:: enter redirect urls", () => {
@@ -11,23 +12,29 @@ describe("Integration:: enter redirect urls", () => {
   let selectScopesPath: string;
   let token: string;
   let requestAgent: TestAgent;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_ENTER_REDIRECT_URLS,
-      serviceId
-    );
-    selectScopesPath = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_SELECT_SCOPES,
-      serviceId
-    );
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_ENTER_REDIRECT_URLS,
+        serviceId
+      );
+      selectScopesPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SELECT_SCOPES,
+        serviceId
+      );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return enter redirect urls page", async () => {
     const res = await requestAgent.get(path);

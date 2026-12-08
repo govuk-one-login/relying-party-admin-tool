@@ -20,31 +20,29 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          path: relying-party-admin-tool
+
+      - name: Checkout OIDC stub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: govuk-one-login/oidc-development-stub
+          path: oidc-development-stub
+          ref: be0d579439bef08a2f28247cc1e0fdd92c45f6e3 # pragma: allowlist secret
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version-file: .nvmrc
+          node-version-file: relying-party-admin-tool/.nvmrc
 
       - name: Install dependencies
+        working-directory: relying-party-admin-tool/
         run: npm run install-all
 
-      - name: Build app
-        run: npm run build
-
-      - name: Setup floci
-        run: npm run floci:up
-
-      - name: Run integration tests
-        run: npm run test:integration
-
-      - name: Run UI tests
-        # the environment variables set for the UI test is also used and set for the local frontend
-        run: | #pragma: allowlist secret
-          cd tests/ui-tests
+      - name: Setup .env
+        working-directory: relying-party-admin-tool/
+        run: | # pragma: allowlist secret (what is the secret??)
           touch .env
-          echo "PRE_OR_POST_DEPLOY=pre" >> .env
-          echo "PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/" >> .env
           echo "SESSION_SECRET=secret" >> .env
           echo "SESSION_EXPIRY=1800000" >> .env
           echo "FLOCI_ENDPOINT=http://127.0.0.1:4566" >> .env
@@ -53,4 +51,27 @@ jobs:
           echo "AWS_REGION=eu-west-2" >> .env
           echo "ENVIRONMENT=local" >> .env
           echo "TEST_ENVIRONMENT=local" >> .env
+          echo "PROVIDER_ISSUER=http://localhost:3002" >> .env
+          echo "LOCAL_PROVIDER_EC_SIGNING_KEY=\"$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1)\"">> .env
+
+      - name: Setup config
+        working-directory: oidc-development-stub/
+        run: |
+          cp config.template.json config.local.json
+
+      - name: Setup app
+        working-directory: relying-party-admin-tool/
+        run: npm run dev:ci
+
+      - name: Run integration tests
+        working-directory: relying-party-admin-tool/
+        run: npm run test:integration
+
+      - name: Run UI tests
+        working-directory: relying-party-admin-tool/tests/ui-tests
+        # the environment variables set for the UI test is also used and set for the local frontend
+        run: | #pragma: allowlist secret
+          cat ../../.env >> .env
+          echo "PRE_OR_POST_DEPLOY=pre" >> .env
+          echo "PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/" >> .env
           npm run test

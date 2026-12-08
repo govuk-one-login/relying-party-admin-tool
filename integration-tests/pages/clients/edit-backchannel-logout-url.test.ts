@@ -5,6 +5,7 @@ import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit backchannel logout url", () => {
   let path: string;
@@ -12,20 +13,30 @@ describe("Integration:: edit backchannel logout url", () => {
   let requestAgent: TestAgent;
   let serviceId: string;
   let clientId: string;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
-      serviceId,
-      clientId
-    );
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      ({ serviceId, clientId } = await seedServiceWithClient());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_BACKCHANNEL_LOGOUT_URL,
+        serviceId,
+        clientId
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      requestAgent = request.agent(
+        await createTestApp({
+          isAuthenticated: true,
+          userId,
+        })
+      );
+
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return edit backchannel logout url page",

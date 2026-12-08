@@ -142,9 +142,7 @@ const createApp = async (): Promise<express.Application> => {
   });
 
   // all routes below this require the user to be authenticated
-  if (process.env.USE_AUTH === "true") {
-    app.use(checkAuthMiddleware);
-  }
+  app.use(checkAuthMiddleware);
   app.use(servicesRouter);
   app.use(createClientRouter);
   app.use(clientRouter);
