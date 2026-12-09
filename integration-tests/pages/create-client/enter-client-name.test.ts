@@ -11,12 +11,16 @@ describe("Integration:: enter client name", () => {
   let path: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
+  let nextPath: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
     path = getServicePaths(
       PATH_NAMES.CREATE_CLIENT_ENTER_CLIENT_NAME,
+      serviceId
+    );
+    nextPath = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_SELECT_CLIENT_AUTHENTICATION,
       serviceId
     );
 
@@ -62,13 +66,7 @@ describe("Integration:: enter client name", () => {
       const res = await submitForm(requestAgent, path, {
         _csrf: token,
         "client-name": "my client",
-      }).expect(
-        "Location",
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_SELECT_CLIENT_AUTHENTICATION,
-          serviceId
-        )
-      );
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

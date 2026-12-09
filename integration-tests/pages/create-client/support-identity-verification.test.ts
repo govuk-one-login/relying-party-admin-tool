@@ -9,15 +9,19 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: support identity verification", () => {
   let path: string;
+  let nextPath: string;
   let summaryPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
     path = getServicePaths(
       PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+      serviceId
+    );
+    nextPath = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS,
       serviceId
     );
     summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
@@ -66,10 +70,7 @@ describe("Integration:: support identity verification", () => {
       const res = await submitForm(requestAgent, path, {
         _csrf: token,
         "support-identity-verification": "true",
-      }).expect(
-        "Location",
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId)
-      );
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

@@ -11,12 +11,16 @@ describe("Integration:: enter landing page url", () => {
   let path: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
+  let nextPath: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
     path = getServicePaths(
       PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
+      serviceId
+    );
+    nextPath = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
       serviceId
     );
 
@@ -62,13 +66,7 @@ describe("Integration:: enter landing page url", () => {
       const res = await submitForm(requestAgent, path, {
         _csrf: token,
         "landing-page-url": "http://url.com",
-      }).expect(
-        "Location",
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-          serviceId
-        )
-      );
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

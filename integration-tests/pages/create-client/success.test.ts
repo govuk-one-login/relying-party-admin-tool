@@ -7,12 +7,13 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: create client success", () => {
   let path: string;
-  let serviceId: string;
+  let nextPath: string;
   const clientId = randomUUID();
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
     path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
+    nextPath = getServicePaths(PATH_NAMES.SERVICE, serviceId);
   });
 
   integrationTest("should return create client success page", async () => {
@@ -29,9 +30,7 @@ describe("Integration:: create client success", () => {
     async () => {
       const requestAgent = request.agent(await createTestApp());
 
-      const res = await requestAgent
-        .get(path)
-        .expect("Location", getServicePaths(PATH_NAMES.SERVICE, serviceId));
+      const res = await requestAgent.get(path).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );
