@@ -9,18 +9,18 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit is active", () => {
   let path: string;
+  let nextPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
-  let clientId: string;
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
+    const { serviceId, clientId } = await seedServiceWithClient();
     path = getServicePaths(
       PATH_NAMES.CLIENT_EDIT_IS_ACTIVE,
       serviceId,
       clientId
     );
+    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
     requestAgent = request.agent(await createTestApp());
 
@@ -63,10 +63,7 @@ describe("Integration:: edit is active", () => {
       const res = await submitForm(requestAgent, path, {
         _csrf: token,
         "is-active": "true",
-      }).expect(
-        "Location",
-        getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
-      );
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

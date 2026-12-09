@@ -9,14 +9,14 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit scopes", () => {
   let path: string;
+  let nextPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
-  let clientId: string;
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
+    const { serviceId, clientId } = await seedServiceWithClient();
     path = getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId, clientId);
+    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
     requestAgent = request.agent(await createTestApp());
 
@@ -31,13 +31,9 @@ describe("Integration:: edit scopes", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await submitForm(
-        requestAgent,
-        getServicePaths(PATH_NAMES.CLIENT_EDIT_SCOPES, serviceId),
-        {
-          "selected-scopes": "web",
-        }
-      );
+      const res = await submitForm(requestAgent, path, {
+        "selected-scopes": "web",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -63,7 +59,7 @@ describe("Integration:: edit scopes", () => {
       _csrf: token,
       "selected-scopes": ["email", "am"],
     });
-    expect("Location", getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId));
+    expect("Location", nextPath);
     expect(res.statusCode).toBe(302);
   });
 });

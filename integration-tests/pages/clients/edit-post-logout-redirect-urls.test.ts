@@ -9,18 +9,18 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit post logout redirect urls", () => {
   let path: string;
+  let nextPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
-  let clientId: string;
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
+    const { serviceId, clientId } = await seedServiceWithClient();
     path = getServicePaths(
       PATH_NAMES.CLIENT_EDIT_POST_LOGOUT_REDIRECT_URLS,
       serviceId,
       clientId
     );
+    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
     requestAgent = request.agent(await createTestApp());
 
@@ -99,10 +99,7 @@ describe("Integration:: edit post logout redirect urls", () => {
         action: "continue",
         "post-logout-redirect-urls": "http://url.com",
       });
-      expect(
-        "Location",
-        getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId)
-      );
+      expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

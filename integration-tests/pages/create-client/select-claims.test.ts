@@ -9,13 +9,17 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select claims", () => {
   let path: string;
+  let nextPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
     path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId);
+    nextPath = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
+      serviceId
+    );
 
     requestAgent = request.agent(await createTestApp());
 
@@ -59,13 +63,7 @@ describe("Integration:: select claims", () => {
       const res = await submitForm(requestAgent, path, {
         _csrf: token,
         "selected-claims": ["https://vocab.account.gov.uk/v1/coreIdentityJWT"],
-      }).expect(
-        "Location",
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-          serviceId
-        )
-      );
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

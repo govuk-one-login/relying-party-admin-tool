@@ -15,10 +15,9 @@ describe("Integration:: edit client router tests", () => {
     .map(([_, v]) => v);
 
   let serviceId: string;
-  let clientId: string;
 
   integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    ({ serviceId, clientId } = await seedServiceWithClient());
+    ({ serviceId } = await seedServiceWithClient());
 
     const { createApp } = await import("../../src/app.js");
     requestAgent = request.agent(await createApp());

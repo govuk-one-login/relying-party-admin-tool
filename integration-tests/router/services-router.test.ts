@@ -4,19 +4,15 @@ import { integrationTest } from "../base.js";
 import { getServicePaths } from "../helpers/helpers.js";
 import request from "supertest";
 import TestAgent from "supertest/lib/agent.js";
+import { createTestApp } from "../helpers/create-test-app.js";
 
 describe("Integration:: services router tests", () => {
   let requestAgent: TestAgent;
 
   const serviceRoute = [PATH_NAMES.SERVICE];
 
-  let serviceId: string;
-
-  integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
-
-    const { createApp } = await import("../../src/app.js");
-    requestAgent = request.agent(await createApp());
+  integrationTest.beforeAll(async ({}) => {
+    requestAgent = request.agent(await createTestApp());
   });
 
   integrationTest.each(serviceRoute)(

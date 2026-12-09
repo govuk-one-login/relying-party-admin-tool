@@ -9,13 +9,17 @@ import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select scopes", () => {
   let path: string;
+  let nextPath: string;
   let token: string;
   let requestAgent: TestAgent;
-  let serviceId: string;
 
   integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
+    const { serviceId } = await seedService();
     path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_SCOPES, serviceId);
+    nextPath = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+      serviceId
+    );
 
     requestAgent = request.agent(await createTestApp());
 
@@ -56,13 +60,7 @@ describe("Integration:: select scopes", () => {
       const res = await submitForm(requestAgent, path, {
         _csrf: token,
         "selected-scopes": "email",
-      }).expect(
-        "Location",
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-          serviceId
-        )
-      );
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );
