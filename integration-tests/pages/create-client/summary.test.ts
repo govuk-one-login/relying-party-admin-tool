@@ -26,8 +26,7 @@ describe("Integration:: create client summary", () => {
     path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
     successPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+    requestAgent = request.agent(await createTestApp());
 
     token = await getCsrfToken(requestAgent, path);
   });

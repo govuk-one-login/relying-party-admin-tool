@@ -20,8 +20,7 @@ describe("Integration:: select levels of confidence", () => {
     );
     summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+    requestAgent = request.agent(await createTestApp());
   });
 
   integrationTest(

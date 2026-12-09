@@ -5,10 +5,7 @@ import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
-import { User } from "../../../src/models/user.js";
-import { UserPermission } from "../../../src/models/permissions.js";
-import { Relation } from "../../../src/models/relation.js";
-import { Service } from "../../../src/models/service.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit redirect urls", () => {
   let path: string;
@@ -25,8 +22,7 @@ describe("Integration:: edit redirect urls", () => {
     );
     clientPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+    requestAgent = request.agent(await createTestApp());
 
     token = await getCsrfToken(requestAgent, path);
   });

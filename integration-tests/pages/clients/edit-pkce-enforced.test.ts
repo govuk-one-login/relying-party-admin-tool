@@ -5,6 +5,7 @@ import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
 import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit pkce enforced", () => {
   let path: string;
@@ -21,8 +22,7 @@ describe("Integration:: edit pkce enforced", () => {
       clientId
     );
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+    requestAgent = request.agent(await createTestApp());
     token = await getCsrfToken(requestAgent, path);
   });
 

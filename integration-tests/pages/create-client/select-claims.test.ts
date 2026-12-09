@@ -5,6 +5,7 @@ import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
 import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select claims", () => {
   let path: string;
@@ -16,8 +17,7 @@ describe("Integration:: select claims", () => {
     ({ serviceId } = await seedService());
     path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId);
 
-    const { createApp } = await import("../../../src/app.js");
-    requestAgent = request.agent(await createApp());
+    requestAgent = request.agent(await createTestApp());
 
     token = await getCsrfToken(requestAgent, path);
   });
