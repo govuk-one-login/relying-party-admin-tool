@@ -31,10 +31,10 @@ export const defaultIdentityVerificationSupportedClientValues = {
   isIdentityVerificationSupported: true,
   claims: [],
   landingPageUrl: "https://test.com/landing-page",
-  loc: ["P2"],
+  locs: ["P2"],
 } satisfies NewClientConfig;
 
 export const defaultIdentityVerificationNotSupportedClientValues = {
   isIdentityVerificationSupported: false,
-  loc: ["P0"],
+  locs: ["P0"],
 } satisfies NewClientConfig;
