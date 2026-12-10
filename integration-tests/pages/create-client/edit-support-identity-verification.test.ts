@@ -1,80 +1,40 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: support identity verification", () => {
-  let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
+  let path: string;
+  let summaryPath: string;
+  let selectClaimsPath: string;
+  let token: string;
+  let requestAgent: TestAgent;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    const { serviceId } = await seedService();
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
+      serviceId
+    );
+    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+    selectClaimsPath = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS,
+      serviceId
+    );
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
+    requestAgent = request.agent(await createTestApp());
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
-
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
-    }
-  );
+    token = await getCsrfToken(requestAgent, path);
+  });
 
   integrationTest(
     "should return is identity verification supported page",
     async () => {
-      const res = await requestAgent.get(
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-          serviceId
-        )
-      );
+      const res = await requestAgent.get(path);
       expect(res.statusCode).toBe(200);
     }
   );
@@ -82,17 +42,9 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
-          "support-identity-verification": "true",
-        });
+      const res = await submitForm(requestAgent, path, {
+        "support-identity-verification": "true",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -101,17 +53,7 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should fail validation when support identity verification is empty",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-        });
+      const res = await submitForm(requestAgent, path, { _csrf: token });
       const $ = cheerio.load(res.text);
       expect(
         $(testComponent("support-identity-verification-error")).text()
@@ -123,22 +65,10 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should redirect to /select-claims when support identity verification is true",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          "support-identity-verification": "true",
-        })
-        .expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId)
-        );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "support-identity-verification": "true",
+      }).expect("Location", selectClaimsPath);
       expect(res.statusCode).toBe(302);
     }
   );
@@ -146,92 +76,76 @@ describe("Integration:: support identity verification", () => {
   integrationTest(
     "should redirect to /summary when support identity verification is false",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          "support-identity-verification": "false",
-        })
-        .expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "support-identity-verification": "false",
+      }).expect("Location", summaryPath);
       expect(res.statusCode).toBe(302);
     }
   );
 
-  describe("support identity verification is false", () => {
-    let supportIdentityVerificationApp: any;
-    let supportIdentityVerificationRequestAgent: any;
-    let supportIdentityVerificationToken: string | string[] | undefined;
+  describe("client secret is set", () => {
+    let agent: TestAgent;
+    let agentToken: string;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            isIdentityVerificationSupported: false,
-          };
-          return next();
-        }
+      agent = request.agent(
+        await createTestApp({
+          newClientConfig: { clientAuthenticationMethod: "CLIENT_SECRET" },
+        })
       );
-
-      supportIdentityVerificationApp = await (
-        await import("../../../src/app.js")
-      ).createApp();
-
-      supportIdentityVerificationRequestAgent = request.agent(
-        supportIdentityVerificationApp
-      );
-
-      await supportIdentityVerificationRequestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          supportIdentityVerificationToken = $("[name=_csrf]").val();
-        });
+      agentToken = await getCsrfToken(agent, path);
     });
 
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      supportIdentityVerificationApp = undefined;
+    integrationTest(
+      "should return validation error when support identity verification is true and client secret is set",
+      async () => {
+        const res = await submitForm(agent, path, {
+          _csrf: agentToken,
+          "support-identity-verification": "true",
+        });
+        const $ = cheerio.load(res.text);
+        expect(
+          $(testComponent("support-identity-verification-error")).text()
+        ).toContain(
+          "Identity verification cannot be supported if client secret is used as authentication method"
+        );
+        expect(res.statusCode).toBe(400);
+      }
+    );
+
+    integrationTest(
+      "should redirect to /summary when support identity verification is false and client secret is set",
+      async () => {
+        const res = await submitForm(agent, path, {
+          _csrf: agentToken,
+          "support-identity-verification": "false",
+        }).expect("Location", summaryPath);
+        expect(res.statusCode).toBe(302);
+      }
+    );
+  });
+
+  describe("support identity verification is false", () => {
+    let agent: TestAgent;
+    let agentToken: string;
+
+    integrationTest.beforeAll(async () => {
+      agent = request.agent(
+        await createTestApp({
+          newClientConfig: { isIdentityVerificationSupported: false },
+        })
+      );
+      agentToken = await getCsrfToken(agent, path);
     });
 
     integrationTest(
       "should redirect to /select-claims when support identity verification changes to true",
       async () => {
-        const res = await supportIdentityVerificationRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: supportIdentityVerificationToken,
-            "support-identity-verification": "true",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId)
-          );
+        const res = await submitForm(agent, path, {
+          _csrf: agentToken,
+          "support-identity-verification": "true",
+        }).expect("Location", selectClaimsPath);
         expect(res.statusCode).toBe(302);
       }
     );
@@ -239,93 +153,35 @@ describe("Integration:: support identity verification", () => {
     integrationTest(
       "should redirect to /summary when support identity verification does not change",
       async () => {
-        const res = await supportIdentityVerificationRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: supportIdentityVerificationToken,
-            "support-identity-verification": "false",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-          );
+        const res = await submitForm(agent, path, {
+          _csrf: agentToken,
+          "support-identity-verification": "false",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );
   });
 
   describe("support identity verification is true", () => {
-    let supportIdentityVerificationApp: any;
-    let supportIdentityVerificationRequestAgent: any;
-    let supportIdentityVerificationToken: string | string[] | undefined;
+    let agent: TestAgent;
+    let agentToken: string;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            isIdentityVerificationSupported: true,
-          };
-          return next();
-        }
+      agent = request.agent(
+        await createTestApp({
+          newClientConfig: { isIdentityVerificationSupported: true },
+        })
       );
-
-      supportIdentityVerificationApp = await (
-        await import("../../../src/app.js")
-      ).createApp();
-
-      supportIdentityVerificationRequestAgent = request.agent(
-        supportIdentityVerificationApp
-      );
-
-      await supportIdentityVerificationRequestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          supportIdentityVerificationToken = $("[name=_csrf]").val();
-        });
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      supportIdentityVerificationApp = undefined;
+      agentToken = await getCsrfToken(agent, path);
     });
 
     integrationTest(
       "should redirect to /summary when support identity verification changes to false",
       async () => {
-        const res = await supportIdentityVerificationRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: supportIdentityVerificationToken,
-            "support-identity-verification": "false",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-          );
+        const res = await submitForm(agent, path, {
+          _csrf: agentToken,
+          "support-identity-verification": "false",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );
@@ -333,22 +189,10 @@ describe("Integration:: support identity verification", () => {
     integrationTest(
       "should redirect to /summary when support identity verification does not change",
       async () => {
-        const res = await supportIdentityVerificationRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: supportIdentityVerificationToken,
-            "support-identity-verification": "true",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-          );
+        const res = await submitForm(agent, path, {
+          _csrf: agentToken,
+          "support-identity-verification": "true",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );

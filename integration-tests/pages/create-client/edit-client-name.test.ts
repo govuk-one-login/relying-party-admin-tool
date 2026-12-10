@@ -1,86 +1,42 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit client name", () => {
-  let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
+  let path: string;
+  let nextPath: string;
+  let token: string;
+  let requestAgent: TestAgent;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    const { serviceId } = await seedService();
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_EDIT_CLIENT_NAME,
+      serviceId
+    );
+    nextPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
+    requestAgent = request.agent(await createTestApp());
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
-
-      await requestAgent
-        .get(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_CLIENT_NAME, serviceId)
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
-    }
-  );
+    token = await getCsrfToken(requestAgent, path);
+  });
 
   integrationTest("should return edit client name page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_CLIENT_NAME, serviceId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_CLIENT_NAME, serviceId)
-        )
-        .type("form")
-        .send({
-          name: "Test Client",
-        });
+      const res = await submitForm(requestAgent, path, {
+        name: "Test Client",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -89,15 +45,10 @@ describe("Integration:: edit client name", () => {
   integrationTest(
     "should fail validation when name begins with a colon",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_CLIENT_NAME, serviceId)
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          "client-name": ":my client",
-        });
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "client-name": ":my client",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("client-name-error")).text()).toContain(
         "Your client name cannot start with ':'"
@@ -109,19 +60,10 @@ describe("Integration:: edit client name", () => {
   integrationTest(
     "should redirect to /summary when client name is valid",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_CLIENT_NAME, serviceId)
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          "client-name": "my client",
-        })
-        .expect(
-          "Location",
-          getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-        );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        "client-name": "my client",
+      }).expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

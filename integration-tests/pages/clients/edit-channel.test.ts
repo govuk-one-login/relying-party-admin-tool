@@ -1,95 +1,39 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestClient,
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit channel", () => {
-  let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
-  const clientId = randomUUID();
+  let path: string;
+  let nextPath: string;
+  let token: string;
+  let requestAgent: TestAgent;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
-  const existingClient = createTestClient(serviceId, clientId);
+  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
+    const { serviceId, clientId } = await seedServiceWithClient();
+    path = getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId, clientId);
+    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-      addClientsToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
-      await addClientsToDynamo([existingClient]);
+    requestAgent = request.agent(await createTestApp());
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
-
-      await requestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_CHANNEL,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-      deleteClientsFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-      await deleteClientsFromDynamo([existingClient]);
-    }
-  );
+    token = await getCsrfToken(requestAgent, path);
+  });
 
   integrationTest("should return edit channel page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(
-        PATH_NAMES.CLIENT_EDIT_CHANNEL,
-        existingService.serviceId,
-        existingClient.clientId
-      )
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(getServicePaths(PATH_NAMES.CLIENT_EDIT_CHANNEL, serviceId))
-        .type("form")
-        .send({
-          channel: "web",
-        });
+      const res = await submitForm(requestAgent, path, {
+        channel: "web",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
@@ -98,18 +42,9 @@ describe("Integration:: edit channel", () => {
   integrationTest(
     "should return validation error when channel is empty",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_CHANNEL,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-        });
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("channel-error")).text()).toContain(
         "Channel is required"
@@ -121,19 +56,10 @@ describe("Integration:: edit channel", () => {
   integrationTest(
     "should return validation error when channel is an invalid channel",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_CHANNEL,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          channel: "invalid-channel",
-        });
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        channel: "invalid-channel",
+      });
       const $ = cheerio.load(res.text);
       expect($(testComponent("channel-error")).text()).toContain(
         'Invalid channel provided: "invalid-channel"'
@@ -145,27 +71,11 @@ describe("Integration:: edit channel", () => {
   integrationTest(
     "should redirect to /clients when valid channel",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CLIENT_EDIT_CHANNEL,
-            existingService.serviceId,
-            existingClient.clientId
-          )
-        )
-        .type("form")
-        .send({
-          _csrf: token,
-          channel: "web",
-        });
-      expect(
-        "Location",
-        getServicePaths(
-          PATH_NAMES.CLIENT,
-          existingService.serviceId,
-          existingClient.clientId
-        )
-      );
+      const res = await submitForm(requestAgent, path, {
+        _csrf: token,
+        channel: "web",
+      });
+      expect("Location", nextPath);
       expect(res.statusCode).toBe(302);
     }
   );

@@ -24,10 +24,6 @@ describe("Services data store tests", () => {
     await addServiceToDynamo(existingService);
   });
 
-  integrationTest.afterAll(async ({ deleteServiceFromDynamo }) => {
-    await deleteServiceFromDynamo(existingService);
-  });
-
   describe("getServiceByServiceId", () => {
     integrationTest(
       "should get service from table by serviceId if service exists",
@@ -70,13 +66,6 @@ describe("Services data store tests", () => {
       ...client2,
       serviceId: existingServiceId,
     };
-
-    integrationTest.afterAll(async ({ deleteClientsFromDynamo }) => {
-      await deleteClientsFromDynamo([
-        clientServiceSummary1,
-        clientServiceSummary2,
-      ]);
-    });
 
     integrationTest(
       "should add client to service if service exists",
@@ -160,18 +149,6 @@ describe("Services data store tests", () => {
           clientServiceSummary2,
         ];
         await addClientsToDynamo(clientServiceSummaries);
-      }
-    );
-
-    integrationTest.afterAll(
-      async ({ deleteServiceFromDynamo, deleteClientsFromDynamo }) => {
-        await deleteServiceFromDynamo(testServiceWithClients);
-
-        const clientServiceSummaries: ClientServiceSummary[] = [
-          clientServiceSummary1,
-          clientServiceSummary2,
-        ];
-        await deleteClientsFromDynamo(clientServiceSummaries);
       }
     );
 
