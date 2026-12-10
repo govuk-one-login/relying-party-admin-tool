@@ -11,6 +11,7 @@
     "watch": "nodemon -w ./tests -w ./utils -w ./.env.ts -w ./.env -e \"*\" --exec \"bddgen\"",
     "test": "npm ci && bddgen && playwright test",
     "test:ui": "npm ci && run-p test:ui:*",
+    "test:update-snapshots": "sh update-snapshots.sh",
     "test:ui:watch": "npm run watch",
     "test:ui:run": "playwright test --ui",
     "test:report": "playwright show-report"
