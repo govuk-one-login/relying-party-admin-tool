@@ -6,99 +6,439 @@
 {% set pageTitleName = "View client" %}
 
 {% set coreFieldsRowItems = [] %}
+{% set identityFieldsRowItems = [] %}
+{% set additionalFieldsRowItems = [] %}
 
 {%
-  set coreFieldsRowItems = coreFieldsRowItems.concat([
-    {
-      key: { text: "Client Name" },
-      value: { html: '<div id="client-name">' + client.clientName | default("Not set") + '</div>' }
-    },
-    {
-      key: { text: "Client ID" },
-      value: { html: '<div id="client-id">' + client.clientId | default("Not set") + '</div>' }
-    },
-    {
-      key: {
-        text: "Check user details"
-      },
-      value: {
-        html: '<div id="identity-verification-supported">' + client.identityVerificationSupported | default("Not set") + '</div>'
-      }
-    }
-  ])
+  set clientNameRowItem =
+  [{
+    key: { text: "Client Name" },
+    value: { html: '<div id="client-name">' + client.clientName | default("Not set") + '</div>' },
+    actions: {
+      items: [{ href: baseUrl + "/edit-client-name", text: "Change", visuallyHiddenText: "client name" }]
+    } if hasIntegrationWriterPermissions else null
+  }]
 %}
-{% if client.clientJwtPublicKeySource.type == "JWKS" %}
-  {%
-    set coreFieldsRowItems = coreFieldsRowItems.concat([
-      {
-        key: { text: "Client Authentication Method" },
-        value: { html: '<div id="client-authentication-method">Public key URL (JWKS)</div>' }
-      },
-      {
-        key: { text: "JWKS URL" },
-        value: { html: '<div id="jwks-endpoint">' + client.clientJwtPublicKeySource.jwksUrl | default("Not set") + '</div>' }
-      }
-    ])
-  %}
-{% elif client.clientAuthenticationMethod == "STATIC" %}
-  {%
-    set coreFieldsRowItems = coreFieldsRowItems.concat([
-      {
-        key: { text: "Client Authentication Method" },
-        value: { html: '<div id="client-authentication-method">Fixed public key</div>' }
-      },
-      {
-        key: { text: "Public Key" },
-        value: { html: '<div id="public-key">' + client.clientJwtPublicKeySource.jwks | default("Not set") + '</div>' }
-      }
-    ])
-  %}
-{% endif %}
-{% if client.clientTokenAuthMethod.tokenAuthMethod == "client_secret_post" %}
-  {%
-    set coreFieldsRowItems = coreFieldsRowItems.concat([
-      {
-        key: { text: "Client Authentication Method" },
-        value: { html: '<div id="client-authentication-method">Client secret</div>' }
-      },
-      {
-        key: { text: "Client Secret" },
-        value: { html: '<div id="client-secret">' + client.clientTokenAuthMethod.clientSecret | default("Not set") + '</div>' }
-      }
-    ])
-  %}
-{% endif %}
+
 {%
-  set coreFieldsRowItems = coreFieldsRowItems.concat([
+  set clientIdRowItem =
+  [{
+    key: { text: "Client ID" },
+    value: { html: '<div id="client-id">' + client.clientId | default("Not set") + '</div>' }
+  }]
+%}
+
+{%
+  set identityVerificationSupportedRowItem =
+  [{
+    key: {
+      text: "Check user details"
+    },
+    value: {
+      html: '<div id="identity-verification-supported">' + client.identityVerificationSupported | default("Not set") + '</div>'
+    },
+    actions: {
+      items: [{ href: baseUrl + "/edit-support-identity-verification", text: "Change", visuallyHiddenText: "identity verification supported" }]
+    } if hasIntegrationWriterPermissions else null
+  }]
+%}
+
+{%
+  set jwksUrlRowItems =
+  [
+    {
+      key: { text: "Client Authentication Method" },
+      value: { html: '<div id="client-authentication-method">Public key URL (JWKS)</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication-method", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    },
+    {
+      key: { text: "JWKS URL" },
+      value: { html: '<div id="jwks-endpoint">' + client.clientJwtPublicKeySource.jwksUrl | default("Not set") + '</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication-method", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set publicKeyRowItems =
+  [
+    {
+      key: { text: "Client Authentication Method" },
+      value: { html: '<div id="client-authentication-method">Fixed public key</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    },
+    {
+      key: { text: "Public Key" },
+      value: { html: '<div id="public-key">' + client.clientJwtPublicKeySource.jwks | default("Not set") + '</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set clientSecretRowItems =
+  [
+    {
+      key: { text: "Client Authentication Method" },
+      value: { html: '<div id="client-authentication-method">Client secret</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    },
+    {
+      key: { text: "Client Secret" },
+      value: { html: '<div id="client-secret">' + client.clientTokenAuthMethod.clientSecret | default("Not set") + '</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set tokenAuthenticationMethodRowItem =
+  [
     {
       key: { text: "Token Authentication Method" },
-      value: { html: '<div id="token-authentication-method">' + client.clientTokenAuthMethod.tokenAuthMethod | default("Not set") + '</div>' }
-    },
+      value: { html: '<div id="token-authentication-method">' + client.clientTokenAuthMethod.tokenAuthMethod | default("Not set") + '</div>' },
+      actions: {
+        items: [{ href: baseUrl + "/edit-client-authentication", text: "Change", visuallyHiddenText: "client authentication method" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set redirectUrlsRowItem =
+  [
     {
       key: { text: "Redirect URLs" },
       value: {
         html: '<div id="redirect-urls">' + (client.redirectUrls | join("<br>") if client.redirectUrls else "Not set") + '</div>'
-      }
-    },
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-redirect-urls", text: "Change", visuallyHiddenText: "redirect urls" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set scopesRowItem =
+  [
     {
       key: { text: "Scopes" },
       value: {
         html: '<div id="scopes">' + (client.scopes | join("<br>") if client.scopes else "Not set") + '</div>'
-      }
-    },
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-scopes", text: "Change", visuallyHiddenText: "scopes" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set sectorIdentifierUriRowItem =
+  [
     {
       key: { text: "Sector Identifier URI" },
       value: {
         html: '<div id="sector-identifier-uri">' + client.sectorIdentifierUri | default("Not set") + '</div>'
-      }
-    },
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-sector-identifier-uri", text: "Change", visuallyHiddenText: "sector identifier uri" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set isActiveRowItem =
+  [
     {
       key: { text: "Is Active" },
       value: {
         html: '<div id="is-active">' + client.isActive | default("Not set") + '</div>'
-      }
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-is-active", text: "Change", visuallyHiddenText: "is active" }]
+      } if hasIntegrationWriterPermissions else null
     }
-  ])
+  ]
+%}
+
+{%
+  set claimsRowItem =
+  [
+    {
+      key: {
+        text: "Claims"
+      },
+      value: {
+        html: '<div id="claims">' + (client.claims | join("<br>") if client.claims.length > 0 else "Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-claims", text: "Change", visuallyHiddenText: "claims" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set landingPageUrlRowItem =
+  [
+    {
+      key: {
+        text: "Landing Page URL"
+      },
+      value: {
+        html: '<div id="landing-page-url">' + client.landingPageUrl | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-landing-page-url", text: "Change", visuallyHiddenText: "landing page url" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set levelOfConfidenceRowItem =
+  [
+    {
+      key: {
+        text: "Level of Confidence values"
+      },
+      value: {
+        html: '<div id="levels-of-confidence">' + (client.clientLoCs | join("<br>") if client.clientLoCs.length > 0 else "Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-levels-of-confidence", text: "Change", visuallyHiddenText: "levels of confidence" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set idTokenSigningAlgorithmRowItem =
+  [
+    {
+      key: {
+        text: "ID Token Signing Algorithm"
+      },
+      value: {
+        html: '<div id="id-token-signing-algorithm">' + client.idTokenSigningAlgorithm | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-id-token-signing-algorithm", text: "Change", visuallyHiddenText: "id token signing algorithm" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set postLogoutRedirectUrlsRowItem =
+  [
+    {
+      key: {
+        text: "Post Logout Redirect URLs"
+      },
+      value: {
+        html: '<div id="post-logout-redirect-urls">' + (client.postLogoutRedirectUrls | join("<br>") if client.postLogoutRedirectUrls.length > 0 else "Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-post-logout-redirect-urls", text: "Change", visuallyHiddenText: "post logout redirect urls" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set backchannelLogoutUriRowItem =
+  [
+    {
+      key: {
+        text: "Backchannel Logout URL"
+      },
+      value: {
+        html: '<div id="backchannel-logout-url">' + client.backChannelLogoutUri | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-backchannel-logout-url", text: "Change", visuallyHiddenText: "backchannel logout url" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set serviceTypeRowItem =
+  [
+    {
+      key: {
+        text: "Service Type"
+      },
+      value: {
+        html: '<div id="service-type">' + client.serviceType | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-service-type", text: "Change", visuallyHiddenText: "service type" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set jarValidationRequiredRowItem =
+  [
+    {
+      key: {
+        text: "JAR Validation Required"
+      },
+      value: {
+        html: '<div id="jar-validation-required">' + client.jarValidationRequired | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-jar-validation-required", text: "Change", visuallyHiddenText: "jar validation required" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set channelRowItem =
+  [
+    {
+      key: {
+        text: "Channel"
+      },
+      value: {
+        html: '<div id="channel">' + client.channel | default("web") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-channel", text: "Change", visuallyHiddenText: "channel" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set pkceEnforcedRowItem =
+  [
+    {
+      key: {
+        text: "PKCE Enforced"
+      },
+      value: {
+        html: '<div id="pkce-enforced">' + client.pkceEnforced | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-pkce-enforced", text: "Change", visuallyHiddenText: "pkce enforced" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set maxAgeEnabledRowItem =
+  [
+    {
+      key: {
+        text: "Max Age Enabled"
+      },
+      value: {
+        html: '<div id="max-age-enabled">' + client.maxAgeEnabled | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-max-age-enabled", text: "Change", visuallyHiddenText: "max age enabled" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set permitMissingNonceRowItem =
+  [
+    {
+      key: {
+        text: "Permit missing nonce"
+      },
+      value: {
+        html: '<div id="permit-missing-nonce">' + client.permitMissingNonce | default("Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-permit-missing-nonce", text: "Change", visuallyHiddenText: "permit missing nonce" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set rateLimitRowItem =
+  [
+    {
+      key: {
+        text: "Rate limit"
+      },
+      value: {
+        html: '<div id="rate-limit">' + (client.rateLimit + ' per minute' if client.rateLimit else "Not set") + '</div>'
+      },
+      actions: {
+        items: [{ href: baseUrl + "/edit-rate-limit", text: "Change", visuallyHiddenText: "rate limit" }]
+      } if hasIntegrationWriterPermissions else null
+    }
+  ]
+%}
+
+{%
+  set coreFieldsRowItems = coreFieldsRowItems.concat(
+  clientNameRowItem,
+  clientIdRowItem,
+  identityVerificationSupportedRowItem)
+%}
+{% if client.clientJwtPublicKeySource.type == "JWKS" %}
+  {% set coreFieldsRowItems = coreFieldsRowItems.concat(jwksUrlRowItems) %}
+{% elif client.clientAuthenticationMethod == "STATIC" %}
+  {% set coreFieldsRowItems = coreFieldsRowItems.concat(publicKeyRowItems) %}
+{% endif %}
+{% if client.clientTokenAuthMethod.tokenAuthMethod == "client_secret_post" %}
+  {% set coreFieldsRowItems = coreFieldsRowItems.concat(clientSecretRowItems) %}
+{% endif %}
+{%
+  set coreFieldsRowItems = coreFieldsRowItems.concat(
+  tokenAuthenticationMethodRowItem,
+  redirectUrls,
+  scopesRowItem,
+  sectorIdentifierUriRowItem,
+  isActiveRowItem)
+%}
+
+{%
+  set identityFieldsRowItems = identityFieldsRowItems.concat(
+  claimsRowItem,
+  landingPageUrlRowItem,
+  levelOfConfidenceRowItem)
+%}
+
+{%
+  set additionalFieldsRowItems = additionalFieldsRowItems.concat(
+  idTokenSigningAlgorithmRowItem,
+  postLogoutRedirectUrlsRowItem,
+  backchannelLogoutUriRowItem,
+  serviceTypeRowItem,
+  jarValidationRequiredRowItem,
+  channelRowItem,
+  pkceEnforcedRowItem,
+  maxAgeEnabledRowItem,
+  permitMissingNonceRowItem,
+  rateLimitRowItem)
 %}
 
 {% block pageContent %}
@@ -127,32 +467,7 @@
         },
         firstCellIsHeader: true,
         head: [],
-        rows: [
-          {
-            key: {
-              text: "Claims"
-            },
-            value: {
-              html: '<div id="claims">' + (client.claims | join("<br>") if client.claims.length > 0 else "Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Landing Page URL"
-            },
-            value: {
-              html: '<div id="landing-page-url">' + client.landingPageUrl | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Level of Confidence values"
-            },
-            value: {
-              html: '<div id="levels-of-confidence">' + (client.clientLoCs | join("<br>") if client.clientLoCs.length > 0 else "Not set") + '</div>'
-            }
-          }
-        ]
+        rows: identityFieldsRowItems
       })
     }}
 
@@ -165,88 +480,7 @@
         },
         firstCellIsHeader: true,
         head: [],
-        rows: [
-          {
-            key: {
-              text: "ID Token Signing Algorithm"
-            },
-            value: {
-              html: '<div id="id-token-signing-algorithm">' + client.idTokenSigningAlgorithm | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Post Logout Redirect URLs"
-            },
-            value: {
-              html: '<div id="post-logout-redirect-urls">' + (client.postLogoutRedirectUrls | join("<br>") if client.postLogoutRedirectUrls.length > 0 else "Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Backchannel Logout URI"
-            },
-            value: {
-              html: '<div id="backchannel-logout-uri">' + client.backChannelLogoutUri | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Service Type"
-            },
-            value: {
-              html: '<div id="service-type">' + client.serviceType | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "JAR Validation Required"
-            },
-            value: {
-              html: '<div id="jar-validation-required">' + client.jarValidationRequired | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Channel"
-            },
-            value: {
-              html: '<div id="channel">' + client.channel | default("web") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "PKCE Enforced"
-            },
-            value: {
-              html: '<div id="pkce-enforced">' + client.pkceEnforced | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Max Age Enabled"
-            },
-            value: {
-              html: '<div id="max-age-enabled">' + client.maxAgeEnabled | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Permit missing nonce"
-            },
-            value: {
-              html: '<div id="permit-missing-nonce">' + client.permitMissingNonce | default("Not set") + '</div>'
-            }
-          },
-          {
-            key: {
-              text: "Rate limit"
-            },
-            value: {
-              html: '<div id="rate-limit">' + (client.rateLimit + ' per minute' if client.rateLimit else "Not set") + '</div>'
-            }
-          }
-        ]
+        rows: additionalFieldsRowItems
       })
     }}
   </form>

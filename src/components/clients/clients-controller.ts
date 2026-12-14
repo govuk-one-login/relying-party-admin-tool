@@ -1,9 +1,20 @@
 import type { Request, Response } from "express";
 import { ExpressRouteFunc } from "../../types.js";
+import { ClientEnvironment } from "../../models/client-environment.js";
+import { permissionsService } from "../../services/permissions-service.js";
 import { ClientRegistryApiClientResponse } from "../../models/api.js";
 
 export const viewClientGet = (): ExpressRouteFunc => {
-  return async (_req: Request, res: Response) => {
+  return async (req: Request, res: Response) => {
+    const userId = "userId";
+    const serviceId = req.params.serviceId as string;
+    const clientId = req.params.clientId as string;
+    const hasIntegrationWriterPermissions: boolean =
+      await permissionsService.checkUserHasWriterPermissions(
+        userId,
+        serviceId,
+        ClientEnvironment.INTEGRATION
+      );
     // TODO: get client
     const client: ClientRegistryApiClientResponse = {
       clientName: "test-client",
@@ -44,8 +55,12 @@ export const viewClientGet = (): ExpressRouteFunc => {
       created: "",
       lastModified: "",
     };
+    const changedClient = req.session.changedClientConfig;
     res.render("clients/index.njk", {
       client,
+      hasIntegrationWriterPermissions,
+      changedClient,
+      baseUrl: `/services/${serviceId}/clients/${clientId}`,
     });
   };
 };
