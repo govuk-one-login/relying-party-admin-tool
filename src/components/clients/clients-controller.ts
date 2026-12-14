@@ -1,10 +1,11 @@
 import type { Request, Response } from "express";
 import { ExpressRouteFunc } from "../../types.js";
+import { ClientRegistryApiClientResponse } from "../../models/api.js";
 
 export const viewClientGet = (): ExpressRouteFunc => {
   return async (_req: Request, res: Response) => {
     // TODO: get client
-    const client = {
+    const client: ClientRegistryApiClientResponse = {
       clientName: "test-client",
       clientJwtPublicKeySource: {
         type: "JWKS",

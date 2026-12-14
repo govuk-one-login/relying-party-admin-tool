@@ -37,12 +37,12 @@ import {
   validateCreateClientSelectScopesRequest,
 } from "../components/create-client/scopes/validation.js";
 import {
-  createClientIsIdentityVerificationSupportedGet,
-  createClientIsIdentityVerificationSupportedPost,
+  createClientIdentityVerificationSupportedGet,
+  createClientIdentityVerificationSupportedPost,
 } from "../components/create-client/support-identity-verification/support-identity-verification/support-identity-verification-controller.js";
 import {
-  validateCreateClientEditIsIdentityVerificationSupportedRequest,
-  validateCreateClientIsIdentityVerificationSupportedRequest,
+  validateCreateClientEditIdentityVerificationSupportedRequest,
+  validateCreateClientIdentityVerificationSupportedRequest,
 } from "../components/create-client/support-identity-verification/validation.js";
 import {
   createClientSelectClaimsGet,
@@ -94,8 +94,8 @@ import { InMemoryClientStorage } from "../adapters/in-memory-client-storage.js";
 import { ApiClientStorageService } from "../adapters/api-client-storage-service.js";
 import { createClientSuccessGet } from "../components/create-client/success/success-controller.js";
 import {
-  createClientEditIsIdentityVerificationSupportedGet,
-  createClientEditIsIdentityVerificationSupportedPost,
+  createClientEditIdentityVerificationSupportedGet,
+  createClientEditIdentityVerificationSupportedPost,
 } from "../components/create-client/support-identity-verification/edit-support-identity-verification/edit-support-identity-verification-controller.js";
 import {
   createClientEditClaimsGet,
@@ -205,24 +205,24 @@ router.post(
 
 router.get(
   PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-  createClientIsIdentityVerificationSupportedGet()
+  createClientIdentityVerificationSupportedGet()
 );
 
 router.post(
   PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-  validateCreateClientIsIdentityVerificationSupportedRequest(),
-  createClientIsIdentityVerificationSupportedPost()
+  validateCreateClientIdentityVerificationSupportedRequest(),
+  createClientIdentityVerificationSupportedPost()
 );
 
 router.get(
   PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-  createClientEditIsIdentityVerificationSupportedGet()
+  createClientEditIdentityVerificationSupportedGet()
 );
 
 router.post(
   PATH_NAMES.CREATE_CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-  validateCreateClientEditIsIdentityVerificationSupportedRequest(),
-  createClientEditIsIdentityVerificationSupportedPost()
+  validateCreateClientEditIdentityVerificationSupportedRequest(),
+  createClientEditIdentityVerificationSupportedPost()
 );
 
 router.get(

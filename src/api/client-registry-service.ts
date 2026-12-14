@@ -61,7 +61,7 @@ export class ClientRegistryService {
       //TODO: fix types
       clientLoCs: (config.locs as LevelOfConfidence[]) || [],
       identityVerificationSupported:
-        config.isIdentityVerificationSupported || false,
+        config.identityVerificationSupported || false,
       //TODO: fix types
       claims: (config.claims as Claim[]) || [],
       landingPageUrl: config.landingPageUrl,

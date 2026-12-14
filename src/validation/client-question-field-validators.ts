@@ -267,7 +267,7 @@ export const selectLevelOfConfidenceFieldValidator = new FieldValidator(
     .and(
       when(
         (req: Request) =>
-          req.session.newClientConfig?.isIdentityVerificationSupported !== true,
+          req.session.newClientConfig?.identityVerificationSupported !== true,
         rule(
           (value: string[]) => !value.includes("P1") && !value.includes("P2"),
           "Identity verification must be supported"

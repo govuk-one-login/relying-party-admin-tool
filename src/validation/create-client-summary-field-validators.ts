@@ -124,7 +124,7 @@ export const supportIdentityVerificationFieldValidator = new FieldValidator(
   requiredValidator("Choose an option to support identity verification or not")
     .adaptedFrom(
       (req: Request) =>
-        req.session.newClientConfig?.isIdentityVerificationSupported?.toString() ??
+        req.session.newClientConfig?.identityVerificationSupported?.toString() ??
         ""
     )
     .and(
@@ -137,7 +137,7 @@ export const supportIdentityVerificationFieldValidator = new FieldValidator(
           "Identity verification cannot be supported if client secret is used as authentication method"
         ).adaptedFrom(
           (req: Request) =>
-            req.session.newClientConfig?.isIdentityVerificationSupported?.toString() ??
+            req.session.newClientConfig?.identityVerificationSupported?.toString() ??
             ""
         )
       )
@@ -164,7 +164,7 @@ export const levelOfConfidenceFieldValidator = new FieldValidator(
     .and(
       when(
         (req: Request) =>
-          req.session.newClientConfig?.isIdentityVerificationSupported !== true,
+          req.session.newClientConfig?.identityVerificationSupported !== true,
         rule(
           (value: string[]) => !value.includes("P1") && !value.includes("P2"),
           "Identity verification must be supported"

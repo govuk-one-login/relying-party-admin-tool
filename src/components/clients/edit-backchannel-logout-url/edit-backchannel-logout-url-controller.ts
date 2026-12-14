@@ -9,7 +9,7 @@ export const editBackchannelLogoutUrlGet = (): ExpressRouteFunc => {
     res.render("clients/edit-backchannel-logout-url/index.njk", {
       backchannelLogoutUrl:
         req.session.changedClientConfig?.backchannelLogoutUrl ??
-        req.session.currentClientConfig?.backchannelLogoutUrl,
+        req.session.currentClientConfig?.backChannelLogoutUri,
     });
   };
 };

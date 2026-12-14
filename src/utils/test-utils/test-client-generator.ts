@@ -18,7 +18,7 @@ iB4BIXUFBssEd3VLEjo/ZVi7mbUgxDhXK04HkLf8wpR6bCtytXEYgY7Dkc3m3jzq
 qQIDAQAB
 -----END PUBLIC KEY-----`,
   scopes: ["openid", "email", "phone"],
-  isIdentityVerificationSupported: true,
+  identityVerificationSupported: true,
   claims: [
     "https://vocab.account.gov.uk/v1/passport",
     "https://vocab.account.gov.uk/v1/drivingPermit",

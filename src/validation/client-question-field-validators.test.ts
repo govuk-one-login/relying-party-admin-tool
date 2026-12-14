@@ -1810,7 +1810,7 @@ describe("create client field validators", () => {
           "selected-locs": "P0",
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -1825,7 +1825,7 @@ describe("create client field validators", () => {
           "selected-locs": ["P0", "P1"],
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -1840,7 +1840,7 @@ describe("create client field validators", () => {
           "selected-locs": "",
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -1863,7 +1863,7 @@ describe("create client field validators", () => {
           "selected-locs": ["P0", "invalid-loc"],
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -1886,7 +1886,7 @@ describe("create client field validators", () => {
           "selected-locs": "P0",
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
         })
         .build();
 
@@ -1901,7 +1901,7 @@ describe("create client field validators", () => {
           "selected-locs": "P1",
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
         })
         .build();
 
@@ -1924,7 +1924,7 @@ describe("create client field validators", () => {
           "selected-locs": "P2",
         })
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
         })
         .build();
 

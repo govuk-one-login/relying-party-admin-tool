@@ -80,10 +80,10 @@ import {
 } from "../components/clients/edit-redirect-urls/edit-redirect-urls-controller.js";
 import { validateEditRedirectUrlsRequest } from "../components/clients/edit-redirect-urls/validation.js";
 import {
-  editIsIdentityVerificationSupportedGet,
-  editIsIdentityVerificationSupportedPost,
+  editIdentityVerificationSupportedGet,
+  editIdentityVerificationSupportedPost,
 } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-controller.js";
-import { validateEditIsIdentityVerificationSupportedRequest } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-validation.js";
+import { validateEditIdentityVerificationSupportedRequest } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-validation.js";
 import {
   editClaimsGet,
   editClaimsPost,
@@ -147,13 +147,13 @@ router.post(
 
 router.get(
   PATH_NAMES.CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-  editIsIdentityVerificationSupportedGet()
+  editIdentityVerificationSupportedGet()
 );
 
 router.post(
   PATH_NAMES.CLIENT_EDIT_IDENTITY_VERIFICATION_SUPPORT,
-  validateEditIsIdentityVerificationSupportedRequest(),
-  editIsIdentityVerificationSupportedPost()
+  validateEditIdentityVerificationSupportedRequest(),
+  editIdentityVerificationSupportedPost()
 );
 
 router.get(PATH_NAMES.CLIENT_EDIT_IS_ACTIVE, editIsActiveGet());

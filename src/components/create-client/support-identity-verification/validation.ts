@@ -5,7 +5,7 @@ import {
   supportIdentityVerificationFieldValidator,
 } from "../../../validation/client-question-field-validators.js";
 
-export const validateCreateClientIsIdentityVerificationSupportedRequest =
+export const validateCreateClientIdentityVerificationSupportedRequest =
   (): ValidationChainFunc => {
     return [
       validateFieldsMiddleware(
@@ -15,7 +15,7 @@ export const validateCreateClientIsIdentityVerificationSupportedRequest =
     ];
   };
 
-export const validateCreateClientEditIsIdentityVerificationSupportedRequest =
+export const validateCreateClientEditIdentityVerificationSupportedRequest =
   (): ValidationChainFunc => {
     return [
       validateFieldsMiddleware(

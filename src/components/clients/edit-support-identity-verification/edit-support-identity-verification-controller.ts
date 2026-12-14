@@ -4,21 +4,21 @@ import { ExpressRouteFunc } from "../../../types.js";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../utils/save-session-and-redirect.js";
 
-export const editIsIdentityVerificationSupportedGet = (): ExpressRouteFunc => {
+export const editIdentityVerificationSupportedGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     res.render("clients/edit-support-identity-verification/index.njk", {
       isActive:
-        req.session.changedClientConfig?.isIdentityVerificationSupported ??
-        req.session.currentClientConfig?.isIdentityVerificationSupported,
+        req.session.changedClientConfig?.identityVerificationSupported ??
+        req.session.currentClientConfig?.identityVerificationSupported,
     });
   };
 };
 
-export const editIsIdentityVerificationSupportedPost = (): ExpressRouteFunc => {
+export const editIdentityVerificationSupportedPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const currentIsIdentityVerficationSupportedValue =
-      req.session.changedClientConfig?.isIdentityVerificationSupported ??
-      req.session.currentClientConfig?.isIdentityVerificationSupported;
+      req.session.changedClientConfig?.identityVerificationSupported ??
+      req.session.currentClientConfig?.identityVerificationSupported;
     const isFieldUpdated =
       req.body["support-identity-verification"] !==
       currentIsIdentityVerficationSupportedValue?.toString();
@@ -26,13 +26,13 @@ export const editIsIdentityVerificationSupportedPost = (): ExpressRouteFunc => {
       if (req.body["support-identity-verification"] === "true") {
         req.session.changedClientConfig = {
           ...req.session.changedClientConfig,
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
           locs: [],
         };
       } else {
         req.session.changedClientConfig = {
           ...req.session.changedClientConfig,
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
           locs: ["P0"],
           landingPageUrl: undefined,
           claims: [],

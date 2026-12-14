@@ -4,7 +4,7 @@ import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
 
-export const createClientIsIdentityVerificationSupportedGet =
+export const createClientIdentityVerificationSupportedGet =
   (): ExpressRouteFunc => {
     return async (_req: Request, res: Response) => {
       res.render(
@@ -13,12 +13,12 @@ export const createClientIsIdentityVerificationSupportedGet =
     };
   };
 
-export const createClientIsIdentityVerificationSupportedPost =
+export const createClientIdentityVerificationSupportedPost =
   (): ExpressRouteFunc => {
     return async (req: Request, res: Response) => {
       req.session.newClientConfig = {
         ...req.session.newClientConfig,
-        isIdentityVerificationSupported:
+        identityVerificationSupported:
           req.body["support-identity-verification"] === "true",
         ...(req.body["support-identity-verification"] === "false" && {
           locs: ["P0"],

@@ -46,7 +46,7 @@ export interface ClientConfig {
   clientName: string;
   idTokenSigningAlgorithm: IdTokenSigningAlgorithm;
   isActive: boolean;
-  isIdentityVerificationSupported: boolean;
+  identityVerificationSupported: boolean;
   jarValidationRequired: boolean;
   landingPageUrl?: string;
   locs: LevelOfConfidence[];

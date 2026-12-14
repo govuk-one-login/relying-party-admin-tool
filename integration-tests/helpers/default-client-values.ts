@@ -28,13 +28,13 @@ const defaultPublicKeyClientValues = {
 } satisfies NewClientConfig;
 
 export const defaultIdentityVerificationSupportedClientValues = {
-  isIdentityVerificationSupported: true,
+  identityVerificationSupported: true,
   claims: [],
   landingPageUrl: "https://test.com/landing-page",
   locs: ["P2"],
 } satisfies NewClientConfig;
 
 export const defaultIdentityVerificationNotSupportedClientValues = {
-  isIdentityVerificationSupported: false,
+  identityVerificationSupported: false,
   locs: ["P0"],
 } satisfies NewClientConfig;
