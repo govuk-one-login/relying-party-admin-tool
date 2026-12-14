@@ -15,6 +15,8 @@ import {
   supportIdentityVerificationFieldValidator,
   tokenAuthenticationMethodSummaryFieldValidator,
 } from "../../../validation/create-client-summary-field-validators.js";
+import { PATH_NAMES } from "../../../app.constants.js";
+import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 
 export const validateCreateClientRequest = (): ValidationChainFunc => {
   return [
@@ -40,5 +42,10 @@ const summaryFieldValidators = clientNameSummaryFieldValidator
   .and(levelOfConfidenceFieldValidator);
 
 const postValidationLocals = (req: Request): Record<string, unknown> => {
-  return { client: req.session.newClientConfig };
+  return {
+    client: req.session.newClientConfig,
+    baseUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT, {
+      [":serviceId"]: req.params.serviceId as string,
+    }),
+  };
 };
