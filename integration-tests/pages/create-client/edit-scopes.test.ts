@@ -1,95 +1,49 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: edit scopes", () => {
-  let token: string | string[] | undefined;
-  let app: any;
-  let requestAgent: any;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
+  let path: string;
+  let nextPath: string;
+  let token: string;
+  let requestAgent: TestAgent;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    const { serviceId } = await seedService();
+    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_SCOPES, serviceId);
+    nextPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
+    requestAgent = request.agent(await createTestApp());
 
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
-
-      await requestAgent
-        .get(getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_SCOPES, serviceId))
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          token = $("[name=_csrf]").val();
-        });
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
-    }
-  );
+    token = await getCsrfToken(requestAgent, path);
+  });
 
   integrationTest("should return edit scopes page", async () => {
-    const res = await requestAgent.get(
-      getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_SCOPES, serviceId)
-    );
+    const res = await requestAgent.get(path);
     expect(res.statusCode).toBe(200);
   });
 
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_SCOPES, serviceId))
-        .type("form")
-        .send({
-          "selected-scopes": ["email"],
-        });
+      const res = await submitForm(requestAgent, path, {
+        "selected-scopes": ["email"],
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
   );
 
   integrationTest("should fail validation with an invalid scope", async () => {
-    const res = await requestAgent
-      .post(getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_SCOPES, serviceId))
-      .type("form")
-      .send({
-        _csrf: token,
-        "selected-scopes": "invalid-scope",
-      });
+    const res = await submitForm(requestAgent, path, {
+      _csrf: token,
+      "selected-scopes": "invalid-scope",
+    });
     const $ = cheerio.load(res.text);
     expect($(testComponent("selected-scopes-error")).text()).toContain(
       'Invalid scope provided: "invalid-scope"'
@@ -98,17 +52,10 @@ describe("Integration:: edit scopes", () => {
   });
 
   integrationTest("should redirect to /summary with valid scope", async () => {
-    const res = await requestAgent
-      .post(getServicePaths(PATH_NAMES.CREATE_CLIENT_EDIT_SCOPES, serviceId))
-      .type("form")
-      .send({
-        _csrf: token,
-        "selected-scopes": "email",
-      })
-      .expect(
-        "Location",
-        getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-      );
+    const res = await submitForm(requestAgent, path, {
+      _csrf: token,
+      "selected-scopes": "email",
+    }).expect("Location", nextPath);
     expect(res.statusCode).toBe(302);
   });
 });

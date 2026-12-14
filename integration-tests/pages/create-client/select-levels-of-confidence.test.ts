@@ -1,67 +1,32 @@
-import request, { Response } from "supertest";
+import request from "supertest";
+import TestAgent from "supertest/lib/agent.js";
+import { getCsrfToken, submitForm } from "../../helpers/request-helpers.js";
 import * as cheerio from "cheerio";
 import { PATH_NAMES } from "../../../src/app.constants.js";
 import { integrationTest } from "../../base.js";
-import {
-  createTestRelation,
-  createTestService,
-  createTestUser,
-  getServicePaths,
-  testComponent,
-} from "../../helpers/helpers.js";
-import { randomUUID } from "crypto";
+import { getServicePaths, testComponent } from "../../helpers/helpers.js";
+import { createTestApp } from "../../helpers/create-test-app.js";
 
 describe("Integration:: select levels of confidence", () => {
-  let app: any;
-  let requestAgent: any;
-  const existingUserId = randomUUID();
-  const serviceId = randomUUID();
+  let requestAgent: TestAgent;
+  let path: string;
+  let summaryPath: string;
 
-  const existingService = createTestService(serviceId);
-  const existingUser = createTestUser(existingUserId);
-  const existingRelation = createTestRelation(serviceId, existingUserId);
+  integrationTest.beforeAll(async ({ seedService }) => {
+    const { serviceId } = await seedService();
+    path = getServicePaths(
+      PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
+      serviceId
+    );
+    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
 
-  integrationTest.beforeAll(
-    async ({
-      addUserToDynamo,
-      addUserRelationToDynamo,
-      addServiceToDynamo,
-    }) => {
-      await addUserToDynamo(existingUser);
-      await addUserRelationToDynamo(existingRelation);
-      await addServiceToDynamo(existingService);
-
-      app = await (await import("../../../src/app.js")).createApp();
-
-      requestAgent = request.agent(app);
-    }
-  );
-
-  integrationTest.afterAll(
-    async ({
-      deleteUserFromDynamo,
-      deleteUserRelationFromDynamo,
-      deleteServiceFromDynamo,
-    }) => {
-      await deleteUserFromDynamo(existingUser);
-      await deleteUserRelationFromDynamo(existingRelation);
-      await deleteServiceFromDynamo(existingService);
-
-      vi.restoreAllMocks();
-      vi.resetModules();
-      app = undefined;
-    }
-  );
+    requestAgent = request.agent(await createTestApp());
+  });
 
   integrationTest(
     "should return select levels of confidence page",
     async () => {
-      const res = await requestAgent.get(
-        getServicePaths(
-          PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-          serviceId
-        )
-      );
+      const res = await requestAgent.get(path);
       expect(res.statusCode).toBe(200);
     }
   );
@@ -69,83 +34,31 @@ describe("Integration:: select levels of confidence", () => {
   integrationTest(
     "should redirect to forbidden when csrf not present",
     async () => {
-      const res = await requestAgent
-        .post(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-            serviceId
-          )
-        )
-        .type("form")
-        .send({
-          "selected-locs": ["P2"],
-        });
+      const res = await submitForm(requestAgent, path, {
+        "selected-locs": "P2",
+      });
       expect(res.statusCode).toBe(403);
       expect(res.text).toContain("You do not have access to this page.");
     }
   );
 
   describe("identity verification is supported", () => {
-    let identityVerificationSupportedApp: any;
-    let identityVerificationSupportedRequestAgent: any;
-    let identityVerificationSupportedToken: string | string[] | undefined;
+    let agent: TestAgent;
+    let token: string;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            isIdentityVerificationSupported: true,
-          };
-          return next();
-        }
+      agent = request.agent(
+        await createTestApp({
+          newClientConfig: { isIdentityVerificationSupported: true },
+        })
       );
-
-      identityVerificationSupportedApp = await (
-        await import("../../../src/app.js")
-      ).createApp();
-
-      identityVerificationSupportedRequestAgent = request.agent(
-        identityVerificationSupportedApp
-      );
-
-      await identityVerificationSupportedRequestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          identityVerificationSupportedToken = $("[name=_csrf]").val();
-        });
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      identityVerificationSupportedApp = undefined;
+      token = await getCsrfToken(agent, path);
     });
 
     integrationTest(
       "should fail validation with empty level-of-confidence",
       async () => {
-        const res = await identityVerificationSupportedRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: identityVerificationSupportedToken,
-          });
+        const res = await submitForm(agent, path, { _csrf: token });
         const $ = cheerio.load(res.text);
         expect($(testComponent("selected-locs-error")).text()).toContain(
           "You must select one level of confidence"
@@ -157,89 +70,35 @@ describe("Integration:: select levels of confidence", () => {
     integrationTest(
       "should redirect to /summary with valid level-of-confidence",
       async () => {
-        const res = await identityVerificationSupportedRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: identityVerificationSupportedToken,
-            "selected-locs": "P2",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-          );
+        const res = await submitForm(agent, path, {
+          _csrf: token,
+          "selected-locs": "P2",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );
   });
 
   describe("identity verification is not supported", () => {
-    let identityVerificationNotSupportedApp: any;
-    let identityVerificationNotSupportedRequestAgent: any;
-    let identityVerificationNotSupportedToken: string | string[] | undefined;
+    let agent: TestAgent;
+    let token: string;
 
     integrationTest.beforeAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-
-      const noCacheMiddleware =
-        await import("../../../src/middleware/no-cache-middleware.js");
-      vi.spyOn(noCacheMiddleware, "noCacheMiddleware").mockImplementation(
-        async (req: any, res: any, next: any): Promise<void> => {
-          req.session.newClientConfig = {
-            isIdentityVerificationSupported: "true",
-          };
-          return next();
-        }
+      agent = request.agent(
+        await createTestApp({
+          newClientConfig: { isIdentityVerificationSupported: false },
+        })
       );
-
-      identityVerificationNotSupportedApp = await (
-        await import("../../../src/app.js")
-      ).createApp();
-
-      identityVerificationNotSupportedRequestAgent = request.agent(
-        identityVerificationNotSupportedApp
-      );
-
-      await identityVerificationNotSupportedRequestAgent
-        .get(
-          getServicePaths(
-            PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-            serviceId
-          )
-        )
-        .then((res: Response) => {
-          const $ = cheerio.load(res.text);
-          identityVerificationNotSupportedToken = $("[name=_csrf]").val();
-        });
-    });
-
-    integrationTest.afterAll(async () => {
-      vi.restoreAllMocks();
-      vi.resetModules();
-      identityVerificationNotSupportedApp = undefined;
+      token = await getCsrfToken(agent, path);
     });
 
     integrationTest(
       "should fail validation with P1 level of confidence",
       async () => {
-        const res = await identityVerificationNotSupportedRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: identityVerificationNotSupportedToken,
-            "selected-locs": "P1",
-          });
+        const res = await submitForm(agent, path, {
+          _csrf: token,
+          "selected-locs": "P1",
+        });
         const $ = cheerio.load(res.text);
         expect($(testComponent("selected-locs-error")).text()).toContain(
           "Identity verification must be supported"
@@ -251,22 +110,10 @@ describe("Integration:: select levels of confidence", () => {
     integrationTest(
       "should redirect to /summary with P0 level of confidence",
       async () => {
-        const res = await identityVerificationNotSupportedRequestAgent
-          .post(
-            getServicePaths(
-              PATH_NAMES.CREATE_CLIENT_SELECT_LEVELS_OF_CONFIDENCE,
-              serviceId
-            )
-          )
-          .type("form")
-          .send({
-            _csrf: identityVerificationNotSupportedToken,
-            "selected-locs": "P0",
-          })
-          .expect(
-            "Location",
-            getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId)
-          );
+        const res = await submitForm(agent, path, {
+          _csrf: token,
+          "selected-locs": "P0",
+        }).expect("Location", summaryPath);
         expect(res.statusCode).toBe(302);
       }
     );
