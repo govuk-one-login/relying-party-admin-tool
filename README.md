@@ -17,10 +17,10 @@ To run UI tests, read the README in `/tests/ui-tests`.
 
 ### Integration tests
 
-To run integration tests, you need to run floci first:
+To run integration tests, you need to run the application locally:
 
 ```bash
-npm run floci:up # This only needs to be done once
+npm run dev:ci
 npm run test:integration
 ```
 
@@ -28,13 +28,17 @@ If you are getting a `CredentialsProviderError: The SSO session associated with 
 
 ## Running the application locally
 
-Copy the file `.env.example` to `.env`.
+To run the application locally, you'll need to run it alongside the [oidc stub](https://github.com/govuk-one-login/oidc-development-stub). To do this, clone the stub in the folder next to it, so you have the following:
 
-Then you can run `npm run dev` and go to localhost:6001. You may need to run `npm run build` before to get new frontend changes.
+```text
+some-folder/
+├── relying-party-admin-tool/
+└── oidc-development-stub/
+```
 
-## Running the application against a deployed environment
+To get started running locally copy the `.env.example` from this repo and populate the values. To generate a valid EC signing key for the `LOCAL_PROVIDER_EC_SIGNING_KEY`, run the following command: `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1` and paste the output into you `.env`. Copy the example stub config to `config.local.json` in the oidc-development-stub folder.
 
-Change the url found in tests/ui-tests/utils/getBaseUrl.ts
+Once this is done, you should be able to run the app, the oidc stub and floci locally by running `npm run dev`. This automatically updates once you change code in either the stub or the app. It also rebuilds if the dependencies change.
 
 ## Development
 
