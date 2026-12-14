@@ -19,7 +19,7 @@ vi.mock(import("../../datastores/services-data-store.js"), () => {
 
 describe("service controller tests", () => {
   const serviceId = "123";
-  const testPath = `/service/${serviceId}`;
+  const testPath = `/services/${serviceId}`;
   const testService = {
     serviceId,
     name: "test-service",
@@ -61,6 +61,11 @@ describe("service controller tests", () => {
           active: true,
           text: "Clients",
           href: testPath,
+        },
+        {
+          active: false,
+          text: "Go live",
+          href: testPath + "/go-live",
         },
         {
           active: false,

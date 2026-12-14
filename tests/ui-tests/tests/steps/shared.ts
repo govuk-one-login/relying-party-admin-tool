@@ -15,6 +15,7 @@ const pageNameToPath: Record<string, string> = {
   "create service": "/services/create",
   "service with clients": "/services/1",
   "service without clients": "/services/2",
+  "go live": "/services/1/go-live",
   client: "/services/1/clients/intClientId1",
   "client - edit backchannel logout url":
     "/services/1/clients/intClientId1/edit-backchannel-logout-url",
@@ -319,3 +320,33 @@ Then(
 Then("the radio: {string} is checked", async ({ page }, radioLabel: string) => {
   await expect(page.getByRole("radio", { name: radioLabel })).toBeChecked();
 });
+
+Then(
+  "the side navigation shows with correct urls and {string} selected",
+  async ({ page }, selectedLink: string) => {
+    await expect(page.locator('[aria-label="Service menu"]')).toBeVisible();
+    const locator = page.locator('[aria-label="Service menu"]');
+    await expect(
+      locator.getByRole("link", { name: "Clients", exact: true })
+    ).toBeVisible();
+    await expect(
+      locator.getByRole("link", { name: "Clients", exact: true })
+    ).toHaveAttribute("href", "/services/1");
+    await expect(
+      locator.getByRole("link", { name: "Go live", exact: true })
+    ).toBeVisible();
+    await expect(
+      locator.getByRole("link", { name: "Go live", exact: true })
+    ).toHaveAttribute("href", "/services/1/go-live");
+    await expect(
+      locator.getByRole("link", { name: "Team members", exact: true })
+    ).toBeVisible();
+    await expect(
+      locator.getByRole("link", { name: "Team members", exact: true })
+    ).toHaveAttribute("href", "/services/1/team-members");
+    await expect(page.locator('[aria-current="true"]')).toBeVisible();
+    await expect(
+      locator.getByRole("link", { name: selectedLink, exact: true })
+    ).toHaveAttribute("aria-current", "true");
+  }
+);

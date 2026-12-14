@@ -31,6 +31,11 @@ export const serviceGet = (): ExpressRouteFunc => {
       },
       {
         active: false,
+        text: "Go live",
+        href: req.path + "/go-live",
+      },
+      {
+        active: false,
         text: "Team members",
         href: req.path + "/team-members",
       },
