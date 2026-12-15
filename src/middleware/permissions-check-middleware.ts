@@ -4,6 +4,37 @@ import { ClientEnvironment } from "../models/client-environment.js";
 import { PATH_NAMES } from "../app.constants.js";
 import { Result } from "../models/result.js";
 
+export const checkManagerPermissionsMiddleware = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  const serviceId = req.params.serviceId as string;
+  const userId = "userId";
+
+  const permissionCheckResult = await Result.tryAsync(() =>
+    permissionsService.checkUserHasManagerPermissions(userId, serviceId)
+  );
+
+  if (!permissionCheckResult.success) {
+    req.log.error(permissionCheckResult.error.message);
+    return res.redirect(PATH_NAMES["500_ERROR"]);
+  }
+
+  const isPermitted = permissionCheckResult.value;
+
+  if (!isPermitted) {
+    req.log.warn(
+      {
+        serviceId,
+      },
+      "User does not have manager permissions"
+    );
+    return res.redirect(PATH_NAMES["403_ERROR"]);
+  }
+  next();
+};
+
 export const checkIntegrationWriterPermissionsMiddleware = async (
   req: Request,
   res: Response,

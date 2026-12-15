@@ -32,4 +32,4 @@ Feature: View service page
   Scenario: View service page side navigation
     Given I go to the "service with clients" page
     And the page has finished loading
-    And the side navigation shows with correct urls
+    And the side navigation shows with correct urls and "Clients" selected

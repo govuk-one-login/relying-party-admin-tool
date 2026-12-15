@@ -8,6 +8,7 @@ export const PATH_NAMES = {
   SERVICES: "/services",
   CREATE_SERVICE: "/services/create",
   SERVICE: "/services/:serviceId",
+  GO_LIVE: "/services/:serviceId/go-live",
   CLIENT: "/services/:serviceId/clients/:clientId",
   CREATE_CLIENT: "/services/:serviceId/clients/create",
   CREATE_CLIENT_ENTER_CLIENT_NAME:

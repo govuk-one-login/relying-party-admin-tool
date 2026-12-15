@@ -1,0 +1,37 @@
+{% extends "common/layout/base-layout.njk" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+
+{% set pageTitleName = 'Go live - ' + serviceName %}
+
+{% block beforeContent %}
+  {{
+    govukBreadcrumbs({
+      items: [
+        { text: "Your services", href: "/services" },
+        { text: serviceName }
+      ]
+    })
+  }}
+{% endblock %}
+
+{% block sideNavigation %}
+  {% if sideNavItems %}
+    {% set ariaLabel = "Service menu" %}
+    {% include 'common/layout/side-navigation.njk' %}
+  {% endif %}
+{% endblock %}
+
+{% block pageContent %}
+  <h1 class="govuk-heading-l govuk-!-margin-top-3">
+    Go live with GOV.UK One Login
+  </h1>
+  <p class="govuk-body">
+    To go live, get in touch with your Engagement Manager and they will guide
+    you through the process. If you do not have an Engagement Manager, complete
+    the form to
+    <a class="govuk-link" href="{{ productPagesBaseUrl }}/register"
+      >register your interest</a
+    >
+    and we'll support you with integrating to the production environment.
+  </p>
+{% endblock %}
