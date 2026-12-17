@@ -9,3 +9,4 @@ Feature: Cookies page
     And the navigation bar shows
     And the footer shows
     Then the page has the heading: "Essential cookies"
+    And the page looks as expected
