@@ -45,7 +45,6 @@ tests/ui-tests/.DS_Store/
 
 # Terraform outputs
 infra/.terraform
-infra/.terraform.lock.hcl
 
 # Additional ignores
 .idea
