@@ -1,3 +1,4 @@
+import { paginateQuery } from "@aws-sdk/lib-dynamodb";
 import { Relation } from "../models/relation.js";
 import { User, UserEntry } from "../models/user.js";
 import { dynamoDocClient } from "../utils/dynamo.js";
@@ -39,24 +40,29 @@ export const getServicesWithRelationForUser = async (
   id: string,
   relation: string
 ): Promise<string[]> => {
-  const result = await dynamoDocClient.query({
-    TableName: userPermissionsTableName,
-    KeyConditionExpression: "subject = :pk AND begins_with(sk, :prefix)",
-    FilterExpression: "relation = :relation",
-    ExpressionAttributeValues: {
-      ":pk": `user:${id}`,
-      ":relation": relation,
-      ":prefix": "relation#service:",
-    },
-    ExpressionAttributeNames: { "#object": "object" },
-    ProjectionExpression: "#object",
-  });
-  if (!result.Items) {
-    return [];
-  }
-  return result.Items.map((item) => item["object"]).map(
-    (service) => service.split(":")[1]
+  const paginator = paginateQuery(
+    { client: dynamoDocClient },
+    {
+      TableName: userPermissionsTableName,
+      KeyConditionExpression: "subject = :pk AND begins_with(sk, :prefix)",
+      FilterExpression: "relation = :relation",
+      ExpressionAttributeValues: {
+        ":pk": `user:${id}`,
+        ":relation": relation,
+        ":prefix": "relation#service:",
+      },
+      ExpressionAttributeNames: { "#object": "object" },
+      ProjectionExpression: "#object",
+    }
   );
+
+  const serviceIds: string[] = [];
+  for await (const page of paginator) {
+    for (const item of page.Items ?? []) {
+      serviceIds.push(item["object"].split(":")[1]);
+    }
+  }
+  return serviceIds;
 };
 
 export const createUser = async (user: User): Promise<void> => {

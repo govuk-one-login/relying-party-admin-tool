@@ -3,7 +3,6 @@ import { JWK, importSPKI, exportJWK } from "jose";
 import { PATH_NAMES } from "../app.constants.js";
 import { logger } from "../utils/logger.js";
 import { getOidcSigningKeyAlias } from "../config.js";
-import { oidcCache } from "../oidc/oidc-cache.js";
 import { Result } from "../models/result.js";
 import { getPublicKeyInfo } from "../oidc/oidc-kms-service.js";
 
@@ -31,16 +30,6 @@ const getKeyFromKms = async (): Promise<Result<JWK>> => {
 };
 
 router.get(PATH_NAMES.OIDC_JWKS, async (_req, res) => {
-  const cackeKey = "oidc-client-jwk";
-  const cachedJwk = oidcCache.get<JWK>(cackeKey);
-
-  if (cachedJwk) {
-    res.json({
-      keys: [cachedJwk],
-    });
-    return;
-  }
-
   const oidcJwkResult = await getKeyFromKms();
 
   if (!oidcJwkResult.success) {
@@ -49,12 +38,8 @@ router.get(PATH_NAMES.OIDC_JWKS, async (_req, res) => {
     });
     return;
   }
-
-  const jwk = oidcJwkResult.value;
-
-  oidcCache.set(cackeKey, jwk, 60 * 10); // cache for 10 mins
   res.json({
-    keys: [jwk],
+    keys: [oidcJwkResult.value],
   });
   return;
 });
