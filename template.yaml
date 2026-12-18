@@ -299,7 +299,7 @@ Resources:
           Secrets:
             - Name: "SESSION_SECRET"
               ValueFrom: !Ref SessionSecret
-      Cpu: 512 # TODO: Review
+      Cpu: 1024 # TODO: Review
       Memory: 2048 # TODO: Review
       ExecutionRoleArn: !GetAtt TaskExecutionRole.Arn
       TaskRoleArn: !GetAtt TaskRole.Arn
