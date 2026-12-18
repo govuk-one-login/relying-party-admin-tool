@@ -13,19 +13,25 @@ describe("Integration:: edit id token signing algorithm", () => {
   let token: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    const { serviceId, clientId } = await seedServiceWithClient();
-    path = getServicePaths(
-      PATH_NAMES.CLIENT_EDIT_ID_TOKEN_SIGNING_ALGORITHM,
-      serviceId,
-      clientId
-    );
-    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      const { serviceId, clientId } = await seedServiceWithClient();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_ID_TOKEN_SIGNING_ALGORITHM,
+        serviceId,
+        clientId
+      );
+      nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-    requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return edit id token signing algorithm page",

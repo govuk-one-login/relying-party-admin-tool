@@ -19,17 +19,27 @@ describe("Integration:: create client summary", () => {
   let successPath: string;
   let token: string;
   let requestAgent: TestAgent;
+  let userId: string;
   let serviceId: string;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    ({ serviceId } = await seedService());
-    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
-    successPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUCCESS, serviceId);
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      ({ serviceId } = await seedService());
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+      successPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUCCESS,
+        serviceId
+      );
 
-    requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return create client summary page", async () => {
     const res = await requestAgent.get(path);
@@ -83,6 +93,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         jwksUrlRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "JWKS",
             },
@@ -107,6 +119,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         jwksUrlRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "JWKS",
               jwksURL: "https://url.com",
@@ -133,6 +147,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         jwksUrlRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "JWKS",
               jwksURL: "https://url.com",
@@ -158,6 +174,8 @@ describe("Integration:: create client summary", () => {
       async ({ getAllClientsByServiceId }) => {
         jwksUrlRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationNotSupportedClientValues,
@@ -200,6 +218,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         publicKeyRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "STATIC",
             },
@@ -227,6 +247,8 @@ describe("Integration:: create client summary", () => {
 
         publicKeyRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "STATIC",
               publicKey: validPublicKey,
@@ -256,6 +278,8 @@ describe("Integration:: create client summary", () => {
 
         publicKeyRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "STATIC",
               publicKey: validPublicKey,
@@ -284,6 +308,8 @@ describe("Integration:: create client summary", () => {
 
         publicKeyRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationNotSupportedClientValues,
@@ -326,6 +352,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         clientSecretRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "CLIENT_SECRET",
             },
@@ -350,6 +378,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         clientSecretRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "CLIENT_SECRET",
               clientSecret: "client-secret", // pragma: allowlist secret
@@ -376,6 +406,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         clientSecretRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               clientAuthenticationMethod: "CLIENT_SECRET",
               clientSecret: "client-secret", // pragma: allowlist secret
@@ -401,6 +433,8 @@ describe("Integration:: create client summary", () => {
       async ({ getAllClientsByServiceId }) => {
         clientSecretRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationNotSupportedClientValues,
@@ -443,6 +477,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         identityVerificationSupportedRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationSupportedClientValues,
@@ -476,6 +512,8 @@ describe("Integration:: create client summary", () => {
       async () => {
         identityVerificationSupportedRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultJWKSClientValues,
@@ -511,6 +549,8 @@ describe("Integration:: create client summary", () => {
       async ({ getAllClientsByServiceId }) => {
         identityVerificationSupportedRequestAgent = request.agent(
           await createTestApp({
+            isAuthenticated: true,
+            userId,
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultIdentityVerificationSupportedClientValues,

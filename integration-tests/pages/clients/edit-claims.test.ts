@@ -13,15 +13,29 @@ describe("Integration:: edit claims", () => {
   let token: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    const { serviceId, clientId } = await seedServiceWithClient();
-    path = getServicePaths(PATH_NAMES.CLIENT_EDIT_CLAIMS, serviceId, clientId);
-    nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      const { serviceId, clientId } = await seedServiceWithClient();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
 
-    requestAgent = request.agent(await createTestApp());
+      path = getServicePaths(
+        PATH_NAMES.CLIENT_EDIT_CLAIMS,
+        serviceId,
+        clientId
+      );
+      nextPath = getServicePaths(PATH_NAMES.CLIENT, serviceId, clientId);
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      requestAgent = request.agent(
+        await createTestApp({
+          isAuthenticated: true,
+          userId,
+        })
+      );
+
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return edit claims page", async () => {
     const res = await requestAgent.get(path);

@@ -13,21 +13,33 @@ describe("Integration:: edit landing page url", () => {
   let path: string;
   let nextPath: string;
 
-  integrationTest.beforeAll(async ({ seedServiceWithClient }) => {
-    const { serviceId, clientId } = await seedServiceWithClient();
-    path = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_EDIT_LANDING_PAGE_URL,
-      serviceId,
-      clientId
-    );
-    nextPath = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_SUMMARY,
-      serviceId,
-      clientId
-    );
-    requestAgent = request.agent(await createTestApp());
-    token = await getCsrfToken(requestAgent, path);
-  });
+  integrationTest.beforeAll(
+    async ({ seedServiceWithClient, seedUser, seedUserRelation }) => {
+      const { serviceId, clientId } = await seedServiceWithClient();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+
+      path = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_EDIT_LANDING_PAGE_URL,
+        serviceId,
+        clientId
+      );
+      nextPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUMMARY,
+        serviceId,
+        clientId
+      );
+
+      requestAgent = request.agent(
+        await createTestApp({
+          isAuthenticated: true,
+          userId,
+        })
+      );
+
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return edit landing page url page", async () => {
     const res = await requestAgent.get(path);

@@ -13,23 +13,33 @@ describe("Integration:: support identity verification", () => {
   let summaryPath: string;
   let token: string;
   let requestAgent: TestAgent;
+  let userId: string;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
-      serviceId
-    );
-    nextPath = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS,
-      serviceId
-    );
-    summaryPath = getServicePaths(PATH_NAMES.CREATE_CLIENT_SUMMARY, serviceId);
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      ({ userId } = await seedUser());
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_IDENTITY_VERIFICATION_SUPPORT,
+        serviceId
+      );
+      nextPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS,
+        serviceId
+      );
+      summaryPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_SUMMARY,
+        serviceId
+      );
 
-    requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest(
     "should return is identity verification supported page",
@@ -93,6 +103,8 @@ describe("Integration:: support identity verification", () => {
     integrationTest.beforeAll(async () => {
       clientSecretRequestAgent = request.agent(
         await createTestApp({
+          isAuthenticated: true,
+          userId,
           newClientConfig: { clientAuthenticationMethod: "CLIENT_SECRET" },
         })
       );

@@ -13,18 +13,24 @@ describe("Integration:: select claims", () => {
   let token: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId);
-    nextPath = getServicePaths(
-      PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
-      serviceId
-    );
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
+      path = getServicePaths(PATH_NAMES.CREATE_CLIENT_SELECT_CLAIMS, serviceId);
+      nextPath = getServicePaths(
+        PATH_NAMES.CREATE_CLIENT_ENTER_LANDING_PAGE_URL,
+        serviceId
+      );
 
-    requestAgent = request.agent(await createTestApp());
+      requestAgent = request.agent(
+        await createTestApp({ isAuthenticated: true, userId })
+      );
 
-    token = await getCsrfToken(requestAgent, path);
-  });
+      token = await getCsrfToken(requestAgent, path);
+    }
+  );
 
   integrationTest("should return select claims page", async () => {
     const res = await requestAgent.get(path);

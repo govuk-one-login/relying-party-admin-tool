@@ -87,7 +87,7 @@ Mappings:
       sessionExpiry: "7200000"
       rpConfigReadWriteApiId: tswjyvjfd5
       maxRateLimit: 50
-      oidcClientId: TODO
+      oidcClientId: -KORMztO-P3G9kVEQl5CKiXZjALOUj4m8f94E1_cvEQ
       oidcBaseUrl: "https://oidc-stub.manage.build.sign-in.service.gov.uk"
       oidcScopes: "openid email"
     staging:

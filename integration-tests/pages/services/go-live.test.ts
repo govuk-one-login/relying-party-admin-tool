@@ -10,13 +10,22 @@ describe("Integration:: go live", () => {
   let nextPath: string;
   let requestAgent: TestAgent;
 
-  integrationTest.beforeAll(async ({ seedService }) => {
-    const { serviceId } = await seedService();
-    path = getServicePaths(PATH_NAMES.GO_LIVE, serviceId);
-    nextPath = getServicePaths(PATH_NAMES.GO_LIVE, serviceId);
+  integrationTest.beforeAll(
+    async ({ seedService, seedUser, seedUserRelation }) => {
+      const { serviceId } = await seedService();
+      path = getServicePaths(PATH_NAMES.GO_LIVE, serviceId);
+      nextPath = getServicePaths(PATH_NAMES.GO_LIVE, serviceId);
+      const { userId } = await seedUser();
+      await seedUserRelation(serviceId, userId);
 
-    requestAgent = request.agent(await createTestApp());
-  });
+      requestAgent = request.agent(
+        await createTestApp({
+          isAuthenticated: true,
+          userId,
+        })
+      );
+    }
+  );
 
   integrationTest("should return go live page", async () => {
     const res = await requestAgent.get(path);
