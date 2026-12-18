@@ -9,8 +9,11 @@ import { Result } from "../models/result.js";
 import { logger } from "../utils/logger.js";
 import { JoseHeaderParameters } from "jose";
 import { derToJose } from "ecdsa-sig-formatter";
+import { oidcCache } from "./oidc-cache.js";
 
 const kms = new KMSClient(getAWSConfig());
+
+const cackeKey = "oidc-signing-key";
 
 export const signRequestWithKms = async (
   requestPayload: Record<string, unknown>,
@@ -67,6 +70,14 @@ export const getPublicKeyInfo = async (
     hashedKeyId: string;
   }>
 > => {
+  const cachedValue = oidcCache.get<{
+    rawPublicKey: Uint8Array<ArrayBufferLike>;
+    hashedKeyId: string;
+  }>(cackeKey);
+
+  if (cachedValue) {
+    return Result.success(cachedValue);
+  }
   const publicKeyResult = await Result.tryAsync(() =>
     kms.send(new GetPublicKeyCommand({ KeyId: keyIdOrAlias }))
   );
@@ -95,10 +106,14 @@ export const getPublicKeyInfo = async (
     );
   }
 
-  return Result.success({
+  const res = {
     rawPublicKey: PublicKey,
     hashedKeyId: hashKeyId(KeyId),
-  });
+  };
+
+  oidcCache.set(cackeKey, res, 10 * 60); // cache for 10 mins
+
+  return Result.success(res);
 };
 
 export const hashKeyId = (keyId: string): string =>

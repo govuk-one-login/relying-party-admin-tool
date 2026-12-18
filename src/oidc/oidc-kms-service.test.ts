@@ -12,6 +12,7 @@ import {
 } from "./oidc-kms-service.js";
 import { derToJose } from "ecdsa-sig-formatter";
 import { Success } from "../models/result.js";
+import { oidcCache } from "./oidc-cache.js";
 
 describe("oidc kms service tests", () => {
   const mockKms = mockClient(KMSClient);
@@ -30,6 +31,11 @@ describe("oidc kms service tests", () => {
 
   beforeEach(() => {
     mockKms.reset();
+    oidcCache.clear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe("getPublicKeyInfo", () => {
@@ -79,6 +85,92 @@ describe("oidc kms service tests", () => {
         expect(keyOutput).toBeFailure(error);
       }
     );
+
+    it("returns the cached public key info without calling KMS again", async () => {
+      // arrange
+      withValidPublicKey();
+      await getPublicKeyInfo(testKeyId);
+
+      // act
+      const keyOutput = await getPublicKeyInfo(testKeyId);
+
+      // assert
+      expect(keyOutput).toBeSuccess({
+        rawPublicKey: mockKeyPair.publicKey,
+        hashedKeyId: hashKeyId(testKeyId),
+      });
+      expect(mockKms.commandCalls(GetPublicKeyCommand)).toHaveLength(1);
+    });
+
+    it("does not cache a failed KMS response", async () => {
+      // arrange
+      mockKms
+        .on(GetPublicKeyCommand)
+        .rejectsOnce(new Error("Key not found"))
+        .resolves({ KeyId: testKeyId, PublicKey: mockKeyPair.publicKey });
+      await getPublicKeyInfo(testKeyId);
+
+      // act
+      const keyOutput = await getPublicKeyInfo(testKeyId);
+
+      // assert
+      expect(keyOutput).toBeSuccess({
+        rawPublicKey: mockKeyPair.publicKey,
+        hashedKeyId: hashKeyId(testKeyId),
+      });
+      expect(mockKms.commandCalls(GetPublicKeyCommand)).toHaveLength(2);
+    });
+
+    it("does not cache a KMS response missing a PublicKey or KeyId", async () => {
+      // arrange
+      mockKms
+        .on(GetPublicKeyCommand)
+        .resolvesOnce({ KeyId: testKeyId, PublicKey: undefined })
+        .resolves({ KeyId: testKeyId, PublicKey: mockKeyPair.publicKey });
+      await getPublicKeyInfo(testKeyId);
+
+      // act
+      const keyOutput = await getPublicKeyInfo(testKeyId);
+
+      // assert
+      expect(keyOutput).toBeSuccess({
+        rawPublicKey: mockKeyPair.publicKey,
+        hashedKeyId: hashKeyId(testKeyId),
+      });
+      expect(mockKms.commandCalls(GetPublicKeyCommand)).toHaveLength(2);
+    });
+
+    it("uses the cache for up to 10 minutes", async () => {
+      // arrange
+      vi.useFakeTimers();
+      withValidPublicKey();
+      await getPublicKeyInfo(testKeyId);
+      vi.advanceTimersByTime(10 * 60 * 1000 - 1);
+
+      // act
+      await getPublicKeyInfo(testKeyId);
+
+      // assert
+      expect(mockKms.commandCalls(GetPublicKeyCommand)).toHaveLength(1);
+    });
+
+    it("fetches the public key from KMS again once the cache has expired", async () => {
+      // arrange
+      vi.useFakeTimers();
+      withValidPublicKey();
+      await getPublicKeyInfo(testKeyId);
+      vi.advanceTimersByTime(10 * 60 * 1000);
+
+      // act
+      const keyOutput = await getPublicKeyInfo(testKeyId);
+
+      // assert
+      expect(keyOutput).toBeSuccess({
+        rawPublicKey: mockKeyPair.publicKey,
+        hashedKeyId: hashKeyId(testKeyId),
+      });
+      expect(mockKms.commandCalls(GetPublicKeyCommand)).toHaveLength(2);
+    });
   });
 
   describe("signRequestWithKms", () => {
@@ -160,6 +252,24 @@ describe("oidc kms service tests", () => {
       const signResult = await signRequestWithKms(testPayload, testKeyId);
 
       expect(signResult).toBeFailure(signErr);
+    });
+
+    it("uses the cached public key info when signing more than once", async () => {
+      // arrange
+      mockKms.on(SignCommand).resolves({
+        Signature: Buffer.from(mockSignatureHex, "hex"),
+        KeyId: testKeyId,
+      });
+      const testPayload = { sub: "user-123" };
+
+      //act
+      await signRequestWithKms(testPayload, testKeyId);
+      const signResult = await signRequestWithKms(testPayload, testKeyId);
+
+      // assert
+      expect(signResult).toBeSuccess();
+      expect(mockKms.commandCalls(GetPublicKeyCommand)).toHaveLength(1);
+      expect(mockKms.commandCalls(SignCommand)).toHaveLength(2);
     });
   });
 });
