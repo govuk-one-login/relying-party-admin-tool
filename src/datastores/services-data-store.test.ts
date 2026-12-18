@@ -245,6 +245,53 @@ describe("Services data store tests", () => {
 
       expect(result).toHaveLength(0);
     });
+
+    it("should get clients from every page when the query result is paginated", async () => {
+      const serviceId = "test-service-id";
+      const otherClient = {
+        env: "production",
+        clientId: "test-client-id-2",
+        name: "Test Prod Client 2",
+      };
+      const lastEvaluatedKey = {
+        serviceId,
+        sk: `client#${TEST_INT_CLIENT.env}#${TEST_INT_CLIENT.clientId}`,
+      };
+
+      mockDynamo
+        .on(QueryCommand)
+        .resolvesOnce({
+          Items: [
+            {
+              serviceId,
+              sk: `client#${TEST_INT_CLIENT.env}#${TEST_INT_CLIENT.clientId}`,
+              env: TEST_INT_CLIENT.env,
+              clientId: TEST_INT_CLIENT.clientId,
+              name: TEST_INT_CLIENT.name,
+            },
+          ],
+          LastEvaluatedKey: lastEvaluatedKey,
+        })
+        .resolvesOnce({
+          Items: [
+            {
+              serviceId,
+              sk: `client#${otherClient.env}#${otherClient.clientId}`,
+              env: otherClient.env,
+              clientId: otherClient.clientId,
+              name: otherClient.name,
+            },
+          ],
+        });
+
+      const result = await getAllClientsByServiceId(serviceId);
+
+      expect(result).toStrictEqual([TEST_INT_CLIENT, otherClient]);
+      expect(mockDynamo).toHaveReceivedCommandTimes(QueryCommand, 2);
+      expect(mockDynamo).toHaveReceivedNthCommandWith(QueryCommand, 2, {
+        ExclusiveStartKey: lastEvaluatedKey,
+      });
+    });
   });
 
   describe("getClientForService", () => {

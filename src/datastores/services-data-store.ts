@@ -1,3 +1,4 @@
+import { paginateQuery } from "@aws-sdk/lib-dynamodb";
 import { Service } from "../models/service.js";
 import { ClientServiceSummary, ClientSummary } from "../models/client.js";
 import { dynamoDocClient } from "../utils/dynamo.js";
@@ -46,25 +47,30 @@ export const getServicesByServiceIds = async (
 export const getAllClientsByServiceId = async (
   serviceId: string
 ): Promise<ClientSummary[]> => {
-  const result = await dynamoDocClient.query({
-    TableName: servicesTableName,
-    KeyConditionExpression: "serviceId = :pk AND begins_with(sk, :prefix)",
-    ExpressionAttributeValues: {
-      ":pk": serviceId,
-      ":prefix": "client#",
-    },
-  });
-  if (!result.Items) {
-    return [];
+  const paginator = paginateQuery(
+    { client: dynamoDocClient },
+    {
+      TableName: servicesTableName,
+      KeyConditionExpression: "serviceId = :pk AND begins_with(sk, :prefix)",
+      ExpressionAttributeValues: {
+        ":pk": serviceId,
+        ":prefix": "client#",
+      },
+    }
+  );
+
+  const clients: ClientSummary[] = [];
+  for await (const page of paginator) {
+    for (const serviceClientRelation of page.Items ?? []) {
+      const sk = serviceClientRelation["sk"].split("#");
+      clients.push({
+        clientId: sk[2],
+        name: serviceClientRelation["name"],
+        env: serviceClientRelation["env"],
+      });
+    }
   }
-  return result.Items.map((serviceClientRelation) => {
-    const sk = serviceClientRelation["sk"].split("#");
-    return {
-      clientId: sk[2],
-      name: serviceClientRelation["name"],
-      env: serviceClientRelation["env"],
-    };
-  });
+  return clients;
 };
 
 export const getClientForService = async (
