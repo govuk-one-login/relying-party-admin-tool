@@ -29,18 +29,19 @@ describe("Service permissions service tests", () => {
       UserPermissionDataStore,
       "getServicesWithRelationForUser"
     ).mockResolvedValue([service1.serviceId, service2.serviceId]);
-    vi.spyOn(ServiceDataStore, "getServiceByServiceId").mockImplementation(
-      async (serviceId: string) => {
-        const serviceObject: Service = {
-          serviceId: serviceId,
-          name: `service${serviceId}`,
-        };
-        return serviceObject;
-      }
-    );
+    vi.spyOn(ServiceDataStore, "getServicesByServiceIds").mockResolvedValue([
+      service1,
+      service2,
+    ]);
     const services = await getServicesUserCanView(userId);
 
     expect(services).toStrictEqual([service1, service2]);
+    expect(
+      UserPermissionDataStore.getServicesWithRelationForUser
+    ).toHaveBeenCalledWith(userId, UserPermission.READER);
+    expect(
+      ServiceDataStore.getServicesByServiceIds
+    ).toHaveBeenCalledExactlyOnceWith([service1.serviceId, service2.serviceId]);
   });
 
   it("should get all allowed services that can be edited for a user with userId", async () => {
@@ -56,18 +57,21 @@ describe("Service permissions service tests", () => {
         return [];
       }
     });
-    vi.spyOn(ServiceDataStore, "getServiceByServiceId").mockImplementation(
-      async (serviceId: string) => {
-        const serviceObject: Service = {
-          serviceId: serviceId,
-          name: `service${serviceId}`,
-        };
-        return serviceObject;
-      }
-    );
+    vi.spyOn(ServiceDataStore, "getServicesByServiceIds").mockResolvedValue([
+      service1,
+      service2,
+      service3,
+    ]);
 
     const services = await getServicesUserCanEdit(userId);
 
     expect(services).toStrictEqual([service1, service2, service3]);
+    expect(
+      ServiceDataStore.getServicesByServiceIds
+    ).toHaveBeenCalledExactlyOnceWith([
+      service1.serviceId,
+      service2.serviceId,
+      service3.serviceId,
+    ]);
   });
 });

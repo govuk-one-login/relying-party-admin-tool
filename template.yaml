@@ -408,6 +408,7 @@ Resources:
                   - "dynamodb:GetItem"
                   - "dynamodb:Scan"
                   - "dynamodb:UpdateItem"
+                  - "dynamodb:BatchGetItem"
                 Resource:
                   - !GetAtt SessionsTable.Arn
         - PolicyName: "SessionTableKmsEncryptDecrypt"
@@ -430,6 +431,7 @@ Resources:
                   - "dynamodb:PutItem"
                   - "dynamodb:DeleteItem"
                   - "dynamodb:GetItem"
+                  - "dynamodb:BatchGetItem"
                   - "dynamodb:Scan"
                   - "dynamodb:UpdateItem"
                   - "dynamodb:ConditionCheckItem"
@@ -455,6 +457,7 @@ Resources:
                   - "dynamodb:PutItem"
                   - "dynamodb:DeleteItem"
                   - "dynamodb:GetItem"
+                  - "dynamodb:BatchGetItem"
                   - "dynamodb:Scan"
                   - "dynamodb:UpdateItem"
                   - "dynamodb:ConditionCheckItem"
