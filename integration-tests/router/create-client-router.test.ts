@@ -7,7 +7,7 @@ import TestAgent from "supertest/lib/agent.js";
 import { createTestApp } from "../helpers/create-test-app.js";
 import { getCsrfToken, submitForm } from "../helpers/request-helpers.js";
 import { permissionsService } from "../../src/services/permissions-service.js";
-import { ClientEnvironment } from "../../src/models/client-environment.js";
+import { UserPermission } from "../../src/models/permissions.js";
 
 describe("Integration:: create client router tests", () => {
   let requestAgent: TestAgent;
@@ -57,15 +57,18 @@ describe("Integration:: create client router tests", () => {
       // Once we have the real implementation we should remove
       // this mock and setup a bad perms scenario
       const checkSpy = vi
-        .spyOn(permissionsService, "checkUserHasWriterPermissions")
-        .mockResolvedValue(false);
+        .spyOn(permissionsService, "check")
+        .mockImplementation(
+          async (_userId, permission) =>
+            permission !== UserPermission.WRITER_INT
+        );
 
       const res = await requestAgent.get(getServicePaths(route, serviceId));
 
       expect(checkSpy).toHaveBeenCalledWith(
         userId,
-        serviceId,
-        ClientEnvironment.INTEGRATION
+        UserPermission.WRITER_INT,
+        serviceId
       );
       expect(res.statusCode).toBe(302);
       expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
@@ -79,8 +82,11 @@ describe("Integration:: create client router tests", () => {
       // Once we have the real implementation we should remove
       // this mock and setup a bad perms scenario
       const checkSpy = vi
-        .spyOn(permissionsService, "checkUserHasWriterPermissions")
-        .mockResolvedValue(false);
+        .spyOn(permissionsService, "check")
+        .mockImplementation(
+          async (_userId, permission) =>
+            permission !== UserPermission.WRITER_INT
+        );
 
       const res = await submitForm(
         requestAgent,
@@ -90,8 +96,8 @@ describe("Integration:: create client router tests", () => {
 
       expect(checkSpy).toHaveBeenCalledWith(
         userId,
-        serviceId,
-        ClientEnvironment.INTEGRATION
+        UserPermission.WRITER_INT,
+        serviceId
       );
       expect(res.statusCode).toBe(302);
       expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
