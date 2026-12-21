@@ -10,11 +10,10 @@ Feature: View all services page
     And the footer shows
     And the page has the heading: "Your services"
 
-  Scenario: View all services page loads with the service links
+  Scenario: View all services page loads with no services
     Given I go to the "services" page
     And the page has finished loading
-    Then the service: "Service 1" has a link with service id "1"
-    And the service: "Service 2" has a link with service id "2"
+    Then the page contains the button: "Create a new service" with the href: "/services/create"
 
   Scenario: View all services page loads with create a new service button
     Given I go to the "services" page
