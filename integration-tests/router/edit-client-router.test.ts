@@ -66,7 +66,7 @@ describe("Integration:: edit client router tests", () => {
   );
 
   integrationTest.each(editClientRoutes)(
-    "it redirects GET to forbidden without integration writer permission on route: %s",
+    "it renders a 403 on GET without integration writer permission on route: %s",
     async (route) => {
       const checkSpy = vi
         .spyOn(permissionsService, "check")
@@ -84,13 +84,13 @@ describe("Integration:: edit client router tests", () => {
         UserPermission.WRITER_INT,
         serviceId
       );
-      expect(res.statusCode).toBe(302);
-      expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
+      expect(res.statusCode).toBe(403);
+      expect(res.text).toContain("You do not have access to this page.");
     }
   );
 
   integrationTest.each(editClientRoutes)(
-    "it redirects POST to forbidden without integration writer permission on route: %s",
+    "it renders a 403 on POST without integration writer permission on route: %s",
     async (route) => {
       // ATO-3030: This currently mocks the permissions middleware
       // Once we have the real implementation we should remove
@@ -113,8 +113,8 @@ describe("Integration:: edit client router tests", () => {
         UserPermission.WRITER_INT,
         serviceId
       );
-      expect(res.statusCode).toBe(302);
-      expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
+      expect(res.statusCode).toBe(403);
+      expect(res.text).toContain("You do not have access to this page.");
     }
   );
 });
