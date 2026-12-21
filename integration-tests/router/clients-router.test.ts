@@ -62,7 +62,7 @@ describe("Integration:: service router tests", () => {
   });
 
   integrationTest(
-    "it redirects GET to forbidden without reader permission",
+    "it renders a 403 on GET without reader permission",
     async () => {
       // ATO-3030: This currently mocks the permissions middleware
       // Once we have the real implementation we should remove
@@ -82,13 +82,13 @@ describe("Integration:: service router tests", () => {
         UserPermission.READER,
         serviceId
       );
-      expect(res.statusCode).toBe(302);
-      expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
+      expect(res.statusCode).toBe(403);
+      expect(res.text).toContain("You do not have access to this page.");
     }
   );
 
   integrationTest(
-    "it redirects POST to forbidden without reader permission",
+    "it renders a 403 on POST without reader permission",
     async () => {
       // ATO-3030: This currently mocks the permissions middleware
       // Once we have the real implementation we should remove
@@ -110,8 +110,8 @@ describe("Integration:: service router tests", () => {
         UserPermission.READER,
         serviceId
       );
-      expect(res.statusCode).toBe(302);
-      expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
+      expect(res.statusCode).toBe(403);
+      expect(res.text).toContain("You do not have access to this page.");
     }
   );
 });

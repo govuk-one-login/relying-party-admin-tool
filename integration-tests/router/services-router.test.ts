@@ -56,7 +56,7 @@ describe("Integration:: services router tests", () => {
   );
 
   integrationTest.each(guardedRoutes)(
-    "it redirects to forbidden without $permission permission on route: $route",
+    "it renders a 403 without $permission permission on route: $route",
     async ({ route, permission }) => {
       // ATO-3030: This currently mocks the permissions middleware
       // Once we have the real implementation we should remove
@@ -70,8 +70,8 @@ describe("Integration:: services router tests", () => {
       const res = await requestAgent.get(getServicePaths(route, serviceId));
 
       expect(checkSpy).toHaveBeenCalledWith(userId, permission, serviceId);
-      expect(res.statusCode).toBe(302);
-      expect(res.headers.location).toBe(PATH_NAMES["403_ERROR"]);
+      expect(res.statusCode).toBe(403);
+      expect(res.text).toContain("You do not have access to this page.");
     }
   );
 });

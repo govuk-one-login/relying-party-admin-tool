@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { permissionsService } from "../services/permissions-service.js";
 import { UserPermission } from "../models/permissions.js";
-import { PATH_NAMES } from "../app.constants.js";
+import { HTTP_STATUS_CODES, PATH_NAMES } from "../app.constants.js";
 import { Result } from "../models/result.js";
 
 export const requirePermission =
@@ -25,7 +25,8 @@ export const requirePermission =
         { serviceId, permission },
         "User does not have required permission"
       );
-      return res.redirect(PATH_NAMES["403_ERROR"]);
+      res.status(HTTP_STATUS_CODES.FORBIDDEN);
+      return res.render("common/errors/403.njk");
     }
 
     next();

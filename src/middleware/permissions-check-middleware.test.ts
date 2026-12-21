@@ -25,7 +25,11 @@ describe("check-permissions-middleware", () => {
         error: vi.fn(() => {}),
       },
     } as unknown as Request;
-    res = { redirect: vi.fn(() => {}) };
+    res = {
+      redirect: vi.fn(() => {}),
+      status: vi.fn(() => {}),
+      render: vi.fn(() => {}),
+    } as unknown as Response;
     next = vi.fn(() => {});
   });
 
@@ -56,7 +60,7 @@ describe("check-permissions-middleware", () => {
         expect(res.redirect).not.toHaveBeenCalled();
       });
 
-      it("should redirect to 403 if the user does not have the permission", async () => {
+      it("should render the 403 page with a 403 status if the user does not have the permission", async () => {
         vi.spyOn(permissionsService, "check").mockResolvedValue(false);
 
         await requirePermission(permission)(
@@ -65,7 +69,9 @@ describe("check-permissions-middleware", () => {
           next
         );
 
-        expect(res.redirect).toHaveBeenCalledWith("/forbidden");
+        expect(res.status).toHaveBeenCalledWith(403);
+        expect(res.render).toHaveBeenCalledWith("common/errors/403.njk");
+        expect(res.redirect).not.toHaveBeenCalled();
         expect(req.log?.warn).toHaveBeenCalledWith(
           { serviceId: testServiceId, permission },
           "User does not have required permission"
