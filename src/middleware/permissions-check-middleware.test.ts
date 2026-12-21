@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { ClientEnvironment } from "../models/client-environment.js";
 import { permissionsService } from "../services/permissions-service.js";
 import {
   checkIntegrationWriterPermissionsMiddleware,
@@ -10,11 +11,16 @@ describe("check-permissions-middleware", () => {
   let req: Partial<Request>;
   let res: Partial<Response>;
   let next: NextFunction;
+  const testUserId = "test-user-id";
+  const testServiceId = "test-service-id";
 
   beforeEach(() => {
     req = {
       params: {
-        serviceId: "test-service-id",
+        serviceId: testServiceId,
+      },
+      session: {
+        userId: testUserId,
       },
       log: {
         debug: vi.fn(() => {}),
@@ -33,10 +39,9 @@ describe("check-permissions-middleware", () => {
 
   describe("checkManagerPermissionsMiddleware", () => {
     it("should validate user", async () => {
-      vi.spyOn(
-        permissionsService,
-        "checkUserHasManagerPermissions"
-      ).mockResolvedValue(true);
+      const checkSpy = vi
+        .spyOn(permissionsService, "checkUserHasManagerPermissions")
+        .mockResolvedValue(true);
 
       await checkManagerPermissionsMiddleware(
         req as Request,
@@ -44,6 +49,7 @@ describe("check-permissions-middleware", () => {
         next
       );
 
+      expect(checkSpy).toHaveBeenCalledWith(testUserId, testServiceId);
       expect(next).toHaveBeenCalledTimes(1);
     });
 
@@ -79,10 +85,9 @@ describe("check-permissions-middleware", () => {
 
   describe("checkIntegrationWriterPermissionsMiddleware", () => {
     it("should validate user", async () => {
-      vi.spyOn(
-        permissionsService,
-        "checkUserHasWriterPermissions"
-      ).mockResolvedValue(true);
+      const checkSpy = vi
+        .spyOn(permissionsService, "checkUserHasWriterPermissions")
+        .mockResolvedValue(true);
 
       await checkIntegrationWriterPermissionsMiddleware(
         req as Request,
@@ -90,6 +95,11 @@ describe("check-permissions-middleware", () => {
         next
       );
 
+      expect(checkSpy).toHaveBeenCalledWith(
+        testUserId,
+        testServiceId,
+        ClientEnvironment.INTEGRATION
+      );
       expect(next).toHaveBeenCalledTimes(1);
     });
 
@@ -125,10 +135,9 @@ describe("check-permissions-middleware", () => {
 
   describe("checkReaderPermissionsMiddleware", () => {
     it("should validate user", async () => {
-      vi.spyOn(
-        permissionsService,
-        "checkUserHasReaderPermissions"
-      ).mockResolvedValue(true);
+      const checkSpy = vi
+        .spyOn(permissionsService, "checkUserHasReaderPermissions")
+        .mockResolvedValue(true);
 
       await checkReaderPermissionsMiddleware(
         req as Request,
@@ -136,6 +145,7 @@ describe("check-permissions-middleware", () => {
         next
       );
 
+      expect(checkSpy).toHaveBeenCalledWith(testUserId, testServiceId);
       expect(next).toHaveBeenCalledTimes(1);
     });
 

@@ -15,7 +15,10 @@ describe("services controller tests", () => {
     // arrange
     const testService = { name: "test", serviceId: "service123" };
     vi.mocked(getServicesUserCanView).mockResolvedValue([testService]);
-    const req = new RequestBuilder().build();
+    const testUserId = "test-user-id";
+    const req = new RequestBuilder()
+      .withSession({ userId: testUserId })
+      .build();
     const res = mockResponse();
     const next = vi.fn();
 
@@ -23,6 +26,7 @@ describe("services controller tests", () => {
     await servicesGet()(req, res, next);
 
     // assert
+    expect(getServicesUserCanView).toHaveBeenCalledWith(testUserId);
     expect(res.render).toHaveBeenCalledWith("services/index.njk", {
       services: [testService],
     });

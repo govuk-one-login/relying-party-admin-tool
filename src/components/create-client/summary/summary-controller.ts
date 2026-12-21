@@ -24,7 +24,7 @@ export const createClientSummaryPost = (
 ): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const serviceId = req.params.serviceId as string;
-    const userId = "userId";
+    const userId = req.session.userId as string;
     // TODO: Move this check into middleware
     const isPermitted = await permissionsService.checkUserHasWriterPermissions(
       userId,
