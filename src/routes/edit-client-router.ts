@@ -45,7 +45,8 @@ import {
   editPKCEEnforcedPost,
 } from "../components/clients/edit-pkce-enforced/edit-pkce-enforced-controller.js";
 import { validateEditPKCEEnforcedRequest } from "../components/clients/edit-pkce-enforced/edit-pkce-enforced-validation.js";
-import { checkIntegrationWriterPermissionsMiddleware } from "../middleware/permissions-check-middleware.js";
+import { requirePermission } from "../middleware/permissions-check-middleware.js";
+import { UserPermission } from "../models/permissions.js";
 import {
   editMaxAgeEnabledGet,
   editMaxAgeEnabledPost,
@@ -96,7 +97,7 @@ router.use(
   PATH_NAMES.CLIENT_EDIT_BASE_URL,
   serviceExistsMiddleware,
   checkClientExistsForEnvMiddleware(ClientEnvironment.INTEGRATION),
-  checkIntegrationWriterPermissionsMiddleware
+  requirePermission(UserPermission.WRITER_INT)
 );
 
 router.get(
