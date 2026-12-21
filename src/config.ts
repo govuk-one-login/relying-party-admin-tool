@@ -38,10 +38,6 @@ export const getProductPagesBaseUrl = (): string => {
   return PRODUCT_PAGE_BASE_URL[getEnv()] ?? PRODUCT_PAGE_BASE_URL.local;
 };
 
-export const getTestServiceId = (): string | undefined => {
-  return process.env.TEST_SERVICE_ID;
-};
-
 export const getAwsRegion = (): string => {
   return process.env.AWS_REGION ?? "eu-west-2";
 };
