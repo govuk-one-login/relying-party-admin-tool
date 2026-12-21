@@ -6,7 +6,7 @@ import { Result } from "../../models/result.js";
 
 export const servicesGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response): Promise<void> => {
-    const userId = "userId";
+    const userId = req.session.userId as string;
 
     const servicesResult = await Result.tryAsync(() =>
       getServicesUserCanView(userId)

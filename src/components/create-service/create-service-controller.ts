@@ -11,7 +11,8 @@ export const createServicePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const serviceId =
       getTestServiceId() ?? randomBytes(20).toString("base64url");
-    const userId = "userId";
+    // We can assume this is defined as our auth middleware checks it
+    const userId = req.session.userId as string;
     const serviceName = req.body.name;
 
     const createServiceResult = await Result.tryAsync(() =>

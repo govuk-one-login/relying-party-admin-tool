@@ -10,7 +10,8 @@ export const checkManagerPermissionsMiddleware = async (
   next: NextFunction
 ): Promise<void> => {
   const serviceId = req.params.serviceId as string;
-  const userId = "userId";
+  // We can assume this is defined as our auth middleware checks it
+  const userId = req.session.userId as string;
 
   const permissionCheckResult = await Result.tryAsync(() =>
     permissionsService.checkUserHasManagerPermissions(userId, serviceId)
@@ -41,7 +42,8 @@ export const checkIntegrationWriterPermissionsMiddleware = async (
   next: NextFunction
 ): Promise<void> => {
   const serviceId = req.params.serviceId as string;
-  const userId = "userId";
+  // We can assume this is defined as our auth middleware checks it
+  const userId = req.session.userId as string;
 
   const permissionCheckResult = await Result.tryAsync(() =>
     permissionsService.checkUserHasWriterPermissions(
@@ -76,7 +78,8 @@ export const checkReaderPermissionsMiddleware = async (
   next: NextFunction
 ): Promise<void> => {
   const serviceId = req.params.serviceId as string;
-  const userId = "userId";
+  // We can assume this is defined as our auth middleware checks it
+  const userId = req.session.userId as string;
 
   const permissionCheckResult = await Result.tryAsync(() =>
     permissionsService.checkUserHasReaderPermissions(userId, serviceId)
