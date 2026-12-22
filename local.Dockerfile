@@ -27,4 +27,4 @@ HEALTHCHECK CMD curl --fail http://localhost:6001/healthcheck || exit 1
 
 USER node
 
-CMD ["npm", "start"]
+CMD ["node", "dist/server.js"]

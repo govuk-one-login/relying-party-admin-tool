@@ -1,7 +1,9 @@
+import { paginateQuery } from "@aws-sdk/lib-dynamodb";
 import { Service } from "../models/service.js";
 import { ClientServiceSummary, ClientSummary } from "../models/client.js";
 import { dynamoDocClient } from "../utils/dynamo.js";
 import { ClientEnvironment } from "../models/client-environment.js";
+import { chunk } from "../utils/arrays.js";
 
 export const servicesTableName = `${process.env.ENVIRONMENT ?? "test"}-services`;
 
@@ -21,28 +23,54 @@ export const getServiceByServiceId = async (
   } as Service;
 };
 
+export const getServicesByServiceIds = async (
+  serviceIds: string[]
+): Promise<Service[]> => {
+  const keys = [...new Set(serviceIds)].map((sid) => ({
+    serviceId: sid,
+    sk: "service",
+  }));
+
+  // DynamoDB BatchGetItem limit per request
+  const chunks = chunk(keys, 100);
+  const result = await Promise.all(chunks.map(batchGetAll));
+
+  return result.flat().map(
+    (res) =>
+      ({
+        serviceId: res.serviceId,
+        name: res.name,
+      }) as Service
+  );
+};
+
 export const getAllClientsByServiceId = async (
   serviceId: string
 ): Promise<ClientSummary[]> => {
-  const result = await dynamoDocClient.query({
-    TableName: servicesTableName,
-    KeyConditionExpression: "serviceId = :pk AND begins_with(sk, :prefix)",
-    ExpressionAttributeValues: {
-      ":pk": serviceId,
-      ":prefix": "client#",
-    },
-  });
-  if (!result.Items) {
-    return [];
+  const paginator = paginateQuery(
+    { client: dynamoDocClient },
+    {
+      TableName: servicesTableName,
+      KeyConditionExpression: "serviceId = :pk AND begins_with(sk, :prefix)",
+      ExpressionAttributeValues: {
+        ":pk": serviceId,
+        ":prefix": "client#",
+      },
+    }
+  );
+
+  const clients: ClientSummary[] = [];
+  for await (const page of paginator) {
+    for (const serviceClientRelation of page.Items ?? []) {
+      const sk = serviceClientRelation["sk"].split("#");
+      clients.push({
+        clientId: sk[2],
+        name: serviceClientRelation["name"],
+        env: serviceClientRelation["env"],
+      });
+    }
   }
-  return result.Items.map((serviceClientRelation) => {
-    const sk = serviceClientRelation["sk"].split("#");
-    return {
-      clientId: sk[2],
-      name: serviceClientRelation["name"],
-      env: serviceClientRelation["env"],
-    };
-  });
+  return clients;
 };
 
 export const getClientForService = async (
@@ -94,4 +122,25 @@ export const addClientToService = async (
       },
     ],
   });
+};
+
+const batchGetAll = async (
+  keys: Record<string, unknown>[]
+): Promise<Record<string, unknown>[]> => {
+  const results = [];
+  let unprocessedKeys: Record<string, unknown>[] = keys;
+
+  do {
+    const result = await dynamoDocClient.batchGet({
+      RequestItems: {
+        [servicesTableName]: {
+          Keys: unprocessedKeys,
+        },
+      },
+    });
+    results.push(...(result.Responses?.[servicesTableName] ?? []));
+    unprocessedKeys = result.UnprocessedKeys?.[servicesTableName]?.Keys ?? [];
+  } while (unprocessedKeys.length > 0);
+
+  return results;
 };

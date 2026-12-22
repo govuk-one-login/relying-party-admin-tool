@@ -150,5 +150,30 @@ describe("User permissions data store tests", () => {
 
       expect(result).toHaveLength(0);
     });
+
+    it("should get service IDs from every page when the query result is paginated", async () => {
+      const userId = "test-user-id";
+      const relation = "reader";
+      const lastEvaluatedKey = {
+        subject: `user:${userId}`,
+        sk: "relation#service:1#reader",
+      };
+
+      mockDynamo
+        .on(QueryCommand)
+        .resolvesOnce({
+          Items: [{ object: "service:1" }],
+          LastEvaluatedKey: lastEvaluatedKey,
+        })
+        .resolvesOnce({ Items: [{ object: "service:2" }] });
+
+      const result = await getServicesWithRelationForUser(userId, relation);
+
+      expect(result).toStrictEqual(["1", "2"]);
+      expect(mockDynamo).toHaveReceivedCommandTimes(QueryCommand, 2);
+      expect(mockDynamo).toHaveReceivedNthCommandWith(QueryCommand, 2, {
+        ExclusiveStartKey: lastEvaluatedKey,
+      });
+    });
   });
 });
