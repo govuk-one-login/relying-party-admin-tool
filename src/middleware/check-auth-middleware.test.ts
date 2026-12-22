@@ -1,6 +1,9 @@
-import { Configuration } from "openid-client";
+import {
+  buildAuthorizationUrlWithPAR,
+  calculatePKCECodeChallenge,
+  Configuration,
+} from "openid-client";
 import { getOidcConfig } from "../oidc/oidc-client.js";
-import { generateJarRequest } from "./../oidc/generate-jar-auth-request.js";
 import { Result } from "../models/result.js";
 import { mockResponse, RequestBuilder } from "../utils/test-utils/builders.js";
 import { checkAuthMiddleware } from "./check-auth-middleware.js";
@@ -10,8 +13,10 @@ vi.mock(import("./../oidc/oidc-client.js"), () => ({
   getOidcConfig: vi.fn(),
 }));
 
-vi.mock(import("./../oidc/generate-jar-auth-request.js"), () => ({
-  generateJarRequest: vi.fn(),
+vi.mock(import("openid-client"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  buildAuthorizationUrlWithPAR: vi.fn(),
+  calculatePKCECodeChallenge: vi.fn(),
 }));
 
 describe("check auth middleware tests", () => {
@@ -21,16 +26,18 @@ describe("check auth middleware tests", () => {
 
   const exampleIssuer = "https://oidc.example.com";
   const authorizeEndpoint = `${exampleIssuer}/authorize`;
+  const parEndpoint = `${exampleIssuer}/par`;
+  const mockRedirect = `${authorizeEndpoint}?request_uri=abdfhebwdbfhfhw`;
   const testClientId = "test-client-id";
   const config = new Configuration(
     {
       issuer: exampleIssuer,
       authorization_endpoint: authorizeEndpoint,
+      pushed_authorization_request_endpoint: parEndpoint,
     },
     testClientId
   );
-  const mockJwt =
-    "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.flS92E1rT3_wG8Nsc7K5Y96F7_qD1_M9i2MhCqGg6366jU1g_oA7vJk_Nsc9G21t_w_qM9fF8g2Hk7Y6m_u2Ag"; //pragma: allowlist secret
+  const fixedCodeChallenge = "code-challenge";
 
   it("calls next if the user is authenticated and has a userId on their session", async () => {
     // arrange
@@ -46,7 +53,7 @@ describe("check auth middleware tests", () => {
     //assert
     expect(next).toHaveBeenCalled();
     expect(getOidcConfig).not.toHaveBeenCalled();
-    expect(generateJarRequest).not.toHaveBeenCalled();
+    expect(buildAuthorizationUrlWithPAR).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -73,7 +80,12 @@ describe("check auth middleware tests", () => {
     async (sessionData) => {
       // arrange
       vi.mocked(getOidcConfig).mockResolvedValue(Result.success(config));
-      vi.mocked(generateJarRequest).mockResolvedValue(Result.success(mockJwt));
+      vi.mocked(buildAuthorizationUrlWithPAR).mockResolvedValue(
+        new URL(mockRedirect)
+      );
+      vi.mocked(calculatePKCECodeChallenge).mockResolvedValue(
+        fixedCodeChallenge
+      );
       const req = new RequestBuilder().withSession(sessionData).build();
       const res = mockResponse();
       const next = vi.fn();
@@ -82,12 +94,21 @@ describe("check auth middleware tests", () => {
       await checkAuthMiddleware(req, res, next);
 
       // assert
-      expect(res.redirect).toHaveBeenCalledWith(
-        `${authorizeEndpoint}?request=${mockJwt}&client_id=${testClientId}`
-      );
+      expect(res.redirect).toHaveBeenCalledWith(mockRedirect);
       expect(req.session.codeVerifier).toBeDefined();
       expect(req.session.state).toBeDefined();
       expect(req.session.nonce).toBeDefined();
+      expect(buildAuthorizationUrlWithPAR).toHaveBeenCalledWith(config, {
+        redirect_uri: "http://localhost:6001/callback",
+        scope: "openid email",
+        state: req.session.state,
+        nonce: req.session.nonce,
+        code_challenge: fixedCodeChallenge,
+        code_challenge_method: "S256",
+      });
+      expect(
+        vi.mocked(buildAuthorizationUrlWithPAR).mock.calls[0][1]
+      ).not.toHaveProperty("request");
     }
   );
 
@@ -105,18 +126,19 @@ describe("check auth middleware tests", () => {
 
     // assert
     expect(res.redirect).toHaveBeenCalledWith(PATH_NAMES["500_ERROR"]);
-    expect(generateJarRequest).not.toHaveBeenCalled();
+    expect(buildAuthorizationUrlWithPAR).not.toHaveBeenCalled();
     expect(req.session.codeVerifier).toBeUndefined();
     expect(req.session.state).toBeUndefined();
     expect(req.session.nonce).toBeUndefined();
   });
 
-  it("sends the user to the 500 error page if it fails to generate the JAR", async () => {
+  it("sends the user to the 500 error page if it fails to get the ", async () => {
     // arrange
     vi.mocked(getOidcConfig).mockResolvedValue(Result.success(config));
-    vi.mocked(generateJarRequest).mockResolvedValue(
-      Result.failure(new Error("Failed to create JAR"))
+    vi.mocked(buildAuthorizationUrlWithPAR).mockRejectedValue(
+      new Error("Failed to reach PAR endpoint")
     );
+
     const req = new RequestBuilder().withSession({}).build();
     const res = mockResponse();
     const next = vi.fn();

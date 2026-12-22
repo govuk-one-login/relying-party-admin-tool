@@ -1,15 +1,16 @@
 import { Request, Response, NextFunction } from "express";
 import { getOidcConfig } from "../oidc/oidc-client.js";
 import {
-  buildAuthorizationUrl,
+  buildAuthorizationUrlWithPAR,
   calculatePKCECodeChallenge,
   randomNonce,
   randomPKCECodeVerifier,
   randomState,
 } from "openid-client";
-import { generateJarRequest } from "../oidc/generate-jar-auth-request.js";
+import { getOidcCallbackUrl, getOidcScopes } from "../config.js";
 import { saveSessionAndRedirect } from "../utils/save-session-and-redirect.js";
 import { PATH_NAMES } from "../app.constants.js";
+import { Result } from "../models/result.js";
 
 export const checkAuthMiddleware = async (
   req: Request,
@@ -37,28 +38,30 @@ export const checkAuthMiddleware = async (
   const codeVerifier = randomPKCECodeVerifier();
   const nonce = randomNonce();
   const codeChallenge = await calculatePKCECodeChallenge(codeVerifier);
-  const requestObject = await generateJarRequest(
-    oidcConfig.value,
-    state,
-    nonce,
-    codeChallenge
+
+  const parRedirectUrl = await Result.tryAsync(() =>
+    buildAuthorizationUrlWithPAR(oidcConfig.value, {
+      redirect_uri: getOidcCallbackUrl(),
+      scope: getOidcScopes().join(" "),
+      state,
+      nonce,
+      code_challenge: codeChallenge,
+      code_challenge_method: "S256",
+    })
   );
 
-  if (!requestObject.success) {
+  if (!parRedirectUrl.success) {
     req.log.error(
-      { err: requestObject.error, cause: requestObject.error.cause },
-      "Failed to generate JAR for auth request"
+      { err: parRedirectUrl.error, cause: parRedirectUrl.error.cause },
+      "Failed to generate PAR redirect URL"
     );
     res.redirect(PATH_NAMES["500_ERROR"]);
     return;
   }
 
-  const redirectUrl = buildAuthorizationUrl(oidcConfig.value, {
-    request: requestObject.value,
-  });
   req.session.state = state;
   req.session.nonce = nonce;
   req.session.codeVerifier = codeVerifier;
 
-  return saveSessionAndRedirect(req, res, redirectUrl.href);
+  return saveSessionAndRedirect(req, res, parRedirectUrl.value.href);
 };
