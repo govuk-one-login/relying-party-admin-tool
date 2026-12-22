@@ -333,6 +333,16 @@
   ]
 %}
 
+{% if (changedClient.postLogoutRedirectUrls.length === 0) %}
+  {% set postLogoutRedirectUrlsValue = "Not set" %}
+{% elif changedClient.postLogoutRedirectUrls.length > 0 %}
+  {% set postLogoutRedirectUrlsValue = changedClient.postLogoutRedirectUrls | join("<br>") %}
+{% elif client.postLogoutRedirectUrls.length > 0 %}
+  {% set postLogoutRedirectUrlsValue = client.postLogoutRedirectUrls | join("<br>") %}
+{% else %}
+  {% set postLogoutRedirectUrlsValue = "Not set" %}
+{% endif %}
+
 {%
   set postLogoutRedirectUrlsRowItem =
   [
@@ -341,7 +351,7 @@
         text: "Post Logout Redirect URLs"
       },
       value: {
-        html: '<div id="post-logout-redirect-urls">' + (changedClient.postLogoutRedirectUrls | join("<br>") if changedClient.postLogoutRedirectUrls.length > 0 else (client.postLogoutRedirectUrls | join("<br>") if client.postLogoutRedirectUrls.length > 0 else "Not set")) + '</div>'
+        html: '<div id="post-logout-redirect-urls">' + postLogoutRedirectUrlsValue + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-post-logout-redirect-urls", text: "Change", visuallyHiddenText: "post logout redirect urls" }]
