@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { getOidcConfig } from "../oidc/oidc-client.js";
 import {
-  buildAuthorizationUrl,
+  buildAuthorizationUrlWithPAR,
   calculatePKCECodeChallenge,
   randomNonce,
   randomPKCECodeVerifier,
@@ -10,6 +10,7 @@ import {
 import { generateJarRequest } from "../oidc/generate-jar-auth-request.js";
 import { saveSessionAndRedirect } from "../utils/save-session-and-redirect.js";
 import { PATH_NAMES } from "../app.constants.js";
+import { Result } from "../models/result.js";
 
 export const checkAuthMiddleware = async (
   req: Request,
@@ -53,12 +54,24 @@ export const checkAuthMiddleware = async (
     return;
   }
 
-  const redirectUrl = buildAuthorizationUrl(oidcConfig.value, {
-    request: requestObject.value,
-  });
+  const parRedirectUrl = await Result.tryAsync(() =>
+    buildAuthorizationUrlWithPAR(oidcConfig.value, {
+      request: requestObject.value,
+    })
+  );
+
+  if (!parRedirectUrl.success) {
+    req.log.error(
+      { err: parRedirectUrl.error, cause: parRedirectUrl.error.cause },
+      "Failed to generate PAR redirect URL"
+    );
+    res.redirect(PATH_NAMES["500_ERROR"]);
+    return;
+  }
+
   req.session.state = state;
   req.session.nonce = nonce;
   req.session.codeVerifier = codeVerifier;
 
-  return saveSessionAndRedirect(req, res, redirectUrl.href);
+  return saveSessionAndRedirect(req, res, parRedirectUrl.value.href);
 };
