@@ -35,7 +35,7 @@
       text: "Check user details"
     },
     value: {
-      html: '<div id="identity-verification-supported">' + (changedClient.identityVerificationSupported | default(client.identityVerificationSupported | default("Not set"))) + '</div>'
+      html: '<div id="identity-verification-supported">' + (changedClient.identityVerificationSupported | default(client.identityVerificationSupported | default("false"))) + '</div>'
     },
     actions: {
       items: [{ href: baseUrl + "/edit-support-identity-verification", text: "Change", visuallyHiddenText: "identity verification supported" }]
@@ -256,7 +256,7 @@
     {
       key: { text: "Is Active" },
       value: {
-        html: '<div id="is-active">' + (changedClient.isActive | default(client.isActive | default("Not set"))) + '</div>'
+        html: '<div id="is-active">' + (changedClient.isActive | default(client.isActive | default("true"))) + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-is-active", text: "Change", visuallyHiddenText: "is active" }]
@@ -375,7 +375,7 @@
         text: "Service Type"
       },
       value: {
-        html: '<div id="service-type">' + (changedClient.serviceType | default(client.serviceType | default("Not set"))) + '</div>'
+        html: '<div id="service-type">' + (changedClient.serviceType | default(client.serviceType | default("MANDATORY"))) + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-service-type", text: "Change", visuallyHiddenText: "service type" }]
@@ -392,7 +392,7 @@
         text: "JAR Validation Required"
       },
       value: {
-        html: '<div id="jar-validation-required">' + (changedClient.jarValidationRequired | default(client.jarValidationRequired | default("Not set"))) + '</div>'
+        html: '<div id="jar-validation-required">' + (changedClient.jarValidationRequired | default(client.jarValidationRequired | default("false"))) + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-jar-validation-required", text: "Change", visuallyHiddenText: "jar validation required" }]
@@ -426,7 +426,7 @@
         text: "PKCE Enforced"
       },
       value: {
-        html: '<div id="pkce-enforced">' + (changedClient.pkceEnforced | default(client.pkceEnforced | default("Not set"))) + '</div>'
+        html: '<div id="pkce-enforced">' + (changedClient.pkceEnforced | default(client.pkceEnforced | default("false"))) + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-pkce-enforced", text: "Change", visuallyHiddenText: "pkce enforced" }]
@@ -443,7 +443,7 @@
         text: "Max Age Enabled"
       },
       value: {
-        html: '<div id="max-age-enabled">' + (changedClient.maxAgeEnabled | default(client.maxAgeEnabled | default("Not set"))) + '</div>'
+        html: '<div id="max-age-enabled">' + (changedClient.maxAgeEnabled | default(client.maxAgeEnabled | default("false"))) + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-max-age-enabled", text: "Change", visuallyHiddenText: "max age enabled" }]
@@ -460,7 +460,7 @@
         text: "Permit missing nonce"
       },
       value: {
-        html: '<div id="permit-missing-nonce">' + (changedClient.permitMissingNonce | default(client.permitMissingNonce | default("Not set"))) + '</div>'
+        html: '<div id="permit-missing-nonce">' + (changedClient.permitMissingNonce | default(client.permitMissingNonce | default("false"))) + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-permit-missing-nonce", text: "Change", visuallyHiddenText: "permit missing nonce" }]
