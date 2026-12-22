@@ -21,7 +21,7 @@ The Admin Tool acts as an OIDC relying party and delegates authentication to an 
 
 The Admin Tool uses the [`openid-client`](https://github.com/panva/openid-client) library rather than implementing the protocol itself. Provider metadata is fetched from the provider's discovery endpoint and cached for one hour. ID token signature validation is enforced.
 
-The Admin Tool authenticates to the token endpoint with `private_key_jwt`. Client assertions are signed with an ES256 key held in AWS KMS, so the private key never leaves KMS and there is no client secret to store or rotate. The public key is published on the Admin Tool's JWKS endpoint, allowing automated rotation to occur.
+The Admin Tool authenticates to the token and PAR endpoints with `private_key_jwt`. Client assertions are signed with an ES256 key held in AWS KMS, so the private key never leaves KMS and there is no client secret to store or rotate. The public key is published on the Admin Tool's JWKS endpoint, allowing automated rotation to occur.
 
 ### Option 2 - Build authentication into the Admin Tool (Discounted)
 
@@ -33,9 +33,15 @@ The Admin Tool uses the authorisation code flow with the following additions.
 
 ### JWT-Secured Authorisation Request (JAR)
 
-The authorisation request parameters (`client_id`, `redirect_uri`, `scope`, `state`, `nonce`, `code_challenge` and `code_challenge_method`) are sent as a signed request object in the `request` parameter, as defined in [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101). The request object is signed with the same KMS key used for client authentication, has the `typ` header `application/oauth-authz-req+jwt`, and expires after 5 minutes.
+The authorisation request parameters (`client_id`, `redirect_uri`, `scope`, `state`, `nonce`, `code_challenge` and `code_challenge_method`) are sent as a signed request object in the `request` parameter, as defined in [RFC 9101](https://www.rfc-editor.org/rfc/rfc9101). The request object is signed with the same KMS key used for client authentication, has the `typ` header `application/oauth-authz-req+jwt`, and expires after 5 minutes. The request object is sent to the provider using PAR (see below).
 
-Sending the parameters as plain query string values was discounted. A signed request object lets the provider check that the request came from the Admin Tool and was not changed in the browser, for example by swapping the `redirect_uri` or `scope`.
+Sending the parameters unsigned was discounted. A signed request object lets the provider check that the request came from the Admin Tool and was not changed, for example by swapping the `redirect_uri` or `scope`.
+
+### Pushed Authorisation Requests (PAR)
+
+The Admin Tool sends the signed request object to the provider's PAR endpoint in a back-channel request, as defined in [RFC 9126](https://www.rfc-editor.org/rfc/rfc9126). The provider returns a short-lived `request_uri`, and the user is redirected to the authorisation endpoint with only `client_id` and `request_uri`.
+
+Sending the request object in the browser redirect was discounted. Post-quantum cryptography (PQC) signatures are much larger than ES256 signatures, and would push the URL over common length limits. Using PAR gives us the agility to migrate to PQC algorithms if needed, without changing the flow.
 
 ### Proof Key for Code Exchange (PKCE)
 
@@ -61,7 +67,7 @@ The Admin Tool asks for a specific level of authentication and checks that the p
 - After the token exchange, the Admin Tool reads the `acr` claim from the validated ID token and rejects the login if it is missing or not one of the expected values. The provider can return a lower level than was requested, so this check must not be skipped.
 - The same check is applied to any ID token returned from a token refresh.
 
-ACR values are not standardised and each provider defines its own, so the expected values must be configuration rather than code. Because the request object is signed (see JAR above), the requested `acr` cannot be removed in the browser.
+ACR values are not standardised and each provider defines its own, so the expected values must be configuration rather than code. Because the request object is signed and sent using PAR (see above), the requested `acr` never passes through the browser and cannot be removed.
 
 #### Option C - Validate Authentication Method References (AMR)
 
@@ -108,12 +114,14 @@ Front-channel logout was discounted. It relies on the provider loading the Admin
 - MFA is required by the provider and checked by the Admin Tool, so a provider misconfiguration cannot silently allow single-factor logins.
 - Users are logged out of the Admin Tool when their provider session ends, and logging out of the Admin Tool also ends their provider session.
 - The flow uses the same standards that RPs use when integrating with One Login, so the team already understands them.
+- Using PAR keeps large signed request objects out of the browser URL, so the Admin Tool can move to post-quantum (PQC) signing algorithms if needed without changing the login flow.
 
 ### Trade-offs
 
 - The Admin Tool depends on the provider being available. If the provider is down, nobody can log in, and sessions cannot be refreshed.
-- Every login, client assertion and token refresh needs a KMS signing call, which adds latency and cost.
+- Every request object and client assertion needs a KMS signing call, which adds latency and cost. Each login needs three: the request object, and client assertions for the PAR and token endpoints.
+- PAR adds a back-channel call to the provider before the user is redirected. If it fails, the user cannot start logging in.
 - ACR values are specific to each provider, so the expected values must be configured per environment and kept in step with the provider's configuration.
-- The provider must support JAR, PKCE, `private_key_jwt`, the `acr` claim, refresh tokens, RP-initiated logout and back-channel logout. Changing provider would require a replacement that supports the same features.
+- The provider must support JAR, PAR, PKCE, `private_key_jwt`, the `acr` claim, refresh tokens, RP-initiated logout and back-channel logout. Changing provider would require a replacement that supports the same features.
 - The back-channel logout endpoint must be reachable by the provider, so it is a public endpoint that accepts unauthenticated requests. It must validate logout tokens strictly.
 - Refresh tokens and ID tokens are stored in the sessions table, so the table holds sensitive data and access to it must be restricted.
