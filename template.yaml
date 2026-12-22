@@ -301,6 +301,9 @@ Resources:
               ValueFrom: !Ref SessionSecret
       Cpu: 1024 # TODO: Review
       Memory: 2048 # TODO: Review
+      RuntimePlatform:
+        CpuArchitecture: ARM64
+        OperatingSystemFamily: LINUX
       ExecutionRoleArn: !GetAtt TaskExecutionRole.Arn
       TaskRoleArn: !GetAtt TaskRole.Arn
       Family: !Sub "${AWS::StackName}-server"
