@@ -265,6 +265,16 @@
   ]
 %}
 
+{% if (changedClient.claims.length === 0) %}
+  {% set claimsValue = "Not set" %}
+{% elif changedClient.claims.length > 0 %}
+  {% set claimsValue = changedClient.claims | join("<br>") %}
+{% elif client.postLogoutRedirectUrls.length > 0 %}
+  {% set claimsValue = client.claims | join("<br>") %}
+{% else %}
+  {% set claimsValue = "Not set" %}
+{% endif %}
+
 {%
   set claimsRowItem =
   [
@@ -273,7 +283,7 @@
         text: "Claims"
       },
       value: {
-        html: '<div id="claims">' + (changedClient.claims | join("<br>") if changedClient.claims.length > 0 else (client.claims | join("<br>") if client.claims.length > 0 else "Not set")) + '</div>'
+        html: '<div id="claims">' + claimsValue + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-claims", text: "Change", visuallyHiddenText: "claims" }]
