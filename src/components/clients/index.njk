@@ -350,6 +350,16 @@
   ]
 %}
 
+{% if (changedClient.backchannelLogoutUrl === null) %}
+  {% set backchannelLogoutUrlValue = "Not set" %}
+{% elif changedClient.backchannelLogoutUrl %}
+  {% set backchannelLogoutUrlValue = changedClient.backchannelLogoutUrl %}
+{% elif client.backChannelLogoutUri %}
+  {% set backchannelLogoutUrlValue = client.backChannelLogoutUri %}
+{% else %}
+  {% set backchannelLogoutUrlValue = "Not set" %}
+{% endif %}
+
 {%
   set backchannelLogoutUriRowItem =
   [
@@ -358,7 +368,7 @@
         text: "Backchannel Logout URL"
       },
       value: {
-        html: '<div id="backchannel-logout-url">' + (changedClient.backchannelLogoutUrl | default(client.backChannelLogoutUri | default("Not set"))) + '</div>'
+        html: '<div id="backchannel-logout-url">' + backchannelLogoutUrlValue + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-backchannel-logout-url", text: "Change", visuallyHiddenText: "backchannel logout url" }]
