@@ -23,6 +23,7 @@ vi.mock(import("crypto"), async (importOriginal) => ({
 describe("create service contoller tests", () => {
   const testServiceId = "test-service-id-1234";
   const testServiceName = "test-service";
+  const testUserId = "test-user-id";
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -39,6 +40,7 @@ describe("create service contoller tests", () => {
 
     const req = new RequestBuilder()
       .withBody({ name: testServiceName })
+      .withSession({ userId: testUserId })
       .build();
     const res = mockResponse();
     const next = vi.fn();
@@ -52,7 +54,7 @@ describe("create service contoller tests", () => {
         serviceId: testServiceId,
         name: testServiceName,
       },
-      "userId"
+      testUserId
     );
     expect(res.redirect).toHaveBeenCalledWith(
       populateUrlRoute(PATH_NAMES.SERVICE, { [":serviceId"]: testServiceId })
@@ -70,6 +72,7 @@ describe("create service contoller tests", () => {
 
     const req = new RequestBuilder()
       .withBody({ name: testServiceName })
+      .withSession({ userId: testUserId })
       .build();
     const res = mockResponse();
     const next = vi.fn();
@@ -83,7 +86,7 @@ describe("create service contoller tests", () => {
         serviceId: testServiceId,
         name: testServiceName,
       },
-      "userId"
+      testUserId
     );
     expect(res.redirect).toHaveBeenCalledWith(PATH_NAMES["500_ERROR"]);
   });

@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 import { PATH_NAMES } from "../../../app.constants.js";
 import { ExpressRouteFunc } from "../../../types.js";
-import { permissionsService } from "../../../services/permissions-service.js";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../utils/save-session-and-redirect.js";
 import { ClientEnvironment } from "../../../models/client-environment.js";
@@ -24,23 +23,6 @@ export const createClientSummaryPost = (
 ): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const serviceId = req.params.serviceId as string;
-    const userId = "userId";
-    // TODO: Move this check into middleware
-    const isPermitted = await permissionsService.checkUserHasWriterPermissions(
-      userId,
-      serviceId,
-      ClientEnvironment.INTEGRATION
-    );
-
-    if (!isPermitted) {
-      req.log.warn(
-        {
-          serviceId,
-        },
-        "User does not have permissions to create an integration client"
-      );
-      return res.redirect(PATH_NAMES["403_ERROR"]);
-    }
 
     const clientResult = await clientRegistryService.addClientToClientRegistry(
       req.session.newClientConfig!,

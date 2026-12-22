@@ -77,7 +77,8 @@ import {
   createClientEditRedirectUrlsGet,
   createClientEditRedirectUrlsPost,
 } from "../components/create-client/redirect-urls/edit-redirect-urls/edit-redirect-urls-controller.js";
-import { checkIntegrationWriterPermissionsMiddleware } from "../middleware/permissions-check-middleware.js";
+import { requirePermission } from "../middleware/permissions-check-middleware.js";
+import { UserPermission } from "../models/permissions.js";
 import {
   createClientSelectLevelsOfConfidenceGet,
   createClientSelectLevelsOfConfidencePost,
@@ -111,7 +112,7 @@ const router = express.Router();
 router.use(
   PATH_NAMES.CREATE_CLIENT,
   serviceExistsMiddleware,
-  checkIntegrationWriterPermissionsMiddleware
+  requirePermission(UserPermission.WRITER_INT)
 );
 
 router.get(PATH_NAMES.CREATE_CLIENT, createClientStartGet());

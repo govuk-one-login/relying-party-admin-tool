@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { permissionsService } from "../../services/permissions-service.js";
 import { ExpressRouteFunc } from "../../types.js";
 import { PATH_NAMES } from "../../app.constants.js";
-import { ClientEnvironment } from "../../models/client-environment.js";
+import { UserPermission } from "../../models/permissions.js";
 import { getServiceByServiceId } from "../../datastores/services-data-store.js";
 import { getAllClientsByServiceId } from "../../datastores/services-data-store.js";
 import { Result } from "../../models/result.js";
@@ -10,18 +10,17 @@ import { Result } from "../../models/result.js";
 export const serviceGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response): Promise<void> => {
     const serviceId = req.params.serviceId as string;
-    const userId = "userId";
-    const hasIntegrationWriterPermissions: boolean =
-      await permissionsService.checkUserHasWriterPermissions(
-        userId,
-        serviceId,
-        ClientEnvironment.INTEGRATION
-      );
-    const hasManagerPermissions =
-      await permissionsService.checkUserHasManagerPermissions(
-        userId,
-        serviceId
-      );
+    const userId = req.session.userId as string;
+    const hasIntegrationWriterPermissions = await permissionsService.check(
+      userId,
+      UserPermission.WRITER_INT,
+      serviceId
+    );
+    const hasManagerPermissions = await permissionsService.check(
+      userId,
+      UserPermission.MANAGER,
+      serviceId
+    );
 
     const sideNavItems = [
       {
