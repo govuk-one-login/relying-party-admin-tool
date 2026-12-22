@@ -56,7 +56,7 @@ type AdditionalClientConfig = {
   permitMissingNonce?: boolean;
   pkceEnforced?: boolean;
   postLogoutRedirectUrls?: string[];
-  rateLimit?: number;
+  rateLimit?: number | null;
   sectorIdentifierUri?: string;
   serviceType?: "OPTIONAL" | "MANDATORY";
 };

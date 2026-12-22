@@ -19,7 +19,7 @@ export const editRateLimitPost = (): ExpressRouteFunc => {
     if (req.session.currentClientConfig?.rateLimit !== req.body["rate-limit"]) {
       req.session.changedClientConfig = {
         ...req.session.changedClientConfig,
-        rateLimit: req.body["rate-limit"],
+        rateLimit: req.body["rate-limit"] ?? null,
       };
     }
     return saveSessionAndRedirect(

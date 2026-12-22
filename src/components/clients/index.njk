@@ -469,6 +469,16 @@
   ]
 %}
 
+{% if (changedClient.rateLimit === null) %}
+  {% set rateLimitValue = "Not set" %}
+{% elif changedClient.rateLimit %}
+  {% set rateLimitValue = changedClient.rateLimit + " per minute" %}
+{% elif client.rateLimit %}
+  {% set rateLimitValue = client.rateLimit + " per minute" %}
+{% else %}
+  {% set rateLimitValue = "Not set" %}
+{% endif %}
+
 {%
   set rateLimitRowItem =
   [
@@ -477,7 +487,7 @@
         text: "Rate limit"
       },
       value: {
-        html: '<div id="rate-limit">' + (changedClient.rateLimit + ' per minute' if changedClient.rateLimit else (client.rateLimit + ' per minute' if client.rateLimit else "Not set")) + '</div>'
+        html: '<div id="rate-limit">' + rateLimitValue + '</div>'
       },
       actions: {
         items: [{ href: baseUrl + "/edit-rate-limit", text: "Change", visuallyHiddenText: "rate limit" }]
