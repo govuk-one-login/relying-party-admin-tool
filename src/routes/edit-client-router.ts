@@ -4,64 +4,64 @@ import {
   editIdTokenSigningAlgorithmGet,
   editIdTokenSigningAlgorithmPost,
 } from "../components/clients/edit-id-token-signing-algorithm/edit-id-token-signing-algorithm-controller.js";
-import { validateEditIdTokenSigningAlgorithmRequest } from "../components/clients/edit-id-token-signing-algorithm/edit-id-token-signing-algorithm-validation.js";
+import { validateEditIdTokenSigningAlgorithmRequest } from "../components/clients/edit-id-token-signing-algorithm/validation.js";
 import {
   editIsActiveGet,
   editIsActivePost,
 } from "../components/clients/edit-is-active/edit-is-active-controller.js";
-import { validateEditIsActiveRequest } from "../components/clients/edit-is-active/edit-is-active-validation.js";
+import { validateEditIsActiveRequest } from "../components/clients/edit-is-active/validation.js";
 import {
   editBackchannelLogoutUrlGet,
   editBackchannelLogoutUrlPost,
 } from "../components/clients/edit-backchannel-logout-url/edit-backchannel-logout-url-controller.js";
-import { validateEditBackchannelLogoutUrlRequest } from "../components/clients/edit-backchannel-logout-url/edit-backchannel-logout-url-validation.js";
+import { validateEditBackchannelLogoutUrlRequest } from "../components/clients/edit-backchannel-logout-url/validation.js";
 import {
   editPostLogoutRedirectUrlsGet,
   editPostLogoutRedirectUrlsPost,
 } from "../components/clients/edit-post-logout-redirect-urls/edit-post-logout-redirect-urls-controller.js";
-import { validateEditPostLogoutRedirectUrlsRequest } from "../components/clients/edit-post-logout-redirect-urls/edit-post-logout-redirect-urls-validation.js";
+import { validateEditPostLogoutRedirectUrlsRequest } from "../components/clients/edit-post-logout-redirect-urls/validation.js";
 import {
   editServiceTypeGet,
   editServiceTypePost,
 } from "../components/clients/edit-service-type/edit-service-type-controller.js";
-import { validateEditServiceTypeRequest } from "../components/clients/edit-service-type/edit-service-type-validation.js";
+import { validateEditServiceTypeRequest } from "../components/clients/edit-service-type/validation.js";
 import {
   editSectorIdentifierUriGet,
   editSectorIdentifierUriPost,
 } from "../components/clients/edit-sector-identifier-uri/edit-sector-identifier-uri-controller.js";
-import { validateEditSectorIdentifierUriRequest } from "../components/clients/edit-sector-identifier-uri/edit-sector-identifier-uri-validation.js";
+import { validateEditSectorIdentifierUriRequest } from "../components/clients/edit-sector-identifier-uri/validation.js";
 import {
   editJarValidationRequiredGet,
   editJarValidationRequiredPost,
 } from "../components/clients/edit-jar-validation-required/edit-jar-validation-required-controller.js";
-import { validateEditJarValidationRequiredRequest } from "../components/clients/edit-jar-validation-required/edit-jar-validation-required-validation.js";
+import { validateEditJarValidationRequiredRequest } from "../components/clients/edit-jar-validation-required/validation.js";
 import {
   editChannelGet,
   editChannelPost,
 } from "../components/clients/edit-channel/edit-channel-controller.js";
-import { validateEditChannelRequest } from "../components/clients/edit-channel/edit-channel-validation.js";
+import { validateEditChannelRequest } from "../components/clients/edit-channel/validation.js";
 import {
   editPKCEEnforcedGet,
   editPKCEEnforcedPost,
 } from "../components/clients/edit-pkce-enforced/edit-pkce-enforced-controller.js";
-import { validateEditPKCEEnforcedRequest } from "../components/clients/edit-pkce-enforced/edit-pkce-enforced-validation.js";
+import { validateEditPKCEEnforcedRequest } from "../components/clients/edit-pkce-enforced/validation.js";
 import { checkIntegrationWriterPermissionsMiddleware } from "../middleware/permissions-check-middleware.js";
 import {
   editMaxAgeEnabledGet,
   editMaxAgeEnabledPost,
 } from "../components/clients/edit-max-age-enabled/edit-max-age-enabled-controller.js";
-import { validateEditMaxAgeEnabledRequest } from "../components/clients/edit-max-age-enabled/edit-max-age-enabled-validation.js";
+import { validateEditMaxAgeEnabledRequest } from "../components/clients/edit-max-age-enabled/validation.js";
 import {
   editPermitMissingNonceGet,
   editPermitMissingNoncePost,
 } from "../components/clients/edit-permit-missing-nonce/edit-permit-missing-nonce-controller.js";
-import { validateEditPermitMissingNonceRequest } from "../components/clients/edit-permit-missing-nonce/edit-permit-missing-nonce-validation.js";
+import { validateEditPermitMissingNonceRequest } from "../components/clients/edit-permit-missing-nonce/validation.js";
 import { serviceExistsMiddleware } from "../middleware/check-service-exists-middleware.js";
 import {
   editRateLimitGet,
   editRateLimitPost,
 } from "../components/clients/edit-rate-limit/edit-rate-limit-controller.js";
-import { validateEditRateLimitRequest } from "../components/clients/edit-rate-limit/edit-rate-limit-validation.js";
+import { validateEditRateLimitRequest } from "../components/clients/edit-rate-limit/validation.js";
 import { checkClientExistsForEnvMiddleware } from "../middleware/check-client-exists-middleware.js";
 import { ClientEnvironment } from "../models/client-environment.js";
 import {
@@ -83,7 +83,7 @@ import {
   editIdentityVerificationSupportedGet,
   editIdentityVerificationSupportedPost,
 } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-controller.js";
-import { validateEditIdentityVerificationSupportedRequest } from "../components/clients/edit-support-identity-verification/edit-support-identity-verification-validation.js";
+import { validateEditIdentityVerificationSupportedRequest } from "../components/clients/edit-support-identity-verification/validation.js";
 import {
   editClaimsGet,
   editClaimsPost,
