@@ -16,10 +16,15 @@ export const editIdTokenSigningAlgorithmGet = (): ExpressRouteFunc => {
 
 export const editIdTokenSigningAlgorithmPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      idTokenSigningAlgorithm: req.body["id-token-signing-algorithm"],
-    };
+    if (
+      req.session.currentClientConfig?.idTokenSigningAlgorithm !==
+      req.body["id-token-signing-algorithm"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        idTokenSigningAlgorithm: req.body["id-token-signing-algorithm"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

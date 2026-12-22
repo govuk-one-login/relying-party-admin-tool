@@ -42,10 +42,12 @@ export const editRedirectUrlsPost = (): ExpressRouteFunc => {
     }
 
     if (action === "continue") {
-      req.session.newClientConfig = {
-        ...req.session.newClientConfig,
-        redirectUrls,
-      };
+      if (req.session.currentClientConfig?.redirectUrls !== redirectUrls) {
+        req.session.changedClientConfig = {
+          ...req.session.changedClientConfig,
+          redirectUrls,
+        };
+      }
       return saveSessionAndRedirect(
         req,
         res,

@@ -16,10 +16,14 @@ export const editClientNameGet = (): ExpressRouteFunc => {
 
 export const editClientNamePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      clientName: req.body["client-name"],
-    };
+    if (
+      req.session.currentClientConfig?.clientName !== req.body["client-name"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        clientName: req.body["client-name"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

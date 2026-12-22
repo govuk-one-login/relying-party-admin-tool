@@ -18,10 +18,12 @@ export const editScopesPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     let scopes = ["openid"];
     scopes = scopes.concat(getOptionalList(req.body["selected-scopes"]));
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      scopes,
-    };
+    if (req.session.currentClientConfig?.scopes !== scopes) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        scopes,
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

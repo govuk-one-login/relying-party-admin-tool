@@ -17,10 +17,12 @@ export const editClaimsGet = (): ExpressRouteFunc => {
 export const editClaimsPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const claims = getOptionalList(req.body["selected-claims"]);
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      claims,
-    };
+    if (req.session.currentClientConfig?.claims !== claims) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        claims,
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

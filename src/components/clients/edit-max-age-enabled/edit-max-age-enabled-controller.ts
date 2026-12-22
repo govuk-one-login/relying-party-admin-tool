@@ -16,10 +16,15 @@ export const editMaxAgeEnabledGet = (): ExpressRouteFunc => {
 
 export const editMaxAgeEnabledPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      maxAgeEnabled: req.body["max-age-enabled"],
-    };
+    if (
+      req.session.currentClientConfig?.maxAgeEnabled !==
+      req.body["max-age-enabled"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        maxAgeEnabled: req.body["max-age-enabled"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

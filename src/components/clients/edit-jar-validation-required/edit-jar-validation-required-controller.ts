@@ -16,10 +16,15 @@ export const editJarValidationRequiredGet = (): ExpressRouteFunc => {
 
 export const editJarValidationRequiredPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      jarValidationRequired: req.body["jar-validation-required"],
-    };
+    if (
+      req.session.currentClientConfig?.jarValidationRequired !==
+      req.body["jar-validation-required"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        jarValidationRequired: req.body["jar-validation-required"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

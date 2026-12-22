@@ -45,10 +45,15 @@ export const editPostLogoutRedirectUrlsPost = (): ExpressRouteFunc => {
     }
 
     if (action === "continue") {
-      req.session.changedClientConfig = {
-        ...req.session.changedClientConfig,
-        postLogoutRedirectUrls,
-      };
+      if (
+        req.session.currentClientConfig?.postLogoutRedirectUrls !==
+        postLogoutRedirectUrls
+      ) {
+        req.session.changedClientConfig = {
+          ...req.session.changedClientConfig,
+          postLogoutRedirectUrls,
+        };
+      }
       return saveSessionAndRedirect(
         req,
         res,

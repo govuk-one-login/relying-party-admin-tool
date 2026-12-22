@@ -16,10 +16,15 @@ export const editSectorIdentifierUriGet = (): ExpressRouteFunc => {
 
 export const editSectorIdentifierUriPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      sectorIdentifierUri: req.body["sector-identifier-uri"],
-    };
+    if (
+      req.session.currentClientConfig?.sectorIdentifierUri !==
+      req.body["sector-identifier-uri"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        sectorIdentifierUri: req.body["sector-identifier-uri"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

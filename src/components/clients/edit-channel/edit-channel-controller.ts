@@ -16,10 +16,12 @@ export const editChannelGet = (): ExpressRouteFunc => {
 
 export const editChannelPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      channel: req.body["channel"],
-    };
+    if (req.session.currentClientConfig?.channel !== req.body["channel"]) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        channel: req.body["channel"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

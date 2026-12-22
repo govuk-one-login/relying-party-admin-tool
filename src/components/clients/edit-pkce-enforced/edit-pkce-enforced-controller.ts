@@ -16,10 +16,15 @@ export const editPKCEEnforcedGet = (): ExpressRouteFunc => {
 
 export const editPKCEEnforcedPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      pkceEnforced: req.body["pkce-enforced"],
-    };
+    if (
+      req.session.currentClientConfig?.pkceEnforced !==
+      req.body["pkce-enforced"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        pkceEnforced: req.body["pkce-enforced"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

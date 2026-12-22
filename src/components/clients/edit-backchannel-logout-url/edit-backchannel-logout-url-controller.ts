@@ -16,10 +16,15 @@ export const editBackchannelLogoutUrlGet = (): ExpressRouteFunc => {
 
 export const editBackchannelLogoutUrlPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      backchannelLogoutUrl: req.body["backchannel-logout-url"],
-    };
+    if (
+      req.session.currentClientConfig?.backChannelLogoutUri !==
+      req.body["backchannel-logout-url"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        backchannelLogoutUrl: req.body["backchannel-logout-url"] ?? null,
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

@@ -16,10 +16,14 @@ export const editServiceTypeGet = (): ExpressRouteFunc => {
 
 export const editServiceTypePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      serviceType: req.body["service-type"],
-    };
+    if (
+      req.session.currentClientConfig?.serviceType !== req.body["service-type"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        serviceType: req.body["service-type"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,
