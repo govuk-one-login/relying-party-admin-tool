@@ -198,10 +198,14 @@
     {% endif %}
 
     <h2 class="govuk-heading-m">Now create your client</h2>
-    {{
-      govukButton({
-        text: "Create client"
-      })
-    }}
+    <div class="govuk-button-group">
+      {{
+        govukButton({
+          text: "Create client"
+        })
+      }}
+
+      <a href="{{ serviceUrl }}" class="govuk-link">Cancel</a>
+    </div>
   </form>
 {% endblock %}

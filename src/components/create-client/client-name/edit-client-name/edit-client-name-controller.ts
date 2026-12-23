@@ -8,6 +8,9 @@ export const createClientEditClientNameGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     res.render("create-client/client-name/edit-client-name/index.njk", {
       clientName: req.session.newClientConfig?.clientName ?? "",
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+        [":serviceId"]: req.params.serviceId as string,
+      }),
     });
   };
 };

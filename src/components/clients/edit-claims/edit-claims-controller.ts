@@ -10,7 +10,13 @@ export const editClaimsGet = (): ExpressRouteFunc => {
     const claims =
       req.session?.changedClientConfig?.claims ??
       req.session?.currentClientConfig?.claims;
-    res.render("clients/edit-claims/index.njk", { claims });
+    res.render("clients/edit-claims/index.njk", {
+      claims,
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
+    });
   };
 };
 

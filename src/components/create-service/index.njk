@@ -24,12 +24,14 @@
       })
     }}
 
-    {{
-      govukButton({
-        text: "Continue"
-      })
-    }}
+    <div class="govuk-button-group">
+      {{
+        govukButton({
+          text: "Continue"
+        })
+      }}
 
-    <p class="govuk-body"><a href="/services" class="govuk-link">Cancel</a></p>
+      <a href="/services" class="govuk-link">Cancel</a>
+    </div>
   </form>
 {% endblock %}

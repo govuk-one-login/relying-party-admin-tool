@@ -10,6 +10,10 @@ export const editPermitMissingNonceGet = (): ExpressRouteFunc => {
       permitMissingNonce:
         req.session.changedClientConfig?.permitMissingNonce ??
         req.session.currentClientConfig?.permitMissingNonce,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };

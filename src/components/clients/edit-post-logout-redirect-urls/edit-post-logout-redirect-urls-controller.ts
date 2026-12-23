@@ -11,6 +11,10 @@ export const editPostLogoutRedirectUrlsGet = (): ExpressRouteFunc => {
       req.session?.currentClientConfig?.postLogoutRedirectUrls;
     res.render("clients/edit-post-logout-redirect-urls/index.njk", {
       postLogoutRedirectUrls,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
@@ -33,6 +37,10 @@ export const editPostLogoutRedirectUrlsPost = (): ExpressRouteFunc => {
       postLogoutRedirectUrls.push(postLogoutRedirectUrlInput.trim());
       return res.render("clients/edit-post-logout-redirect-urls/index.njk", {
         postLogoutRedirectUrls,
+        clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+          [":serviceId"]: req.params.serviceId as string,
+          [":clientId"]: req.params.clientId as string,
+        }),
       });
     }
 
@@ -41,6 +49,10 @@ export const editPostLogoutRedirectUrlsPost = (): ExpressRouteFunc => {
       postLogoutRedirectUrls.splice(indexToDelete, 1);
       return res.render("clients/edit-post-logout-redirect-urls/index.njk", {
         postLogoutRedirectUrls,
+        clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+          [":serviceId"]: req.params.serviceId as string,
+          [":clientId"]: req.params.clientId as string,
+        }),
       });
     }
 

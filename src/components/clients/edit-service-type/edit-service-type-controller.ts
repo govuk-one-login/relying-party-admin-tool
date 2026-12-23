@@ -10,6 +10,10 @@ export const editServiceTypeGet = (): ExpressRouteFunc => {
       serviceType:
         req.session.changedClientConfig?.serviceType ??
         req.session.currentClientConfig?.serviceType,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };

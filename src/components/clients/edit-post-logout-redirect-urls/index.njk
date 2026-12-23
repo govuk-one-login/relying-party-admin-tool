@@ -79,13 +79,17 @@
       })
     }}
 
-    {{
-      govukButton({
-        text: "Continue",
-        type: "Submit",
-        name: "action",
-        value: "continue"
-      })
-    }}
+    <div class="govuk-button-group">
+      {{
+        govukButton({
+          text: "Continue",
+          type: "Submit",
+          name: "action",
+          value: "continue"
+        })
+      }}
+
+      <a href="{{ clientsUrl }}" class="govuk-link">Cancel</a>
+    </div>
   </form>
 {% endblock %}

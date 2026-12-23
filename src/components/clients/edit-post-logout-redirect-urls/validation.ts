@@ -2,6 +2,8 @@ import type { Request } from "express";
 import { validateFieldsMiddleware } from "../../../middleware/form-validation-middleware.js";
 import { ValidationChainFunc } from "../../../types.js";
 import { postLogoutRedirectUrlsFieldValidator } from "../../../validation/client-question-field-validators.js";
+import { populateUrlRoute } from "../../../utils/populate-url-route.js";
+import { PATH_NAMES } from "../../../app.constants.js";
 
 export const validateEditPostLogoutRedirectUrlsRequest =
   (): ValidationChainFunc => {
@@ -25,5 +27,9 @@ const postValidationLocals = (req: Request): Record<string, unknown> => {
   }
   return {
     postLogoutRedirectUrls,
+    clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+      [":serviceId"]: req.params.serviceId as string,
+      [":clientId"]: req.params.clientId as string,
+    }),
   };
 };

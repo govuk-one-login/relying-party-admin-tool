@@ -14,6 +14,9 @@ export const createClientEditClientAuthenticationGet = (): ExpressRouteFunc => {
         jwksUrl: req.session.newClientConfig?.jwksURL,
         publicKey: req.session.newClientConfig?.publicKey,
         clientSecret: req.session.newClientConfig?.clientSecret,
+        cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+          [":serviceId"]: req.params.serviceId as string,
+        }),
       }
     );
   };

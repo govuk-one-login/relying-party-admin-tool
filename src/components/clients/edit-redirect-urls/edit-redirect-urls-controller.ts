@@ -11,6 +11,10 @@ export const editRedirectUrlsGet = (): ExpressRouteFunc => {
       req.session.currentClientConfig?.redirectUrls;
     res.render("clients/edit-redirect-urls/index.njk", {
       redirectUrls,
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
@@ -30,6 +34,9 @@ export const editRedirectUrlsPost = (): ExpressRouteFunc => {
       redirectUrls.push(redirectUrlInput.trim());
       return res.render("clients/edit-redirect-urls/index.njk", {
         redirectUrls,
+        cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+          [":serviceId"]: req.params.serviceId as string,
+        }),
       });
     }
 
@@ -38,6 +45,9 @@ export const editRedirectUrlsPost = (): ExpressRouteFunc => {
       redirectUrls.splice(indexToDelete, 1);
       return res.render("clients/edit-redirect-urls/index.njk", {
         redirectUrls,
+        cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+          [":serviceId"]: req.params.serviceId as string,
+        }),
       });
     }
 

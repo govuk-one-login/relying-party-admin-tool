@@ -10,6 +10,10 @@ export const editSectorIdentifierUriGet = (): ExpressRouteFunc => {
       sectorIdentifierUri:
         req.session.changedClientConfig?.sectorIdentifierUri ??
         req.session.currentClientConfig?.sectorIdentifierUri,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };

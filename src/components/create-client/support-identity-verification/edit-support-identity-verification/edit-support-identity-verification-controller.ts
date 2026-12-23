@@ -12,6 +12,9 @@ export const createClientEditIdentityVerificationSupportedGet =
         {
           supportIdentityVerification:
             req.session.newClientConfig?.identityVerificationSupported?.toString(),
+          cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+            [":serviceId"]: req.params.serviceId as string,
+          }),
         }
       );
     };

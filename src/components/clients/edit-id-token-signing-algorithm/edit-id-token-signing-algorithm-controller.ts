@@ -10,6 +10,10 @@ export const editIdTokenSigningAlgorithmGet = (): ExpressRouteFunc => {
       idTokenSigningAlgorithm:
         req.session.changedClientConfig?.idTokenSigningAlgorithm ??
         req.session.currentClientConfig?.idTokenSigningAlgorithm,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };

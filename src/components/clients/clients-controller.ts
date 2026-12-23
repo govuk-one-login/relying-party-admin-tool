@@ -3,6 +3,8 @@ import { ExpressRouteFunc } from "../../types.js";
 import { ClientEnvironment } from "../../models/client-environment.js";
 import { permissionsService } from "../../services/permissions-service.js";
 import { ClientRegistryApiClientResponse } from "../../models/api.js";
+import { PATH_NAMES } from "../../app.constants.js";
+import { populateUrlRoute } from "../../utils/populate-url-route.js";
 
 export const viewClientGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
@@ -60,7 +62,13 @@ export const viewClientGet = (): ExpressRouteFunc => {
       client,
       hasIntegrationWriterPermissions,
       changedClient,
-      baseUrl: `/services/${serviceId}/clients/${clientId}`,
+      baseUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: serviceId,
+        [":clientId"]: clientId,
+      }),
+      serviceUrl: populateUrlRoute(PATH_NAMES.SERVICE, {
+        [":serviceId"]: serviceId,
+      }),
     });
   };
 };

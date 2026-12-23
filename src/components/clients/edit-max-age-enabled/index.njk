@@ -35,10 +35,14 @@
       })
     }}
 
-    {{
-      govukButton({
-        text: "Confirm"
-      })
-    }}
+    <div class="govuk-button-group">
+      {{
+        govukButton({
+          text: "Confirm"
+        })
+      }}
+
+      <a href="{{ clientsUrl }}" class="govuk-link">Cancel</a>
+    </div>
   </form>
 {% endblock %}

@@ -10,6 +10,9 @@ export const createClientEditLandingPageUrlGet = (): ExpressRouteFunc => {
       "create-client/landing-page-url/edit-landing-page-url/index.njk",
       {
         landingPageUrl: req.session.newClientConfig?.landingPageUrl ?? "",
+        cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+          [":serviceId"]: req.params.serviceId as string,
+        }),
       }
     );
   };

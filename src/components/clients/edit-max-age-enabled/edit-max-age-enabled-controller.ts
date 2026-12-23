@@ -10,6 +10,10 @@ export const editMaxAgeEnabledGet = (): ExpressRouteFunc => {
       maxAgeEnabled:
         req.session.changedClientConfig?.maxAgeEnabled ??
         req.session.currentClientConfig?.maxAgeEnabled,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };

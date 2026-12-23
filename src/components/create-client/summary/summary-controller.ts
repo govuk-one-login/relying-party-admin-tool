@@ -15,6 +15,9 @@ export const createClientSummaryGet = (): ExpressRouteFunc => {
       baseUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT, {
         [":serviceId"]: req.params.serviceId as string,
       }),
+      serviceUrl: populateUrlRoute(PATH_NAMES.SERVICE, {
+        [":serviceId"]: req.params.serviceId as string,
+      }),
     });
   };
 };

@@ -10,6 +10,10 @@ export const editBackchannelLogoutUrlGet = (): ExpressRouteFunc => {
       backchannelLogoutUrl:
         req.session.changedClientConfig?.backchannelLogoutUrl ??
         req.session.currentClientConfig?.backChannelLogoutUri,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };

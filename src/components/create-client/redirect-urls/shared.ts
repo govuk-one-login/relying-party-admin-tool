@@ -6,7 +6,8 @@ export const createClientRedirectUrlsPost = async (
   req: Request,
   res: Response,
   redirectPath: string,
-  templatePath: string
+  templatePath: string,
+  postValidationLocals?: Record<string, unknown>
 ): Promise<void> => {
   const { action } = req.body;
   const redirectUrlInput = req.body["redirect-url-input"];
@@ -21,6 +22,7 @@ export const createClientRedirectUrlsPost = async (
     redirectUrls.push(redirectUrlInput.trim());
     return res.render(templatePath, {
       redirectUrls,
+      ...postValidationLocals,
     });
   }
 
@@ -29,6 +31,7 @@ export const createClientRedirectUrlsPost = async (
     redirectUrls.splice(indexToDelete, 1);
     return res.render(templatePath, {
       redirectUrls,
+      ...postValidationLocals,
     });
   }
 

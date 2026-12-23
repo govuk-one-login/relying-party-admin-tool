@@ -8,7 +8,12 @@ import { getOptionalList } from "../../../../helpers/request-helpers.js";
 export const createClientEditScopesGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const scopes = req.session?.newClientConfig?.scopes || [];
-    res.render("create-client/scopes/edit-scopes/index.njk", { scopes });
+    res.render("create-client/scopes/edit-scopes/index.njk", {
+      scopes,
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+        [":serviceId"]: req.params.serviceId as string,
+      }),
+    });
   };
 };
 

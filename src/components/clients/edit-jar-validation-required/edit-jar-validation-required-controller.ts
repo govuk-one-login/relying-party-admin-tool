@@ -10,6 +10,10 @@ export const editJarValidationRequiredGet = (): ExpressRouteFunc => {
       jarValidationRequired:
         req.session.changedClientConfig?.jarValidationRequired ??
         req.session.currentClientConfig?.jarValidationRequired,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
