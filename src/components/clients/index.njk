@@ -371,13 +371,13 @@
 %}
 
 {% if (changedClient.backchannelLogoutUrl === null) %}
-  {% set backchannelLogoutUrlValue = "Not set" %}
+  {% set backchannelLogoutUriValue = "Not set" %}
 {% elif changedClient.backchannelLogoutUrl %}
-  {% set backchannelLogoutUrlValue = changedClient.backchannelLogoutUrl %}
+  {% set backchannelLogoutUriValue = changedClient.backchannelLogoutUrl %}
 {% elif client.backChannelLogoutUri %}
-  {% set backchannelLogoutUrlValue = client.backChannelLogoutUri %}
+  {% set backchannelLogoutUriValue = client.backChannelLogoutUri %}
 {% else %}
-  {% set backchannelLogoutUrlValue = "Not set" %}
+  {% set backchannelLogoutUriValue = "Not set" %}
 {% endif %}
 
 {%
@@ -388,10 +388,10 @@
         text: "Backchannel Logout URL"
       },
       value: {
-        html: '<div id="backchannel-logout-url">' + backchannelLogoutUrlValue + '</div>'
+        html: '<div id="backchannel-logout-uri">' + backchannelLogoutUriValue + '</div>'
       },
       actions: {
-        items: [{ href: baseUrl + "/edit-backchannel-logout-url", text: "Change", visuallyHiddenText: "backchannel logout url" }]
+        items: [{ href: baseUrl + "/edit-backchannel-logout-url", text: "Change", visuallyHiddenText: "backchannel logout uri" }]
       } if hasIntegrationWriterPermissions else null
     }
   ]
@@ -533,7 +533,7 @@
   identityVerificationSupportedRowItem,
   clientAuthenticationMethodRowItems,
   tokenAuthenticationMethodRowItem,
-  redirectUrls,
+  redirectUrlsRowItem,
   scopesRowItem,
   sectorIdentifierUriRowItem,
   isActiveRowItem)

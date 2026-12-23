@@ -26,7 +26,7 @@ When running tests locally they are run against `http://localhost:6001` by defau
 
 ### Steps to run the tests:
 
-Copy the file `ui-tests/.env.example` to `ui-tests/.env`. Ensure `scripts/create-local-tables.sh` has been ran at least once to update to latest tables.
+Copy the file `ui-tests/.env.example` to `ui-tests/.env`. Ensure `npm run dev:ci` in the repo root has been ran to capture the latest changes.
 
 To run the tests:
 

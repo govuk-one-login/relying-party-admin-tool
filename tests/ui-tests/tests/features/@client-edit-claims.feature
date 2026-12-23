@@ -12,9 +12,13 @@ Feature: Client - edit claims page
     And the page contains the text: "Select all that apply"
 
   Scenario: Client - edit claims page validates the claims
-    Given I go to the "client - edit claims" page
+    Given I go to the "client" page
+    And the page has finished loading
+    And the field: "claims" has the value: "Not set"
+    And I click the change button for: "claims" in the "Identity fields" section on the "client" page
+    Then I am taken to the "client - edit claims" page
     And the page has finished loading
     And I check the checkbox: "https://vocab.account.gov.uk/v1/coreIdentityJWT"
-    And I check the checkbox: "https://vocab.account.gov.uk/v1/drivingPermit"
     And I click the "Continue" button
     Then I am taken to the "client" page
+    And the field: "claims" has the value: "https://vocab.account.gov.uk/v1/coreIdentityJWT"
