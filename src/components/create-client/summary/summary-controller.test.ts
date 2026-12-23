@@ -48,6 +48,9 @@ describe("summary controller tests", () => {
       baseUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT, {
         [":serviceId"]: testServiceId,
       }),
+      serviceUrl: populateUrlRoute(PATH_NAMES.SERVICE, {
+        [":serviceId"]: testServiceId,
+      }),
     });
   });
 

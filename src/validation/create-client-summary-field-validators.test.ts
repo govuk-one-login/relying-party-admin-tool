@@ -557,7 +557,7 @@ describe("create client summary field validators", () => {
     it("should pass validation when an option is selected", async () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
-          isIdentityVerificationSupported: "true",
+          identityVerificationSupported: "true",
         })
         .build();
 
@@ -588,7 +588,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           clientAuthenticationMethod: "CLIENT_SECRET",
-          isIdentityVerificationSupported: "true",
+          identityVerificationSupported: "true",
         })
         .build();
 
@@ -610,7 +610,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           clientAuthenticationMethod: "CLIENT_SECRET",
-          isIdentityVerificationSupported: "false",
+          identityVerificationSupported: "false",
         })
         .build();
 
@@ -668,7 +668,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: "P0",
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -681,7 +681,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: ["P0", "P1"],
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -694,7 +694,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: "",
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -707,7 +707,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: ["P0", "invalid-loc"],
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
         })
         .build();
 
@@ -728,7 +728,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: "P0",
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
         })
         .build();
 
@@ -741,7 +741,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: ["P1"],
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
         })
         .build();
 
@@ -762,7 +762,7 @@ describe("create client summary field validators", () => {
       const req = new RequestBuilder()
         .withSessionNewClientConfig({
           locs: ["P2"],
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
         })
         .build();
 

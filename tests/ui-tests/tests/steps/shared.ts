@@ -262,8 +262,8 @@ Then(
 );
 
 Then(
-  "I click the change button for: {string} in the {string} section on the summary page",
-  async ({ page }, fieldName: string, section: string) => {
+  "I click the change button for: {string} in the {string} section on the {string} page",
+  async ({ page }, fieldName: string, section: string, _pageName: string) => {
     page
       .getByRole("link", { name: `Change   ${fieldName} (${section})` })
       .click();

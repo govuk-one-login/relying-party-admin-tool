@@ -10,16 +10,22 @@ export const editChannelGet = (): ExpressRouteFunc => {
       channel:
         req.session.changedClientConfig?.channel ??
         req.session.currentClientConfig?.channel,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editChannelPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      channel: req.body["channel"],
-    };
+    if (req.session.currentClientConfig?.channel !== req.body["channel"]) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        channel: req.body["channel"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

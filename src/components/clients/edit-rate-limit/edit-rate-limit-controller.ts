@@ -10,16 +10,22 @@ export const editRateLimitGet = (): ExpressRouteFunc => {
       rateLimit:
         req.session.changedClientConfig?.rateLimit ??
         req.session.currentClientConfig?.rateLimit,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editRateLimitPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      rateLimit: req.body["rate-limit"],
-    };
+    if (req.session.currentClientConfig?.rateLimit !== req.body["rate-limit"]) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        rateLimit: req.body["rate-limit"] ?? null,
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

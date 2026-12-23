@@ -18,6 +18,6 @@ Feature: Create a new client - edit scopes page
     And I click the "Continue" button
     Then I am taken to the "create client - summary" page
     And the field: "scopes" has the value: "openidemail"
-    And I click the change button for: "scopes" in the "Core fields" section on the summary page
+    And I click the change button for: "scopes" in the "Core fields" section on the "summary" page
     Then I am taken to the "create client - edit scopes" page
     And the checkbox: "email" is checked

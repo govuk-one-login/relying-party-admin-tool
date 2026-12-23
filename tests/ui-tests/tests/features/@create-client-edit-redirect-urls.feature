@@ -30,7 +30,7 @@ Feature: Create a new client - edit redirect urls page
     And I click the "Continue" button
     Then I am taken to the "create client - summary" page
     And the field: "redirect-urls" has the value: "http://url2.com"
-    And I click the change button for: "redirect urls" in the "Core fields" section on the summary page
+    And I click the change button for: "redirect urls" in the "Core fields" section on the "summary" page
     Then I am taken to the "create client - edit redirect urls" page
     And the table contains the text: "http://url2.com"
 

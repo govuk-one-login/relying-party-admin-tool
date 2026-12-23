@@ -10,16 +10,24 @@ export const editClientNameGet = (): ExpressRouteFunc => {
       clientName:
         req.session.changedClientConfig?.clientName ??
         req.session.currentClientConfig?.clientName,
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editClientNamePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      clientName: req.body["client-name"],
-    };
+    if (
+      req.session.currentClientConfig?.clientName !== req.body["client-name"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        clientName: req.body["client-name"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

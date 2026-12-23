@@ -10,16 +10,25 @@ export const editSectorIdentifierUriGet = (): ExpressRouteFunc => {
       sectorIdentifierUri:
         req.session.changedClientConfig?.sectorIdentifierUri ??
         req.session.currentClientConfig?.sectorIdentifierUri,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editSectorIdentifierUriPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      sectorIdentifierUri: req.body["sector-identifier-uri"],
-    };
+    if (
+      req.session.currentClientConfig?.sectorIdentifierUri !==
+      req.body["sector-identifier-uri"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        sectorIdentifierUri: req.body["sector-identifier-uri"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

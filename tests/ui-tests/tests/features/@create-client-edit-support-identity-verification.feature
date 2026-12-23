@@ -21,7 +21,7 @@ Feature: Create a new client - edit support identity verification page
     And I click the "Continue" button
     Then I am taken to the "create client - summary" page
     And the field: "identity-verification-supported" has the value: "false"
-    And I click the change button for: "identity verification supported" in the "Core fields" section on the summary page
+    And I click the change button for: "identity verification supported" in the "Core fields" section on the "summary" page
     Then I am taken to the "create client - edit support identity verification" page
     And the radio: "No" is checked
     And I check the radio button: "Yes"

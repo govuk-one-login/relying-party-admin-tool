@@ -10,6 +10,9 @@ export const createClientEditClaimsGet = (): ExpressRouteFunc => {
     const claims = req.session?.newClientConfig?.claims || [];
     res.render("create-client/claims/edit-claims/index.njk", {
       claims,
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+        [":serviceId"]: req.params.serviceId as string,
+      }),
     });
   };
 };

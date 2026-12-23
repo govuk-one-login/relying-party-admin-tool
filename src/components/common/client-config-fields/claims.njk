@@ -97,11 +97,17 @@
       })
     }}
 
-    {{
-      govukButton({
-        text: buttonText | default("Continue")
-      })
-    }}
+    <div class="govuk-button-group">
+      {{
+        govukButton({
+          text: buttonText | default("Continue")
+        })
+      }}
+
+      {% if cancelButtonUrl %}
+        <a href="{{ cancelButtonUrl }}" class="govuk-link">Cancel</a>
+      {% endif %}
+    </div>
 
     <p class="govuk-body">
       <a

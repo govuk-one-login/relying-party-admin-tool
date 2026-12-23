@@ -10,16 +10,22 @@ export const editIsActiveGet = (): ExpressRouteFunc => {
       isActive:
         req.session.changedClientConfig?.isActive ??
         req.session.currentClientConfig?.isActive,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editIsActivePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      isActive: req.body["is-active"],
-    };
+    if (req.session.currentClientConfig?.isActive !== req.body["is-active"]) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        isActive: req.body["is-active"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

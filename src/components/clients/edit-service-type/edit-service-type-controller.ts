@@ -10,16 +10,24 @@ export const editServiceTypeGet = (): ExpressRouteFunc => {
       serviceType:
         req.session.changedClientConfig?.serviceType ??
         req.session.currentClientConfig?.serviceType,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editServiceTypePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      serviceType: req.body["service-type"],
-    };
+    if (
+      req.session.currentClientConfig?.serviceType !== req.body["service-type"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        serviceType: req.body["service-type"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

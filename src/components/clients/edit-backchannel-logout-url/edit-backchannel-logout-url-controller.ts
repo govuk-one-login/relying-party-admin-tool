@@ -9,17 +9,26 @@ export const editBackchannelLogoutUrlGet = (): ExpressRouteFunc => {
     res.render("clients/edit-backchannel-logout-url/index.njk", {
       backchannelLogoutUrl:
         req.session.changedClientConfig?.backchannelLogoutUrl ??
-        req.session.currentClientConfig?.backchannelLogoutUrl,
+        req.session.currentClientConfig?.backChannelLogoutUri,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editBackchannelLogoutUrlPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      backchannelLogoutUrl: req.body["backchannel-logout-url"],
-    };
+    if (
+      req.session.currentClientConfig?.backChannelLogoutUri !==
+      req.body["backchannel-logout-url"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        backchannelLogoutUrl: req.body["backchannel-logout-url"] ?? null,
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

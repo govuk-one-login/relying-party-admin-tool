@@ -26,7 +26,7 @@ Feature: Create a new client - edit client authentication page
     Then I am taken to the "create client - summary" page
     And the field: "jwks-endpoint" has the value: "http://url.com"
     And the field: "client-authentication-method" has the value: "Public key URL (JWKS)"
-    And I click the change button for: "client authentication method" in the "Core fields" section on the summary page
+    And I click the change button for: "client authentication method" in the "Core fields" section on the "summary" page
     Then I am taken to the "create client - edit client authentication" page
     And the field input: "jwks-endpoint" has the value: "http://url.com"
     And I check the radio button: "Client secret"
@@ -35,5 +35,5 @@ Feature: Create a new client - edit client authentication page
     Then I am taken to the "create client - summary" page
     And the field: "client-secret" has the value: "clientsecret"
     And the field: "client-authentication-method" has the value: "Client secret"
-    And I click the change button for: "client secret" in the "Core fields" section on the summary page
+    And I click the change button for: "client secret" in the "Core fields" section on the "summary" page
     Then I am taken to the "create client - edit client authentication" page

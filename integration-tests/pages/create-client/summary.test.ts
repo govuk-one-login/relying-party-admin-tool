@@ -517,7 +517,7 @@ describe("Integration:: create client summary", () => {
             newClientConfig: {
               ...defaultBaseClientValues,
               ...defaultJWKSClientValues,
-              isIdentityVerificationSupported: true,
+              identityVerificationSupported: true,
               claims: [],
               landingPageUrl: "https://test.com/landing-page",
             },

@@ -10,17 +10,25 @@ export const editClaimsGet = (): ExpressRouteFunc => {
     const claims =
       req.session?.changedClientConfig?.claims ??
       req.session?.currentClientConfig?.claims;
-    res.render("clients/edit-claims/index.njk", { claims });
+    res.render("clients/edit-claims/index.njk", {
+      claims,
+      cancelButtonUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
+    });
   };
 };
 
 export const editClaimsPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const claims = getOptionalList(req.body["selected-claims"]);
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      claims,
-    };
+    if (req.session.currentClientConfig?.claims !== claims) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        claims,
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

@@ -2,7 +2,7 @@ import { validateFieldsMiddleware } from "../../../middleware/form-validation-mi
 import { ValidationChainFunc } from "../../../types.js";
 import { supportIdentityVerificationFieldValidator } from "../../../validation/client-question-field-validators.js";
 
-export const validateEditIsIdentityVerificationSupportedRequest =
+export const validateEditIdentityVerificationSupportedRequest =
   (): ValidationChainFunc => {
     return [
       validateFieldsMiddleware(

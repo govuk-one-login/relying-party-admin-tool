@@ -1,6 +1,6 @@
 import "express";
 import "express-session";
-import { ClientConfig } from "../../src/models/client.ts";
+import { ClientRegistryApiClientResponse } from "../../src/models/api.ts";
 import { logger } from "../../src/utils/logger";
 
 declare global {
@@ -21,7 +21,7 @@ declare module "express-session" {
     userId?: string;
     newClientConfig?: CoreClientConfig;
     changedClientConfig?: CoreClientConfig & AdditionalClientConfig;
-    currentClientConfig: ClientConfig;
+    currentClientConfig: ClientRegistryApiClientResponse;
     isAuthenticated: boolean;
     state?: string;
     codeVerifier?: string;
@@ -40,7 +40,7 @@ type CoreClientConfig = {
   jwksURL?: string;
   publicKey?: string;
   scopes?: string[];
-  isIdentityVerificationSupported?: boolean;
+  identityVerificationSupported?: boolean;
   claims?: string[];
   landingPageUrl?: string;
   locs?: string[];
@@ -56,7 +56,7 @@ type AdditionalClientConfig = {
   permitMissingNonce?: boolean;
   pkceEnforced?: boolean;
   postLogoutRedirectUrls?: string[];
-  rateLimit?: number;
+  rateLimit?: number | null;
   sectorIdentifierUri?: string;
   serviceType?: "OPTIONAL" | "MANDATORY";
 };

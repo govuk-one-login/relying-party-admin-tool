@@ -117,7 +117,7 @@ describe("client registry service tests", () => {
     const config = generateTestCoreClientConfig({
       clientAuthenticationMethod: "CLIENT_SECRET",
       clientSecret: "super-secret-secret", // pragma: allowlist secret
-      isIdentityVerificationSupported: false,
+      identityVerificationSupported: false,
       landingPageUrl: undefined,
       claims: undefined,
       locs: undefined,

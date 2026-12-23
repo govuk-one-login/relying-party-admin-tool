@@ -10,16 +10,25 @@ export const editPermitMissingNonceGet = (): ExpressRouteFunc => {
       permitMissingNonce:
         req.session.changedClientConfig?.permitMissingNonce ??
         req.session.currentClientConfig?.permitMissingNonce,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editPermitMissingNoncePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      permitMissingNonce: req.body["permit-missing-nonce"],
-    };
+    if (
+      req.session.currentClientConfig?.permitMissingNonce !==
+      req.body["permit-missing-nonce"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        permitMissingNonce: req.body["permit-missing-nonce"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

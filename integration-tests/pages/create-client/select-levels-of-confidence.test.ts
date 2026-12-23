@@ -61,7 +61,7 @@ describe("Integration:: select levels of confidence", () => {
         await createTestApp({
           isAuthenticated: true,
           userId,
-          newClientConfig: { isIdentityVerificationSupported: true },
+          newClientConfig: { identityVerificationSupported: true },
         })
       );
       token = await getCsrfToken(agent, path);
@@ -100,7 +100,7 @@ describe("Integration:: select levels of confidence", () => {
         await createTestApp({
           isAuthenticated: true,
           userId,
-          newClientConfig: { isIdentityVerificationSupported: false },
+          newClientConfig: { identityVerificationSupported: false },
         })
       );
       token = await getCsrfToken(agent, path);

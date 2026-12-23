@@ -10,16 +10,25 @@ export const editJarValidationRequiredGet = (): ExpressRouteFunc => {
       jarValidationRequired:
         req.session.changedClientConfig?.jarValidationRequired ??
         req.session.currentClientConfig?.jarValidationRequired,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editJarValidationRequiredPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      jarValidationRequired: req.body["jar-validation-required"],
-    };
+    if (
+      req.session.currentClientConfig?.jarValidationRequired !==
+      req.body["jar-validation-required"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        jarValidationRequired: req.body["jar-validation-required"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

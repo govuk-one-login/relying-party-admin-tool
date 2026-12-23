@@ -4,25 +4,28 @@ import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
 
-export const createClientEditIsIdentityVerificationSupportedGet =
+export const createClientEditIdentityVerificationSupportedGet =
   (): ExpressRouteFunc => {
     return async (req: Request, res: Response) => {
       res.render(
         "create-client/support-identity-verification/edit-support-identity-verification/index.njk",
         {
           supportIdentityVerification:
-            req.session.newClientConfig?.isIdentityVerificationSupported?.toString(),
+            req.session.newClientConfig?.identityVerificationSupported?.toString(),
+          cancelButtonUrl: populateUrlRoute(PATH_NAMES.CREATE_CLIENT_SUMMARY, {
+            [":serviceId"]: req.params.serviceId as string,
+          }),
         }
       );
     };
   };
 
-export const createClientEditIsIdentityVerificationSupportedPost =
+export const createClientEditIdentityVerificationSupportedPost =
   (): ExpressRouteFunc => {
     return async (req: Request, res: Response) => {
       if (
         req.body["support-identity-verification"] ===
-        req.session.newClientConfig?.isIdentityVerificationSupported?.toString()
+        req.session.newClientConfig?.identityVerificationSupported?.toString()
       ) {
         return saveSessionAndRedirect(
           req,
@@ -35,7 +38,7 @@ export const createClientEditIsIdentityVerificationSupportedPost =
       if (req.body["support-identity-verification"] === "true") {
         req.session.newClientConfig = {
           ...req.session.newClientConfig,
-          isIdentityVerificationSupported: true,
+          identityVerificationSupported: true,
           locs: undefined,
         };
         return saveSessionAndRedirect(
@@ -48,7 +51,7 @@ export const createClientEditIsIdentityVerificationSupportedPost =
       } else {
         req.session.newClientConfig = {
           ...req.session.newClientConfig,
-          isIdentityVerificationSupported: false,
+          identityVerificationSupported: false,
           locs: ["P0"],
           landingPageUrl: undefined,
           claims: undefined,

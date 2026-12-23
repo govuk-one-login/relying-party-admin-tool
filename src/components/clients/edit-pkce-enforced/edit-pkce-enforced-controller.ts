@@ -10,16 +10,25 @@ export const editPKCEEnforcedGet = (): ExpressRouteFunc => {
       pkceEnforced:
         req.session.changedClientConfig?.pkceEnforced ??
         req.session.currentClientConfig?.pkceEnforced,
+      clientsUrl: populateUrlRoute(PATH_NAMES.CLIENT, {
+        [":serviceId"]: req.params.serviceId as string,
+        [":clientId"]: req.params.clientId as string,
+      }),
     });
   };
 };
 
 export const editPKCEEnforcedPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    req.session.changedClientConfig = {
-      ...req.session.changedClientConfig,
-      pkceEnforced: req.body["pkce-enforced"],
-    };
+    if (
+      req.session.currentClientConfig?.pkceEnforced !==
+      req.body["pkce-enforced"]
+    ) {
+      req.session.changedClientConfig = {
+        ...req.session.changedClientConfig,
+        pkceEnforced: req.body["pkce-enforced"],
+      };
+    }
     return saveSessionAndRedirect(
       req,
       res,

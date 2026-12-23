@@ -103,7 +103,7 @@ describe("Integration:: support identity verification", () => {
         await createTestApp({
           isAuthenticated: true,
           userId,
-          newClientConfig: { isIdentityVerificationSupported: false },
+          newClientConfig: { identityVerificationSupported: false },
         })
       );
       agentToken = await getCsrfToken(agent, path);
@@ -141,7 +141,7 @@ describe("Integration:: support identity verification", () => {
         await createTestApp({
           isAuthenticated: true,
           userId,
-          newClientConfig: { isIdentityVerificationSupported: true },
+          newClientConfig: { identityVerificationSupported: true },
         })
       );
       agentToken = await getCsrfToken(agent, path);
