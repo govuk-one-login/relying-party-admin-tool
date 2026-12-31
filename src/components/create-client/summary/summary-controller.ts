@@ -6,6 +6,7 @@ import { saveSessionAndRedirect } from "../../../utils/save-session-and-redirect
 import { ClientEnvironment } from "../../../models/client-environment.js";
 import { ClientRegistryService } from "../../../api/client-registry-service.js";
 import { addClientToService } from "../../../datastores/services-data-store.js";
+import { Result } from "../../../models/result.js";
 
 export const createClientSummaryGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
@@ -37,12 +38,26 @@ export const createClientSummaryPost = (
       return res.redirect(PATH_NAMES["500_ERROR"]);
     }
     const clientResponse = clientResult.value;
-    await addClientToService({
-      serviceId,
-      clientId: clientResponse.clientId,
-      env: ClientEnvironment.INTEGRATION,
-      name: clientResponse.clientName,
-    });
+    const addToServiceResult = await Result.tryAsync(() =>
+      addClientToService({
+        serviceId,
+        clientId: clientResponse.clientId,
+        env: ClientEnvironment.INTEGRATION,
+        name: clientResponse.clientName,
+      })
+    );
+
+    if (!addToServiceResult.success) {
+      req.log.error(
+        {
+          err: addToServiceResult.error,
+          serviceId,
+          clientId: clientResponse.clientId,
+        },
+        "Created client in Client Registry but failed to link it to the service"
+      );
+      return res.redirect(PATH_NAMES["500_ERROR"]);
+    }
 
     req.log.info(
       {

@@ -11,16 +11,24 @@ export const serviceGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response): Promise<void> => {
     const serviceId = req.params.serviceId as string;
     const userId = req.session.userId as string;
-    const hasIntegrationWriterPermissions = await permissionsService.check(
-      userId,
-      UserPermission.WRITER_INT,
-      serviceId
+
+    const permissionsResult = await Result.tryAsync(() =>
+      Promise.all([
+        permissionsService.check(userId, UserPermission.WRITER_INT, serviceId),
+        permissionsService.check(userId, UserPermission.MANAGER, serviceId),
+      ])
     );
-    const hasManagerPermissions = await permissionsService.check(
-      userId,
-      UserPermission.MANAGER,
-      serviceId
-    );
+
+    if (!permissionsResult.success) {
+      req.log.error(
+        { err: permissionsResult.error, serviceId },
+        "Failed to check user permissions for the service"
+      );
+      return res.redirect(PATH_NAMES["500_ERROR"]);
+    }
+
+    const [hasIntegrationWriterPermissions, hasManagerPermissions] =
+      permissionsResult.value;
 
     const sideNavItems = [
       {

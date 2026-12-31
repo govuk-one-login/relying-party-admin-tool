@@ -72,6 +72,43 @@ describe("summary controller tests", () => {
     expect(res.redirect).toHaveBeenCalledWith(PATH_NAMES["500_ERROR"]);
   });
 
+  it("POST redirects to a 500 page and logs if creating the client fails", async () => {
+    // arrange
+    const testClientId = "client-123";
+    const error = new Error("Failed to add client to service");
+
+    vi.mocked(
+      mockClientRegistryApi.addClientToClientRegistry
+    ).mockResolvedValue(
+      Result.success({
+        ...generateClientRegistryInput(),
+        clientId: testClientId,
+        created: "",
+        lastModified: "",
+      })
+    );
+    vi.mocked(addClientToService).mockRejectedValue(error);
+
+    const postController = createClientSummaryPost(mockClientRegistryApi);
+    const testServiceId = "test-service-123";
+    const req = new RequestBuilder()
+      .withParams({ serviceId: testServiceId })
+      .build();
+    const res = mockResponse();
+
+    // act
+    await postController(req, res);
+
+    // assert
+    expect(res.redirect).toHaveBeenCalledWith(PATH_NAMES["500_ERROR"]);
+    expect(req.log.error).toHaveBeenCalledWith(
+      { err: error, serviceId: testServiceId, clientId: testClientId },
+      "Created client in Client Registry but failed to link it to the service"
+    );
+    expect(req.session.save).not.toHaveBeenCalled();
+    expect(req.session.newClientConfig).toStrictEqual({});
+  });
+
   it("POST calls the client registry API, creates a service client entry and redirects to success page", async () => {
     // arrange
     const testClientId = "client-123";

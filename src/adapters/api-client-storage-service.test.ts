@@ -90,6 +90,14 @@ describe("api client storage tests", () => {
     }
   );
 
+  it("returns a failure instead of throwing when getClient is not implemented", async () => {
+    const clientRepository = new ApiClientStorageService();
+
+    const result = await clientRepository.getClient("test-client-id");
+
+    expect(result).toBeFailure(new Error("Not implemented"));
+  });
+
   it("returns an error if there is an error when calling fetch", async () => {
     const timeoutError = new Error("Request timed out");
     timeoutError.name = "TimeoutError";

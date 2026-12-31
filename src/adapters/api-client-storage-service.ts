@@ -22,7 +22,7 @@ export class ApiClientStorageService implements ClientRegistryStorage {
   async getClient(
     _ignored: string
   ): Promise<Result<ClientRegistryApiClientResponse | undefined>> {
-    throw new Error("Not implemented");
+    return Result.failure(new Error("Not implemented"));
   }
 
   async addClient(

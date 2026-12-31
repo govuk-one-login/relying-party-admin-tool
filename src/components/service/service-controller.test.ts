@@ -4,6 +4,7 @@ import {
   getServiceByServiceId,
 } from "../../datastores/services-data-store.js";
 import { ClientSummary } from "../../models/client.js";
+import { permissionsService } from "../../services/permissions-service.js";
 import {
   mockResponse,
   RequestBuilder,
@@ -18,6 +19,10 @@ vi.mock(import("../../datastores/services-data-store.js"), () => {
 });
 
 describe("service controller tests", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const serviceId = "123";
   const testPath = `/services/${serviceId}`;
   const testService = {
@@ -77,6 +82,33 @@ describe("service controller tests", () => {
       productionClient: prodClient,
       integrationClients: [intClient],
     });
+  });
+
+  it("redirects to an error page when failing to check permissions", async () => {
+    // arrange
+    const error = new Error("Failed to check permissions");
+    vi.spyOn(permissionsService, "check").mockRejectedValue(error);
+    vi.mocked(getServiceByServiceId).mockResolvedValue(testService);
+    vi.mocked(getAllClientsByServiceId).mockResolvedValue([
+      intClient,
+      prodClient,
+    ]);
+    const req = new RequestBuilder()
+      .withPath(testPath)
+      .withParams({ serviceId })
+      .build();
+    const res = mockResponse();
+    const next = vi.fn();
+
+    // act
+    await serviceGet()(req, res, next);
+
+    expect(res.redirect).toHaveBeenCalledWith(PATH_NAMES["500_ERROR"]);
+    expect(req.log.error).toHaveBeenCalledWith(
+      { err: error, serviceId },
+      "Failed to check user permissions for the service"
+    );
+    expect(res.render).not.toHaveBeenCalled();
   });
 
   it("redirects to an error page when failing to get a service", async () => {
