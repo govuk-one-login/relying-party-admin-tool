@@ -1,5 +1,4 @@
 import { enterServiceNameFieldValidator } from "./service-validators.js";
-import { InvalidField } from "../utils/types.js";
 import { RequestBuilder } from "../utils/test-utils/builders.js";
 
 describe("create service field validators", () => {
@@ -13,7 +12,7 @@ describe("create service field validators", () => {
 
       const result = await enterServiceNameFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when name is empty", async () => {
@@ -25,13 +24,15 @@ describe("create service field validators", () => {
 
       const result = await enterServiceNameFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter your service name");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "name",
+          text: [
+            "Enter your service name",
+            "Your service name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when name exceeds 255 characters", async () => {
@@ -44,15 +45,16 @@ describe("create service field validators", () => {
 
       const result = await enterServiceNameFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2); // because ascii regex also has 255 limit
-      expect(errorsArray[0].text[0]).toBe(
-        "Your service name must be less than 255 characters long"
-      );
+      // because ascii regex also has 255 limit
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "name",
+          text: [
+            "Your service name must be less than 255 characters long",
+            "Your service name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when name has non-ascii characters", async () => {
@@ -64,15 +66,12 @@ describe("create service field validators", () => {
 
       const result = await enterServiceNameFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your service name must only use ASCII characters"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "name",
+          text: ["Your service name must only use ASCII characters"],
+        },
+      ]);
     });
   });
 });

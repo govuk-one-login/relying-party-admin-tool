@@ -22,7 +22,6 @@ import {
   rateLimitFieldValidator,
   createClientSupportIdentityVerificationFieldValidator,
 } from "./client-question-field-validators.js";
-import { InvalidField } from "../utils/types.js";
 import { RequestBuilder } from "../utils/test-utils/builders.js";
 
 describe("create client field validators", () => {
@@ -34,10 +33,15 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-      expect((result as InvalidField).errors[0].text).toContain(
-        "Enter your client name"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: [
+            "Enter your client name",
+            "Your client name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail the client name check, not throw, when the field is missing", async () => {
@@ -45,10 +49,15 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-      expect((result as InvalidField).errors[0].text).toContain(
-        "Enter your client name"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: [
+            "Enter your client name",
+            "Your client name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
   });
 
@@ -62,7 +71,7 @@ describe("create client field validators", () => {
 
       const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation when empty", async () => {
@@ -70,7 +79,7 @@ describe("create client field validators", () => {
 
       const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when URL is invalid", async () => {
@@ -82,15 +91,12 @@ describe("create client field validators", () => {
 
       const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your backchannel logout URL must be a valid URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "backchannel-logout-url",
+          text: ["Your backchannel logout URL must be a valid URL"],
+        },
+      ]);
     });
 
     describe("production environment", () => {
@@ -111,7 +117,7 @@ describe("create client field validators", () => {
 
         const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation when empty", async () => {
@@ -119,7 +125,7 @@ describe("create client field validators", () => {
 
         const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when URL is invalid", async () => {
@@ -131,15 +137,12 @@ describe("create client field validators", () => {
 
         const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your backchannel logout URL must be a valid URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "backchannel-logout-url",
+            text: ["Your backchannel logout URL must be a valid URL"],
+          },
+        ]);
       });
 
       it("should fail validation when URL is http", async () => {
@@ -151,15 +154,14 @@ describe("create client field validators", () => {
 
         const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your backchannel logout URL does not have a valid URL protocol"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "backchannel-logout-url",
+            text: [
+              "Your backchannel logout URL does not have a valid URL protocol",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when URL is localhost", async () => {
@@ -171,15 +173,12 @@ describe("create client field validators", () => {
 
         const result = await backchannelLogoutUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your backchannel logout URL must not use a local hostname"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "backchannel-logout-url",
+            text: ["Your backchannel logout URL must not use a local hostname"],
+          },
+        ]);
       });
     });
   });
@@ -194,7 +193,7 @@ describe("create client field validators", () => {
 
       const result = await channelFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when channel is empty", async () => {
@@ -202,13 +201,16 @@ describe("create client field validators", () => {
 
       const result = await channelFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(3);
-      expect(errorsArray[0].text[0]).toBe("Channel is required");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "channel",
+          text: [
+            "Channel is required",
+            'Invalid channel provided: ""',
+            'Invalid channel provided: ""',
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when invalid channel", async () => {
@@ -220,15 +222,15 @@ describe("create client field validators", () => {
 
       const result = await channelFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid channel provided: "invalid-channel"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "channel",
+          text: [
+            'Invalid channel provided: "invalid-channel"',
+            'Invalid channel provided: "invalid-channel"',
+          ],
+        },
+      ]);
     });
   });
 
@@ -243,15 +245,12 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Choose a client authentication method"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-authentication-method",
+          text: ["Choose a client authentication method"],
+        },
+      ]);
     });
 
     it("should pass validation when client authentication method is JWKS and valid url", async () => {
@@ -265,7 +264,7 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is JWKS and invalid url", async () => {
@@ -279,13 +278,12 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Your JWKS URL must be a valid URL");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: ["Your JWKS URL must be a valid URL"],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is JWKS and empty jwks endpoint", async () => {
@@ -299,13 +297,15 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter a JWKS endpoint URL");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: [
+            "Enter a JWKS endpoint URL",
+            "Your JWKS URL must be a valid URL",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is not JWKS and valid url", async () => {
@@ -319,13 +319,18 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(5);
-      expect(errorsArray[0].text[0]).toBe("Enter a public key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Enter a public key",
+            "Please enter a valid PEM key",
+            "Please enter a valid RSA public key",
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should pass validation when client authentication method is STATIC and valid pem key", async () => {
@@ -341,7 +346,7 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is STATIC and invalid pem key", async () => {
@@ -355,13 +360,17 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(4);
-      expect(errorsArray[0].text[0]).toBe("Please enter a valid PEM key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid PEM key",
+            "Please enter a valid RSA public key",
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and valid private key", async () => {
@@ -378,13 +387,15 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Please enter a valid public key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and valid non-rsa key", async () => {
@@ -400,15 +411,15 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe(
-        "Please enter a valid RSA public key"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid RSA public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and a small valid RSA key", async () => {
@@ -424,15 +435,14 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Please enter a valid RSA public key with the minimum size of 2048"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and empty public key", async () => {
@@ -446,13 +456,18 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(5);
-      expect(errorsArray[0].text[0]).toBe("Enter a public key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Enter a public key",
+            "Please enter a valid PEM key",
+            "Please enter a valid RSA public key",
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is not STATIC and valid pem key", async () => {
@@ -468,13 +483,9 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Enter a client secret");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "client-secret", text: ["Enter a client secret"] },
+      ]);
     });
 
     it("should pass validation when client authentication method is CLIENT_SECRET and valid client secret", async () => {
@@ -488,7 +499,7 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is CLIENT_SECRET and empty client secret", async () => {
@@ -502,13 +513,9 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Enter a client secret");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "client-secret", text: ["Enter a client secret"] },
+      ]);
     });
 
     it("should fail validation when client authentication method is not CLIENT_SECRET and valid client secret", async () => {
@@ -522,13 +529,15 @@ describe("create client field validators", () => {
       const result =
         await clientAuthenticationInputFieldValidatorChain.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter a JWKS endpoint URL");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: [
+            "Enter a JWKS endpoint URL",
+            "Your JWKS URL must be a valid URL",
+          ],
+        },
+      ]);
     });
   });
 
@@ -542,7 +551,7 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when name is empty", async () => {
@@ -554,13 +563,15 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter your client name");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: [
+            "Enter your client name",
+            "Your client name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when name exceeds 255 characters", async () => {
@@ -573,15 +584,16 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2); // because ascii regex also has 255 limit
-      expect(errorsArray[0].text[0]).toBe(
-        "Your client name must be less than 255 characters long"
-      );
+      // because ascii regex also has 255 limit
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: [
+            "Your client name must be less than 255 characters long",
+            "Your client name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when name has non-ascii characters", async () => {
@@ -593,15 +605,12 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your client name must only use ASCII characters"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: ["Your client name must only use ASCII characters"],
+        },
+      ]);
     });
 
     it("should fail validation when name begins with a colon", async () => {
@@ -613,15 +622,12 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your client name cannot start with ':'"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: ["Your client name cannot start with ':'"],
+        },
+      ]);
     });
   });
 
@@ -637,7 +643,7 @@ describe("create client field validators", () => {
 
       const result = await claimsFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation when claims are empty", async () => {
@@ -649,7 +655,7 @@ describe("create client field validators", () => {
 
       const result = await claimsFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when invalid claim added", async () => {
@@ -661,15 +667,12 @@ describe("create client field validators", () => {
 
       const result = await claimsFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid claim provided: "not-a-claim"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-claims",
+          text: ['Invalid claim provided: "not-a-claim"'],
+        },
+      ]);
     });
   });
 
@@ -684,7 +687,7 @@ describe("create client field validators", () => {
       const result =
         await supportIdentityVerificationFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when support identity verification is empty", async () => {
@@ -693,15 +696,12 @@ describe("create client field validators", () => {
       const result =
         await supportIdentityVerificationFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Choose an option to support identity verification or not"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "support-identity-verification",
+          text: ["Choose an option to support identity verification or not"],
+        },
+      ]);
     });
   });
 
@@ -718,7 +718,7 @@ describe("create client field validators", () => {
           req
         );
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when support identity verification is empty", async () => {
@@ -729,15 +729,12 @@ describe("create client field validators", () => {
           req
         );
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Choose an option to support identity verification or not"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "support-identity-verification",
+          text: ["Choose an option to support identity verification or not"],
+        },
+      ]);
     });
 
     it("should fail validation when support identity verification is true and client secret is set", async () => {
@@ -755,15 +752,14 @@ describe("create client field validators", () => {
           req
         );
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification cannot be supported if client secret is used as authentication method"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "support-identity-verification",
+          text: [
+            "Identity verification cannot be supported if client secret is used as authentication method",
+          ],
+        },
+      ]);
     });
 
     it("should pass validation when support identity verification is false and client secret is set", async () => {
@@ -781,7 +777,7 @@ describe("create client field validators", () => {
           req
         );
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
   });
 
@@ -795,7 +791,7 @@ describe("create client field validators", () => {
 
       const result = await idTokenSigningAlgorithmFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when id token signing algorithm is empty", async () => {
@@ -803,15 +799,15 @@ describe("create client field validators", () => {
 
       const result = await idTokenSigningAlgorithmFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe(
-        "ID token signing algorithm is required"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "id-token-signing-algorithm",
+          text: [
+            "ID token signing algorithm is required",
+            'Invalid ID token signing algorithm provided: ""',
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when invalid id token signing algorithm", async () => {
@@ -823,15 +819,14 @@ describe("create client field validators", () => {
 
       const result = await idTokenSigningAlgorithmFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid ID token signing algorithm provided: "invalid-algorithm"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "id-token-signing-algorithm",
+          text: [
+            'Invalid ID token signing algorithm provided: "invalid-algorithm"',
+          ],
+        },
+      ]);
     });
   });
 
@@ -845,7 +840,7 @@ describe("create client field validators", () => {
 
       const result = await isActiveFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when is active is empty", async () => {
@@ -853,13 +848,9 @@ describe("create client field validators", () => {
 
       const result = await isActiveFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Select an option");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "is-active", text: ["Select an option"] },
+      ]);
     });
   });
 
@@ -873,7 +864,7 @@ describe("create client field validators", () => {
 
       const result = await jarValidationRequiredFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when jar validation required is empty", async () => {
@@ -881,13 +872,9 @@ describe("create client field validators", () => {
 
       const result = await jarValidationRequiredFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Select an option");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "jar-validation-required", text: ["Select an option"] },
+      ]);
     });
   });
 
@@ -901,7 +888,7 @@ describe("create client field validators", () => {
 
       const result = await landingPageUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation when empty", async () => {
@@ -909,7 +896,7 @@ describe("create client field validators", () => {
 
       const result = await landingPageUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when URL is invalid", async () => {
@@ -921,15 +908,12 @@ describe("create client field validators", () => {
 
       const result = await landingPageUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your landing page URL must be a valid URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "landing-page-url",
+          text: ["Your landing page URL must be a valid URL"],
+        },
+      ]);
     });
 
     describe("production environment", () => {
@@ -950,7 +934,7 @@ describe("create client field validators", () => {
 
         const result = await landingPageUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation when empty", async () => {
@@ -958,7 +942,7 @@ describe("create client field validators", () => {
 
         const result = await landingPageUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when URL is invalid", async () => {
@@ -970,15 +954,12 @@ describe("create client field validators", () => {
 
         const result = await landingPageUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your landing page URL must be a valid URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "landing-page-url",
+            text: ["Your landing page URL must be a valid URL"],
+          },
+        ]);
       });
 
       it("should fail validation when URL is http", async () => {
@@ -990,15 +971,12 @@ describe("create client field validators", () => {
 
         const result = await landingPageUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your landing page URL does not have a valid URL protocol"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "landing-page-url",
+            text: ["Your landing page URL does not have a valid URL protocol"],
+          },
+        ]);
       });
 
       it("should fail validation when URL is localhost", async () => {
@@ -1010,15 +988,12 @@ describe("create client field validators", () => {
 
         const result = await landingPageUrlFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your landing page URL must not use a local hostname"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "landing-page-url",
+            text: ["Your landing page URL must not use a local hostname"],
+          },
+        ]);
       });
     });
   });
@@ -1033,7 +1008,7 @@ describe("create client field validators", () => {
 
       const result = await maxAgeEnabledFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when max age enabled is empty", async () => {
@@ -1041,13 +1016,9 @@ describe("create client field validators", () => {
 
       const result = await maxAgeEnabledFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Select an option");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "max-age-enabled", text: ["Select an option"] },
+      ]);
     });
   });
 
@@ -1061,7 +1032,7 @@ describe("create client field validators", () => {
 
       const result = await permitMissingNonceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when permit missing nonce is empty", async () => {
@@ -1069,13 +1040,9 @@ describe("create client field validators", () => {
 
       const result = await permitMissingNonceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Select an option");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "permit-missing-nonce", text: ["Select an option"] },
+      ]);
     });
   });
 
@@ -1089,7 +1056,7 @@ describe("create client field validators", () => {
 
       const result = await pkceEnforcedFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when PKCE enforced is empty", async () => {
@@ -1097,13 +1064,9 @@ describe("create client field validators", () => {
 
       const result = await pkceEnforcedFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Select an option");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "pkce-enforced", text: ["Select an option"] },
+      ]);
     });
   });
 
@@ -1119,7 +1082,7 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when redirect url input is empty", async () => {
@@ -1131,13 +1094,15 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(2);
-        expect(errorsArray[0].text[0]).toBe("Enter a post logout redirect URL");
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "post-logout-redirect-url-input",
+            text: [
+              "Enter a post logout redirect URL",
+              "Your post logout redirect URL must be a valid URL",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url input is empty string", async () => {
@@ -1150,13 +1115,15 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(2);
-        expect(errorsArray[0].text[0]).toBe("Enter a post logout redirect URL");
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "post-logout-redirect-url-input",
+            text: [
+              "Enter a post logout redirect URL",
+              "Your post logout redirect URL must be a valid URL",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url input is not a URL", async () => {
@@ -1169,15 +1136,12 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your post logout redirect URL must be a valid URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "post-logout-redirect-url-input",
+            text: ["Your post logout redirect URL must be a valid URL"],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url already exists in the table", async () => {
@@ -1191,15 +1155,12 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "You have already added this redirect URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "post-logout-redirect-url-input",
+            text: ["You have already added this redirect URL"],
+          },
+        ]);
       });
     });
 
@@ -1214,7 +1175,7 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation with valid redirect urls", async () => {
@@ -1227,7 +1188,7 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation when table is empty", async () => {
@@ -1239,7 +1200,7 @@ describe("create client field validators", () => {
 
         const result = await postLogoutRedirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
     });
   });
@@ -1254,7 +1215,7 @@ describe("create client field validators", () => {
 
       const result = await rateLimitFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation when empty", async () => {
@@ -1262,7 +1223,7 @@ describe("create client field validators", () => {
 
       const result = await rateLimitFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when a negative number", async () => {
@@ -1274,15 +1235,12 @@ describe("create client field validators", () => {
 
       const result = await rateLimitFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Rate limit must be a positive number"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "rate-limit",
+          text: ["Rate limit must be a positive number"],
+        },
+      ]);
     });
 
     it("should fail validation when a decimal", async () => {
@@ -1294,13 +1252,12 @@ describe("create client field validators", () => {
 
       const result = await rateLimitFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Rate limit must be a whole number");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "rate-limit",
+          text: ["Rate limit must be a whole number"],
+        },
+      ]);
     });
 
     it("should fail validation when over the max limit", async () => {
@@ -1312,15 +1269,12 @@ describe("create client field validators", () => {
 
       const result = await rateLimitFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Rate limit must be below the max limit of 50"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "rate-limit",
+          text: ["Rate limit must be below the max limit of 50"],
+        },
+      ]);
     });
 
     it("should fail validation when not a number", async () => {
@@ -1332,13 +1286,17 @@ describe("create client field validators", () => {
 
       const result = await rateLimitFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(4);
-      expect(errorsArray[0].text[0]).toBe("Rate limit must be a number");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "rate-limit",
+          text: [
+            "Rate limit must be a number",
+            "Rate limit must be a positive number",
+            "Rate limit must be a whole number",
+            "Rate limit must be below the max limit of 50",
+          ],
+        },
+      ]);
     });
   });
 
@@ -1354,7 +1312,7 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when redirect url input is empty", async () => {
@@ -1366,13 +1324,15 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(2);
-        expect(errorsArray[0].text[0]).toBe("Enter a redirect URL");
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: [
+              "Enter a redirect URL",
+              "Your redirect URL must be a valid URL",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url input is empty string", async () => {
@@ -1385,13 +1345,15 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(2);
-        expect(errorsArray[0].text[0]).toBe("Enter a redirect URL");
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: [
+              "Enter a redirect URL",
+              "Your redirect URL must be a valid URL",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url input is not a URL", async () => {
@@ -1404,15 +1366,12 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your redirect URL must be a valid URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: ["Your redirect URL must be a valid URL"],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url already exists in the table", async () => {
@@ -1426,15 +1385,12 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "You have already added this redirect URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: ["You have already added this redirect URL"],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url matches the only url in the table", async () => {
@@ -1448,12 +1404,11 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray[0].text).toStrictEqual([
-          "You have already added this redirect URL",
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: ["You have already added this redirect URL"],
+          },
         ]);
       });
 
@@ -1468,7 +1423,7 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when redirect url contains an invalid query parameter", async () => {
@@ -1481,15 +1436,14 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "You have entered a redirect URL with an invalid query parameter name"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: [
+              "You have entered a redirect URL with an invalid query parameter name",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when redirect url contains an invalid scheme", async () => {
@@ -1502,15 +1456,12 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "You have entered a redirect URL with an invalid scheme"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: ["You have entered a redirect URL with an invalid scheme"],
+          },
+        ]);
       });
     });
 
@@ -1525,7 +1476,7 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation with valid redirect urls", async () => {
@@ -1538,7 +1489,7 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when table is empty", async () => {
@@ -1550,15 +1501,12 @@ describe("create client field validators", () => {
 
         const result = await redirectUrlsFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "You must have at least one redirect URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "redirect-url-input",
+            text: ["You must have at least one redirect URL"],
+          },
+        ]);
       });
     });
   });
@@ -1571,7 +1519,12 @@ describe("create client field validators", () => {
 
       const result = await scopesFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-scopes",
+          text: ['Invalid scope provided: "[object Object]"'],
+        },
+      ]);
     });
 
     it("should pass validation with valid scope", async () => {
@@ -1583,7 +1536,7 @@ describe("create client field validators", () => {
 
       const result = await scopesFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation with valid scopes", async () => {
@@ -1595,7 +1548,7 @@ describe("create client field validators", () => {
 
       const result = await scopesFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation with empty scopes", async () => {
@@ -1607,7 +1560,7 @@ describe("create client field validators", () => {
 
       const result = await scopesFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation with an invalid scope", async () => {
@@ -1619,15 +1572,12 @@ describe("create client field validators", () => {
 
       const result = await scopesFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid scope provided: "invalid-scope"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-scopes",
+          text: ['Invalid scope provided: "invalid-scope"'],
+        },
+      ]);
     });
 
     describe("allScopesFieldValidator", () => {
@@ -1640,7 +1590,7 @@ describe("create client field validators", () => {
 
         const result = await allScopesFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation with valid scopes", async () => {
@@ -1652,7 +1602,7 @@ describe("create client field validators", () => {
 
         const result = await allScopesFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should pass validation with empty scopes", async () => {
@@ -1664,7 +1614,7 @@ describe("create client field validators", () => {
 
         const result = await allScopesFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation with an invalid scope", async () => {
@@ -1676,15 +1626,12 @@ describe("create client field validators", () => {
 
         const result = await allScopesFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          'Invalid scope provided: "invalid-scope"'
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "selected-scopes",
+            text: ['Invalid scope provided: "invalid-scope"'],
+          },
+        ]);
       });
     });
   });
@@ -1699,7 +1646,7 @@ describe("create client field validators", () => {
 
       const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when empty", async () => {
@@ -1707,13 +1654,15 @@ describe("create client field validators", () => {
 
       const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter a sector identifier URI");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "sector-identifier-uri",
+          text: [
+            "Enter a sector identifier URI",
+            "Your sector identifier URI must be a valid URL",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when URI is invalid", async () => {
@@ -1725,15 +1674,12 @@ describe("create client field validators", () => {
 
       const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your sector identifier URI must be a valid URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "sector-identifier-uri",
+          text: ["Your sector identifier URI must be a valid URL"],
+        },
+      ]);
     });
 
     describe("production environment", () => {
@@ -1754,7 +1700,7 @@ describe("create client field validators", () => {
 
         const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when empty", async () => {
@@ -1762,13 +1708,15 @@ describe("create client field validators", () => {
 
         const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(2);
-        expect(errorsArray[0].text[0]).toBe("Enter a sector identifier URI");
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "sector-identifier-uri",
+            text: [
+              "Enter a sector identifier URI",
+              "Your sector identifier URI must be a valid URL",
+            ],
+          },
+        ]);
       });
 
       it("should fail validation when URI is invalid", async () => {
@@ -1780,15 +1728,12 @@ describe("create client field validators", () => {
 
         const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your sector identifier URI must be a valid URL"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "sector-identifier-uri",
+            text: ["Your sector identifier URI must be a valid URL"],
+          },
+        ]);
       });
 
       it("should pass validation when URI is http", async () => {
@@ -1800,7 +1745,7 @@ describe("create client field validators", () => {
 
         const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(true);
+        expect(result).toBeValid();
       });
 
       it("should fail validation when URI is localhost", async () => {
@@ -1812,15 +1757,12 @@ describe("create client field validators", () => {
 
         const result = await sectorIdentifierUriFieldValidator.validate(req);
 
-        expect(result.isValid).toBe(false);
-
-        const errorsArray = (result as InvalidField).errors;
-
-        expect(errorsArray).length(1);
-        expect(errorsArray[0].text).length(1);
-        expect(errorsArray[0].text[0]).toBe(
-          "Your sector identifier URI must not use a local hostname"
-        );
+        expect(result).toHaveInvalidFieldErrors([
+          {
+            fieldName: "sector-identifier-uri",
+            text: ["Your sector identifier URI must not use a local hostname"],
+          },
+        ]);
       });
     });
   });
@@ -1835,7 +1777,7 @@ describe("create client field validators", () => {
 
       const result = await serviceTypeFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when service type is empty", async () => {
@@ -1843,13 +1785,15 @@ describe("create client field validators", () => {
 
       const result = await serviceTypeFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Service type is required");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "service-type",
+          text: [
+            "Service type is required",
+            'Invalid service type provided: ""',
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when invalid service type", async () => {
@@ -1861,15 +1805,12 @@ describe("create client field validators", () => {
 
       const result = await serviceTypeFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid service type provided: "invalid-service-type"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "service-type",
+          text: ['Invalid service type provided: "invalid-service-type"'],
+        },
+      ]);
     });
   });
 
@@ -1886,7 +1827,7 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation with valid levels-of-confidence", async () => {
@@ -1901,7 +1842,7 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should not pass validation with empty level-of-confidence", async () => {
@@ -1916,15 +1857,12 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "You must select one level of confidence"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-locs",
+          text: ["You must select one level of confidence"],
+        },
+      ]);
     });
 
     it("should fail validation with an invalid level-of-confidence", async () => {
@@ -1939,15 +1877,12 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid level of confidence provided: "invalid-loc"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-locs",
+          text: ['Invalid level of confidence provided: "invalid-loc"'],
+        },
+      ]);
     });
 
     it("should pass validation with P0 and identity verification not supported", async () => {
@@ -1962,7 +1897,7 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation with identity verification not supported for P1", async () => {
@@ -1977,15 +1912,12 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification must be supported"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-locs",
+          text: ["Identity verification must be supported"],
+        },
+      ]);
     });
 
     it("should fail validation with identity verification not support for P2", async () => {
@@ -2000,15 +1932,12 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification must be supported"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-locs",
+          text: ["Identity verification must be supported"],
+        },
+      ]);
     });
 
     it("should fail validation with identity verification not set", async () => {
@@ -2020,15 +1949,12 @@ describe("create client field validators", () => {
 
       const result = await selectLevelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification must be supported"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "selected-locs",
+          text: ["Identity verification must be supported"],
+        },
+      ]);
     });
   });
 });

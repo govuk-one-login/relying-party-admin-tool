@@ -12,7 +12,6 @@ import {
   landingPageUrlFieldValidator,
   levelOfConfidenceFieldValidator,
 } from "./create-client-summary-field-validators.js";
-import { InvalidField } from "../utils/types.js";
 import { RequestBuilder } from "../utils/test-utils/builders.js";
 
 describe("create client summary field validators", () => {
@@ -27,15 +26,15 @@ describe("create client summary field validators", () => {
       const result =
         await clientAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe(
-        "You must set a client authentication method"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-authentication-method",
+          text: [
+            "You must set a client authentication method",
+            'Invalid client authentication method provided: ""',
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is invalid method", async () => {
@@ -48,15 +47,14 @@ describe("create client summary field validators", () => {
       const result =
         await clientAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid client authentication method provided: "invalid-method"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-authentication-method",
+          text: [
+            'Invalid client authentication method provided: "invalid-method"',
+          ],
+        },
+      ]);
     });
   });
 
@@ -70,7 +68,7 @@ describe("create client summary field validators", () => {
 
       const result = await claimsFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation when claims are empty", async () => {
@@ -82,7 +80,7 @@ describe("create client summary field validators", () => {
 
       const result = await claimsFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when invalid claim added", async () => {
@@ -94,15 +92,12 @@ describe("create client summary field validators", () => {
 
       const result = await claimsFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid claim provided: "not-a-claim"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "claims",
+          text: ['Invalid claim provided: "not-a-claim"'],
+        },
+      ]);
     });
   });
 
@@ -118,7 +113,7 @@ describe("create client summary field validators", () => {
 
       const result = await jwksUrlSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is JWKS and invalid url", async () => {
@@ -132,13 +127,12 @@ describe("create client summary field validators", () => {
 
       const result = await jwksUrlSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Your JWKS URL must be a valid URL");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: ["Your JWKS URL must be a valid URL"],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is JWKS and empty jwks url", async () => {
@@ -152,13 +146,15 @@ describe("create client summary field validators", () => {
 
       const result = await jwksUrlSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter a JWKS endpoint URL");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: [
+            "Enter a JWKS endpoint URL",
+            "Your JWKS URL must be a valid URL",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client token authentication method is not private_key_jwt", async () => {
@@ -172,15 +168,14 @@ describe("create client summary field validators", () => {
 
       const result = await jwksUrlSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: [
+            "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client token authentication method is empty", async () => {
@@ -193,15 +188,14 @@ describe("create client summary field validators", () => {
 
       const result = await jwksUrlSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "jwks-endpoint",
+          text: [
+            "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL",
+          ],
+        },
+      ]);
     });
   });
 
@@ -219,7 +213,7 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is STATIC and invalid pem key", async () => {
@@ -233,13 +227,17 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(4);
-      expect(errorsArray[0].text[0]).toBe("Please enter a valid PEM key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid PEM key",
+            "Please enter a valid RSA public key",
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and valid private key", async () => {
@@ -256,13 +254,15 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Please enter a valid public key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and valid non-rsa key", async () => {
@@ -278,15 +278,15 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe(
-        "Please enter a valid RSA public key"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid RSA public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and a valid small rsa key", async () => {
@@ -302,15 +302,14 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Please enter a valid RSA public key with the minimum size of 2048"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client authentication method is STATIC and empty public key", async () => {
@@ -324,13 +323,18 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(5);
-      expect(errorsArray[0].text[0]).toBe("Enter a public key");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Enter a public key",
+            "Please enter a valid PEM key",
+            "Please enter a valid RSA public key",
+            "Please enter a valid public key",
+            "Please enter a valid RSA public key with the minimum size of 2048",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client token authentication method is not private_key_jwt", async () => {
@@ -346,15 +350,14 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be private_key_jwt if client authentication method is a public key"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Token authentication method must be private_key_jwt if client authentication method is a public key",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client token authentication method is empty", async () => {
@@ -369,15 +372,14 @@ describe("create client summary field validators", () => {
 
       const result = await publicKeySummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be private_key_jwt if client authentication method is a public key"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "public-key",
+          text: [
+            "Token authentication method must be private_key_jwt if client authentication method is a public key",
+          ],
+        },
+      ]);
     });
   });
 
@@ -393,7 +395,7 @@ describe("create client summary field validators", () => {
 
       const result = await clientSecretSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is CLIENT_SECRET and empty client secret", async () => {
@@ -407,13 +409,9 @@ describe("create client summary field validators", () => {
 
       const result = await clientSecretSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe("Enter a client secret");
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "client-secret", text: ["Enter a client secret"] },
+      ]);
     });
 
     it("should fail validation when client token authentication method is not client_secret_post", async () => {
@@ -427,15 +425,14 @@ describe("create client summary field validators", () => {
 
       const result = await clientSecretSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be client_secret_post if client authentication method is client secret"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-secret",
+          text: [
+            "Token authentication method must be client_secret_post if client authentication method is client secret",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when client token authentication method is empty", async () => {
@@ -448,15 +445,14 @@ describe("create client summary field validators", () => {
 
       const result = await clientSecretSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be client_secret_post if client authentication method is client secret"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-secret",
+          text: [
+            "Token authentication method must be client_secret_post if client authentication method is client secret",
+          ],
+        },
+      ]);
     });
   });
 
@@ -470,7 +466,7 @@ describe("create client summary field validators", () => {
 
       const result = await clientNameSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when name is empty", async () => {
@@ -482,13 +478,15 @@ describe("create client summary field validators", () => {
 
       const result = await clientNameSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2);
-      expect(errorsArray[0].text[0]).toBe("Enter your client name");
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: [
+            "Enter your client name",
+            "Your client name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when name exceeds 255 characters", async () => {
@@ -501,15 +499,16 @@ describe("create client summary field validators", () => {
 
       const result = await clientNameSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(2); // because ascii regex also has 255 limit
-      expect(errorsArray[0].text[0]).toBe(
-        "Your client name must be less than 255 characters long"
-      );
+      // because ascii regex also has 255 limit
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: [
+            "Your client name must be less than 255 characters long",
+            "Your client name must only use ASCII characters",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when name has non-ascii characters", async () => {
@@ -521,15 +520,12 @@ describe("create client summary field validators", () => {
 
       const result = await clientNameSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your client name must only use ASCII characters"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: ["Your client name must only use ASCII characters"],
+        },
+      ]);
     });
 
     it("should fail validation when name begins with a colon", async () => {
@@ -541,15 +537,12 @@ describe("create client summary field validators", () => {
 
       const result = await clientNameSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your client name cannot start with ':'"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "client-name",
+          text: ["Your client name cannot start with ':'"],
+        },
+      ]);
     });
   });
 
@@ -564,7 +557,7 @@ describe("create client summary field validators", () => {
       const result =
         await supportIdentityVerificationFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when support identity verification is empty", async () => {
@@ -573,15 +566,12 @@ describe("create client summary field validators", () => {
       const result =
         await supportIdentityVerificationFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Choose an option to support identity verification or not"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "support-identity-verification",
+          text: ["Choose an option to support identity verification or not"],
+        },
+      ]);
     });
 
     it("should fail validation when support identity verification is true and client secret is set", async () => {
@@ -595,15 +585,14 @@ describe("create client summary field validators", () => {
       const result =
         await supportIdentityVerificationFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification cannot be supported if client secret is used as authentication method"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "support-identity-verification",
+          text: [
+            "Identity verification cannot be supported if client secret is used as authentication method",
+          ],
+        },
+      ]);
     });
 
     it("should pass validation when support identity verification is false and client secret is set", async () => {
@@ -617,7 +606,7 @@ describe("create client summary field validators", () => {
       const result =
         await supportIdentityVerificationFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
   });
 
@@ -631,7 +620,7 @@ describe("create client summary field validators", () => {
 
       const result = await landingPageUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation when empty", async () => {
@@ -639,7 +628,7 @@ describe("create client summary field validators", () => {
 
       const result = await landingPageUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when URL is invalid", async () => {
@@ -651,15 +640,12 @@ describe("create client summary field validators", () => {
 
       const result = await landingPageUrlFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your landing page URL must be a valid URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "landing-page-url",
+          text: ["Your landing page URL must be a valid URL"],
+        },
+      ]);
     });
   });
 
@@ -674,7 +660,7 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation with valid levels-of-confidence", async () => {
@@ -687,7 +673,7 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should not pass validation with empty level-of-confidence", async () => {
@@ -700,7 +686,12 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "level-of-confidence",
+          text: ["You must select one level of confidence"],
+        },
+      ]);
     });
 
     it("should fail validation with an invalid level-of-confidence", async () => {
@@ -713,15 +704,12 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid level of confidence provided: "invalid-loc"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "level-of-confidence",
+          text: ['Invalid level of confidence provided: "invalid-loc"'],
+        },
+      ]);
     });
 
     it("should pass validation with P0 and identity verification not supported", async () => {
@@ -734,7 +722,7 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation with identity verification not supported for P1", async () => {
@@ -747,15 +735,12 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification must be supported"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "level-of-confidence",
+          text: ["Identity verification must be supported"],
+        },
+      ]);
     });
 
     it("should fail validation with identity verification not support for P2", async () => {
@@ -768,15 +753,12 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification must be supported"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "level-of-confidence",
+          text: ["Identity verification must be supported"],
+        },
+      ]);
     });
 
     it("should fail validation with identity verification not set", async () => {
@@ -788,15 +770,12 @@ describe("create client summary field validators", () => {
 
       const result = await levelOfConfidenceFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Identity verification must be supported"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "level-of-confidence",
+          text: ["Identity verification must be supported"],
+        },
+      ]);
     });
   });
 
@@ -810,7 +789,7 @@ describe("create client summary field validators", () => {
 
       const result = await redirectUrlsSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should pass validation with valid redirect urls", async () => {
@@ -822,7 +801,7 @@ describe("create client summary field validators", () => {
 
       const result = await redirectUrlsSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when redirect urls is empty", async () => {
@@ -834,15 +813,12 @@ describe("create client summary field validators", () => {
 
       const result = await redirectUrlsSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "You must have at least one redirect URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "redirect-urls",
+          text: ["You must have at least one redirect URL"],
+        },
+      ]);
     });
 
     it("should fail validation when redirect url is not a URL", async () => {
@@ -854,15 +830,12 @@ describe("create client summary field validators", () => {
 
       const result = await redirectUrlsSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Your redirect URL must be a valid URL"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "redirect-urls",
+          text: ["Your redirect URL must be a valid URL"],
+        },
+      ]);
     });
 
     it("should fail validation when redirect url contains an invalid query parameter", async () => {
@@ -874,15 +847,14 @@ describe("create client summary field validators", () => {
 
       const result = await redirectUrlsSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "You have entered a redirect URL with an invalid query parameter name"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "redirect-urls",
+          text: [
+            "You have entered a redirect URL with an invalid query parameter name",
+          ],
+        },
+      ]);
     });
 
     it("should fail validation when redirect url contains an invalid scheme", async () => {
@@ -894,15 +866,12 @@ describe("create client summary field validators", () => {
 
       const result = await redirectUrlsSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "You have entered a redirect URL with an invalid scheme"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "redirect-urls",
+          text: ["You have entered a redirect URL with an invalid scheme"],
+        },
+      ]);
     });
   });
 
@@ -916,7 +885,7 @@ describe("create client summary field validators", () => {
 
       const result = await scopesSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation without openid scopes", async () => {
@@ -928,13 +897,9 @@ describe("create client summary field validators", () => {
 
       const result = await scopesSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe('Scopes must contain "openid"');
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "scopes", text: ['Scopes must contain "openid"'] },
+      ]);
     });
 
     it("should fail validation with empty scopes", async () => {
@@ -946,13 +911,9 @@ describe("create client summary field validators", () => {
 
       const result = await scopesSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe('Scopes must contain "openid"');
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: "scopes", text: ['Scopes must contain "openid"'] },
+      ]);
     });
 
     it("should fail validation with an invalid scope", async () => {
@@ -964,15 +925,12 @@ describe("create client summary field validators", () => {
 
       const result = await scopesSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        'Invalid scope provided: "invalid-scope"'
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "scopes",
+          text: ['Invalid scope provided: "invalid-scope"'],
+        },
+      ]);
     });
   });
 
@@ -988,7 +946,7 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is CLIENT_SECRET and token authentication method is empty", async () => {
@@ -1001,15 +959,14 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be client_secret_post if client authentication method is client secret"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "token-authentication-method",
+          text: [
+            "Token authentication method must be client_secret_post if client authentication method is client secret",
+          ],
+        },
+      ]);
     });
 
     it("should fail validationwhen client authentication method is CLIENT_SECRET and token authentication method is not client_secret_post", async () => {
@@ -1023,15 +980,14 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be client_secret_post if client authentication method is client secret"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "token-authentication-method",
+          text: [
+            "Token authentication method must be client_secret_post if client authentication method is client secret",
+          ],
+        },
+      ]);
     });
 
     it("should pass validation when client authentication method is STATIC and token authentication method is private_key_jwt", async () => {
@@ -1045,7 +1001,7 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when client authentication method is STATIC and token authentication method is empty", async () => {
@@ -1058,15 +1014,14 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be private_key_jwt if client authentication method is a public key"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "token-authentication-method",
+          text: [
+            "Token authentication method must be private_key_jwt if client authentication method is a public key",
+          ],
+        },
+      ]);
     });
 
     it("should fail validationwhen client authentication method is STATIC and token authentication method is not private_key_jwt", async () => {
@@ -1080,15 +1035,14 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(false);
-
-      const errorsArray = (result as InvalidField).errors;
-
-      expect(errorsArray).length(1);
-      expect(errorsArray[0].text).length(1);
-      expect(errorsArray[0].text[0]).toBe(
-        "Token authentication method must be private_key_jwt if client authentication method is a public key"
-      );
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: "token-authentication-method",
+          text: [
+            "Token authentication method must be private_key_jwt if client authentication method is a public key",
+          ],
+        },
+      ]);
     });
 
     it("should pass validation when client authentication method is JWKS and token authentication method is empty", async () => {
@@ -1101,7 +1055,7 @@ describe("create client summary field validators", () => {
       const result =
         await tokenAuthenticationMethodSummaryFieldValidator.validate(req);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
   });
 });

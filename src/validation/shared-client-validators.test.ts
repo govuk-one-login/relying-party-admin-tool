@@ -247,7 +247,7 @@ describe("shared client validator tests", () => {
 
       const result = await publicKeyValidator.validate(validPublicKey);
 
-      expect(result.isValid).toBe(true);
+      expect(result).toBeValid();
     });
 
     it("should fail validation when valid private key", async () => {
