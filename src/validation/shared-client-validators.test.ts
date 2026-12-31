@@ -64,10 +64,7 @@ describe("shared client validator tests", () => {
         const result = await channelValidator.validate(channel);
 
         expect(result).toBeInvalid();
-        expect(result).toHaveInvalidErrors([
-          "Channel is required",
-          'Invalid channel provided: ""',
-        ]);
+        expect(result).toHaveInvalidErrors(["Channel is required"]);
       });
 
       it("should fail validation when invalid channel added", async () => {
@@ -98,11 +95,7 @@ describe("shared client validator tests", () => {
         const result = await allChannelsValidator.validate(channel);
 
         expect(result).toBeInvalid();
-        expect(result).toHaveInvalidErrors([
-          "Channel is required",
-          'Invalid channel provided: ""',
-          'Invalid channel provided: ""', // duplicated due to the or validator
-        ]);
+        expect(result).toHaveInvalidErrors(["Channel is required"]);
       });
 
       it("should fail validation when invalid channel added", async () => {
@@ -113,7 +106,6 @@ describe("shared client validator tests", () => {
         expect(result).toBeInvalid();
         expect(result).toHaveInvalidErrors([
           'Invalid channel provided: "invalid-channel"',
-          'Invalid channel provided: "invalid-channel"', // duplicated due to the or validator
         ]);
       });
     });
@@ -159,10 +151,7 @@ describe("shared client validator tests", () => {
       const result = await clientNameValidator.validate(name);
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "Enter your client name",
-        "Your client name must only use ASCII characters",
-      ]);
+      expect(result).toHaveInvalidErrors(["Enter your client name"]);
     });
 
     it("should return invalid result when clientName is empty string", async () => {
@@ -171,10 +160,7 @@ describe("shared client validator tests", () => {
       const result = await clientNameValidator.validate(name);
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "Enter your client name",
-        "Your client name must only use ASCII characters",
-      ]);
+      expect(result).toHaveInvalidErrors(["Enter your client name"]);
     });
 
     it("should return valid result when clientName starts and ends with a whitespace", async () => {
@@ -257,10 +243,7 @@ describe("shared client validator tests", () => {
       const result = await publicKeyValidator.validate(privateKey);
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "Please enter a valid public key",
-        "Please enter a valid RSA public key with the minimum size of 2048",
-      ]);
+      expect(result).toHaveInvalidErrors(["Please enter a valid public key"]);
     });
 
     it("should fail validation when invalid public key", async () => {
@@ -269,12 +252,7 @@ describe("shared client validator tests", () => {
       const result = await publicKeyValidator.validate(publicKey);
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "Please enter a valid PEM key",
-        "Please enter a valid RSA public key",
-        "Please enter a valid public key",
-        "Please enter a valid RSA public key with the minimum size of 2048",
-      ]);
+      expect(result).toHaveInvalidErrors(["Please enter a valid PEM key"]);
     });
 
     it("should fail validation when valid key is not an RSA key", async () => {
@@ -286,7 +264,6 @@ describe("shared client validator tests", () => {
       expect(result).toBeInvalid();
       expect(result).toHaveInvalidErrors([
         "Please enter a valid RSA public key",
-        "Please enter a valid RSA public key with the minimum size of 2048",
       ]);
     });
 
@@ -317,10 +294,7 @@ describe("shared client validator tests", () => {
         const result = await redirectUrlValidator.validate("");
 
         expect(result).toBeInvalid();
-        expect(result).toHaveInvalidErrors([
-          "Enter a redirect URL",
-          "Your redirect URL must be a valid URL",
-        ]);
+        expect(result).toHaveInvalidErrors(["Enter a redirect URL"]);
       });
 
       it("should fail validation when redirect url input is not a URL", async () => {
@@ -375,7 +349,6 @@ describe("shared client validator tests", () => {
         expect(result).toBeInvalid();
         expect(result).toHaveInvalidErrors([
           "Enter a post logout redirect URL",
-          "Your post logout redirect URL must be a valid URL",
         ]);
       });
 
@@ -415,7 +388,6 @@ describe("shared client validator tests", () => {
       expect(result).toBeInvalid();
       expect(result).toHaveInvalidErrors([
         "ID token signing algorithm is required",
-        'Invalid ID token signing algorithm provided: ""',
       ]);
     });
 
@@ -475,12 +447,7 @@ describe("shared client validator tests", () => {
       const result = await rateLimitValidator.validate("test");
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "Rate limit must be a number",
-        "Rate limit must be a positive number",
-        "Rate limit must be a whole number",
-        "Rate limit must be below the max limit of 50",
-      ]);
+      expect(result).toHaveInvalidErrors(["Rate limit must be a number"]);
     });
   });
 
@@ -598,10 +565,7 @@ describe("shared client validator tests", () => {
       const result = await serviceTypeValidator.validate(serviceType);
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "Service type is required",
-        'Invalid service type provided: ""',
-      ]);
+      expect(result).toHaveInvalidErrors(["Service type is required"]);
     });
 
     it("should fail validation when invalid service type added", async () => {

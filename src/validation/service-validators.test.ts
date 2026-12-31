@@ -27,10 +27,7 @@ describe("create service field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "name",
-          text: [
-            "Enter your service name",
-            "Your service name must only use ASCII characters",
-          ],
+          text: ["Enter your service name"],
         },
       ]);
     });
@@ -45,14 +42,10 @@ describe("create service field validators", () => {
 
       const result = await enterServiceNameFieldValidator.validate(req);
 
-      // because ascii regex also has 255 limit
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "name",
-          text: [
-            "Your service name must be less than 255 characters long",
-            "Your service name must only use ASCII characters",
-          ],
+          text: ["Your service name must be less than 255 characters long"],
         },
       ]);
     });

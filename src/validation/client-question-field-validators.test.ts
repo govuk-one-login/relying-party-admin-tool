@@ -36,10 +36,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-name",
-          text: [
-            "Enter your client name",
-            "Your client name must only use ASCII characters",
-          ],
+          text: ["Enter your client name"],
         },
       ]);
     });
@@ -52,10 +49,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-name",
-          text: [
-            "Enter your client name",
-            "Your client name must only use ASCII characters",
-          ],
+          text: ["Enter your client name"],
         },
       ]);
     });
@@ -204,11 +198,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "channel",
-          text: [
-            "Channel is required",
-            'Invalid channel provided: ""',
-            'Invalid channel provided: ""',
-          ],
+          text: ["Channel is required"],
         },
       ]);
     });
@@ -225,10 +215,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "channel",
-          text: [
-            'Invalid channel provided: "invalid-channel"',
-            'Invalid channel provided: "invalid-channel"',
-          ],
+          text: ['Invalid channel provided: "invalid-channel"'],
         },
       ]);
     });
@@ -300,10 +287,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "jwks-endpoint",
-          text: [
-            "Enter a JWKS endpoint URL",
-            "Your JWKS URL must be a valid URL",
-          ],
+          text: ["Enter a JWKS endpoint URL"],
         },
       ]);
     });
@@ -322,13 +306,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Enter a public key",
-            "Please enter a valid PEM key",
-            "Please enter a valid RSA public key",
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Enter a public key"],
         },
       ]);
     });
@@ -363,12 +341,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Please enter a valid PEM key",
-            "Please enter a valid RSA public key",
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Please enter a valid PEM key"],
         },
       ]);
     });
@@ -390,10 +363,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Please enter a valid public key"],
         },
       ]);
     });
@@ -414,10 +384,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Please enter a valid RSA public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Please enter a valid RSA public key"],
         },
       ]);
     });
@@ -459,13 +426,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Enter a public key",
-            "Please enter a valid PEM key",
-            "Please enter a valid RSA public key",
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Enter a public key"],
         },
       ]);
     });
@@ -532,10 +493,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "jwks-endpoint",
-          text: [
-            "Enter a JWKS endpoint URL",
-            "Your JWKS URL must be a valid URL",
-          ],
+          text: ["Enter a JWKS endpoint URL"],
         },
       ]);
     });
@@ -566,10 +524,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-name",
-          text: [
-            "Enter your client name",
-            "Your client name must only use ASCII characters",
-          ],
+          text: ["Enter your client name"],
         },
       ]);
     });
@@ -584,14 +539,10 @@ describe("create client field validators", () => {
 
       const result = await clientNameInputFieldValidator.validate(req);
 
-      // because ascii regex also has 255 limit
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-name",
-          text: [
-            "Your client name must be less than 255 characters long",
-            "Your client name must only use ASCII characters",
-          ],
+          text: ["Your client name must be less than 255 characters long"],
         },
       ]);
     });
@@ -802,10 +753,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "id-token-signing-algorithm",
-          text: [
-            "ID token signing algorithm is required",
-            'Invalid ID token signing algorithm provided: ""',
-          ],
+          text: ["ID token signing algorithm is required"],
         },
       ]);
     });
@@ -1097,10 +1045,7 @@ describe("create client field validators", () => {
         expect(result).toHaveInvalidFieldErrors([
           {
             fieldName: "post-logout-redirect-url-input",
-            text: [
-              "Enter a post logout redirect URL",
-              "Your post logout redirect URL must be a valid URL",
-            ],
+            text: ["Enter a post logout redirect URL"],
           },
         ]);
       });
@@ -1118,10 +1063,7 @@ describe("create client field validators", () => {
         expect(result).toHaveInvalidFieldErrors([
           {
             fieldName: "post-logout-redirect-url-input",
-            text: [
-              "Enter a post logout redirect URL",
-              "Your post logout redirect URL must be a valid URL",
-            ],
+            text: ["Enter a post logout redirect URL"],
           },
         ]);
       });
@@ -1289,12 +1231,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "rate-limit",
-          text: [
-            "Rate limit must be a number",
-            "Rate limit must be a positive number",
-            "Rate limit must be a whole number",
-            "Rate limit must be below the max limit of 50",
-          ],
+          text: ["Rate limit must be a number"],
         },
       ]);
     });
@@ -1327,10 +1264,7 @@ describe("create client field validators", () => {
         expect(result).toHaveInvalidFieldErrors([
           {
             fieldName: "redirect-url-input",
-            text: [
-              "Enter a redirect URL",
-              "Your redirect URL must be a valid URL",
-            ],
+            text: ["Enter a redirect URL"],
           },
         ]);
       });
@@ -1348,10 +1282,7 @@ describe("create client field validators", () => {
         expect(result).toHaveInvalidFieldErrors([
           {
             fieldName: "redirect-url-input",
-            text: [
-              "Enter a redirect URL",
-              "Your redirect URL must be a valid URL",
-            ],
+            text: ["Enter a redirect URL"],
           },
         ]);
       });
@@ -1657,10 +1588,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "sector-identifier-uri",
-          text: [
-            "Enter a sector identifier URI",
-            "Your sector identifier URI must be a valid URL",
-          ],
+          text: ["Enter a sector identifier URI"],
         },
       ]);
     });
@@ -1711,10 +1639,7 @@ describe("create client field validators", () => {
         expect(result).toHaveInvalidFieldErrors([
           {
             fieldName: "sector-identifier-uri",
-            text: [
-              "Enter a sector identifier URI",
-              "Your sector identifier URI must be a valid URL",
-            ],
+            text: ["Enter a sector identifier URI"],
           },
         ]);
       });
@@ -1788,10 +1713,7 @@ describe("create client field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "service-type",
-          text: [
-            "Service type is required",
-            'Invalid service type provided: ""',
-          ],
+          text: ["Service type is required"],
         },
       ]);
     });

@@ -33,18 +33,11 @@ export class Validator<T> {
 
   and(other: Validator<T>): Validator<T> {
     return new Validator(async (value) => {
-      const [v1, v2] = await Promise.all([
-        this.verify(value),
-        other.verify(value),
-      ]);
-
-      if (!v1.isValid || !v2.isValid) {
-        return invalid([
-          ...(v1.isValid ? [] : v1.errors),
-          ...(v2.isValid ? [] : v2.errors),
-        ]);
+      const first = await this.verify(value);
+      if (!first.isValid) {
+        return first;
       }
-      return valid();
+      return other.verify(value);
     });
   }
 
@@ -56,7 +49,7 @@ export class Validator<T> {
       const v2 = await other.verify(value);
       if (v2.isValid) return v2;
 
-      return invalid([...v1.errors, ...v2.errors]);
+      return invalid([...new Set([...v1.errors, ...v2.errors])]);
     });
   }
 

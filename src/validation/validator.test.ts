@@ -55,18 +55,14 @@ describe("custom validator tests", () => {
       expect(result).toHaveInvalidErrors(["String does not contain abc"]);
     });
 
-    it("should return invalid result with multiple errors if multiple conditions failed", async () => {
+    it("should return only the first error if multiple conditions failed", async () => {
       const validator = abcValidator.and(defValidator).and(xyzValidator);
 
       const inputString = "test-ghi";
       const result = await validator.validate(inputString);
 
       expect(result).toBeInvalid();
-      expect(result).toHaveInvalidErrors([
-        "String does not contain abc",
-        "String does not contain def",
-        "String does not contain xyz",
-      ]);
+      expect(result).toHaveInvalidErrors(["String does not contain abc"]);
     });
 
     it("should consider multiple validation chains", async () => {
@@ -81,8 +77,47 @@ describe("custom validator tests", () => {
       expect(result).toHaveInvalidErrors([
         "String is not all caps",
         "String does not contain abc",
+      ]);
+    });
+
+    it("should not run later validators once one has failed", async () => {
+      const laterRule = vi.fn((input: string) => input.includes("def"));
+      const validator = abcValidator.and(rule(laterRule, "Unexpected"));
+
+      const result = await validator.validate("test-def");
+
+      expect(result).toHaveInvalidErrors(["String does not contain abc"]);
+      expect(laterRule).not.toHaveBeenCalled();
+    });
+
+    it("should run the next validator when the first passes", async () => {
+      const laterRule = vi.fn((input: string) => input.includes("def"));
+      const validator = abcValidator.and(rule(laterRule, "Unexpected"));
+
+      const result = await validator.validate("test-abc");
+
+      expect(result).toHaveInvalidErrors(["Unexpected"]);
+      expect(laterRule).toHaveBeenCalledWith("test-abc");
+    });
+
+    it("should not repeat an identical error from both sides of an or", async () => {
+      const sameMessage = "String does not contain abc or def";
+      const validator = rule(
+        (input: string) => input.includes("abc"),
+        sameMessage
+      ).or(rule((input: string) => input.includes("def"), sameMessage));
+
+      const result = await validator.validate("test-ghi");
+
+      expect(result).toHaveInvalidErrors([sameMessage]);
+    });
+
+    it("should keep different errors from both sides of an or", async () => {
+      const result = await abcValidator.or(defValidator).validate("test-ghi");
+
+      expect(result).toHaveInvalidErrors([
+        "String does not contain abc",
         "String does not contain def",
-        "String does not contain xyz",
       ]);
     });
 
@@ -143,7 +178,7 @@ describe("custom validator tests", () => {
       expect(result).toHaveInvalidFieldErrors([expectFieldError]);
     });
 
-    it("should return invalid result with multiple errors if multiple conditions failed", async () => {
+    it("should return only the first error if multiple conditions failed", async () => {
       const validator = abcValidator.and(defValidator).and(xyzValidator);
       const fieldName = "test-field-name";
       const fieldValidator = new FieldValidator(validator, fieldName);
@@ -153,11 +188,7 @@ describe("custom validator tests", () => {
 
       const expectFieldError: FieldError = {
         fieldName,
-        text: [
-          "String does not contain abc",
-          "String does not contain def",
-          "String does not contain xyz",
-        ],
+        text: ["String does not contain abc"],
       };
 
       expect(result).toBeInvalid();
@@ -176,12 +207,7 @@ describe("custom validator tests", () => {
 
       const expectFieldError: FieldError = {
         fieldName,
-        text: [
-          "String is not all caps",
-          "String does not contain abc",
-          "String does not contain def",
-          "String does not contain xyz",
-        ],
+        text: ["String is not all caps", "String does not contain abc"],
       };
 
       expect(result).toBeInvalid();
@@ -249,7 +275,7 @@ describe("custom validator tests", () => {
       expect(result).toHaveInvalidFieldErrors([expectFieldError]);
     });
 
-    it("should return invalid result with multiple errors if multiple conditions failed", async () => {
+    it("should return only the first error if multiple conditions failed", async () => {
       const validator = abcValidator.and(defValidator).and(xyzValidator);
       const fieldName = "test-field-name";
       const fieldValidator = new FieldValidator(validator, fieldName);
@@ -260,11 +286,7 @@ describe("custom validator tests", () => {
 
       const expectFieldError: FieldError = {
         fieldName,
-        text: [
-          "String does not contain abc",
-          "String does not contain def",
-          "String does not contain xyz",
-        ],
+        text: ["String does not contain abc"],
       };
 
       expect(result).toBeInvalid();
@@ -284,12 +306,7 @@ describe("custom validator tests", () => {
 
       const expectFieldError: FieldError = {
         fieldName,
-        text: [
-          "String is not all caps",
-          "String does not contain abc",
-          "String does not contain def",
-          "String does not contain xyz",
-        ],
+        text: ["String is not all caps", "String does not contain abc"],
       };
 
       expect(result).toBeInvalid();
@@ -342,11 +359,7 @@ describe("custom validator tests", () => {
         },
         {
           fieldName: chainFieldName,
-          text: [
-            "String does not contain abc",
-            "String does not contain def",
-            "String does not contain xyz",
-          ],
+          text: ["String does not contain abc"],
         },
       ];
 

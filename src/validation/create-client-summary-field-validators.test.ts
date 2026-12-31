@@ -29,10 +29,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-authentication-method",
-          text: [
-            "You must set a client authentication method",
-            'Invalid client authentication method provided: ""',
-          ],
+          text: ["You must set a client authentication method"],
         },
       ]);
     });
@@ -149,10 +146,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "jwks-endpoint",
-          text: [
-            "Enter a JWKS endpoint URL",
-            "Your JWKS URL must be a valid URL",
-          ],
+          text: ["Enter a JWKS endpoint URL"],
         },
       ]);
     });
@@ -230,12 +224,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Please enter a valid PEM key",
-            "Please enter a valid RSA public key",
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Please enter a valid PEM key"],
         },
       ]);
     });
@@ -257,10 +246,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Please enter a valid public key"],
         },
       ]);
     });
@@ -281,10 +267,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Please enter a valid RSA public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Please enter a valid RSA public key"],
         },
       ]);
     });
@@ -326,13 +309,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "public-key",
-          text: [
-            "Enter a public key",
-            "Please enter a valid PEM key",
-            "Please enter a valid RSA public key",
-            "Please enter a valid public key",
-            "Please enter a valid RSA public key with the minimum size of 2048",
-          ],
+          text: ["Enter a public key"],
         },
       ]);
     });
@@ -481,10 +458,7 @@ describe("create client summary field validators", () => {
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-name",
-          text: [
-            "Enter your client name",
-            "Your client name must only use ASCII characters",
-          ],
+          text: ["Enter your client name"],
         },
       ]);
     });
@@ -499,14 +473,10 @@ describe("create client summary field validators", () => {
 
       const result = await clientNameSummaryFieldValidator.validate(req);
 
-      // because ascii regex also has 255 limit
       expect(result).toHaveInvalidFieldErrors([
         {
           fieldName: "client-name",
-          text: [
-            "Your client name must be less than 255 characters long",
-            "Your client name must only use ASCII characters",
-          ],
+          text: ["Your client name must be less than 255 characters long"],
         },
       ]);
     });
