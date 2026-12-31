@@ -30,6 +30,7 @@ import { helmetConfiguration } from "./config/helmet.js";
 import { csrfSynchronisedProtection } from "./config/csrf.js";
 import { csrfMiddleware } from "./middleware/csrf-middleware.js";
 import { csrfErrorHandler } from "./handler/csrf-error-handler.js";
+import { errorHandler } from "./handler/error-handler.js";
 import { sanitizeRequestMiddleware } from "./middleware/sanitize-request-middleware.js";
 import { noCacheMiddleware } from "./middleware/no-cache-middleware.js";
 import { checkAuthMiddleware } from "./middleware/check-auth-middleware.js";
@@ -153,6 +154,8 @@ const createApp = async (): Promise<express.Application> => {
   app.use(clientErrorRouter);
 
   app.use(csrfErrorHandler);
+  // Must be last: catches anything the routers and other handlers pass on
+  app.use(errorHandler);
 
   return app;
 };
