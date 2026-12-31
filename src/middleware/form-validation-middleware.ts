@@ -1,14 +1,15 @@
 import type { NextFunction, Request, Response } from "express";
 import { ValidationFunction } from "../types.js";
 import { renderBadRequest } from "../utils/validation.js";
-import {
-  FieldValidator,
-  FieldValidatorChain,
-} from "../validation/validator.js";
+import type { FieldValidationResult } from "../utils/types.js";
+
+type RequestValidator = {
+  validate(req: Request): Promise<FieldValidationResult>;
+};
 
 export const validateFieldsMiddleware = (
   template: string,
-  validator: FieldValidator<Request> | FieldValidatorChain<Request>,
+  validator: RequestValidator,
   postValidationLocals?: (req: Request) => Record<string, unknown>
 ): ValidationFunction => {
   return async (

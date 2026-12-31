@@ -16,36 +16,46 @@ import {
   allScopesValidator,
   rateLimitValidator,
 } from "./shared-client-validators.js";
-import { FieldValidator, optional, rule, when } from "./validator.js";
+import {
+  allFields,
+  bodyField,
+  FieldValidator,
+  optional,
+  rule,
+  when,
+} from "./validator.js";
 import {
   notEmptyListValidator,
   productionUrlValidator,
   requiredValidator,
   validUrlValidator,
 } from "./shared-validators.js";
-import { formList, formValue } from "../helpers/request-helpers.js";
-import { FORM_FIELDS } from "../models/form-fields.js";
+import {
+  formList,
+  formValue,
+  formValueOrEmpty,
+} from "../helpers/request-helpers.js";
+import { FORM_FIELDS, type FormFieldName } from "../models/form-fields.js";
 
-export const backchannelLogoutUrlFieldValidator = new FieldValidator(
-  backchannelLogoutUrlValidator.adaptedFrom((req: Request) =>
-    formValue(req, FORM_FIELDS.backchannelLogoutUrl)
-  ),
-  FORM_FIELDS.backchannelLogoutUrl
+const selectAnOption = (name: FormFieldName): FieldValidator<Request> =>
+  bodyField(name, requiredValidator("Select an option"), formValueOrEmpty);
+
+export const backchannelLogoutUrlFieldValidator = bodyField(
+  FORM_FIELDS.backchannelLogoutUrl,
+  backchannelLogoutUrlValidator,
+  formValue
 );
 
-export const channelFieldValidator = new FieldValidator(
-  allChannelsValidator.adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.channel) ?? ""
-  ),
-  FORM_FIELDS.channel
+export const channelFieldValidator = bodyField(
+  FORM_FIELDS.channel,
+  allChannelsValidator,
+  formValueOrEmpty
 );
 
-const clientAuthenticationMethodInputFieldValidator = new FieldValidator(
-  requiredValidator("Choose a client authentication method").adaptedFrom(
-    (req: Request) =>
-      formValue(req, FORM_FIELDS.clientAuthenticationMethod) ?? ""
-  ),
-  FORM_FIELDS.clientAuthenticationMethod
+const clientAuthenticationMethodInputFieldValidator = bodyField(
+  FORM_FIELDS.clientAuthenticationMethod,
+  requiredValidator("Choose a client authentication method"),
+  formValueOrEmpty
 );
 
 const clientAuthenticationJwksUrlInputFieldValidator = new FieldValidator(
@@ -87,34 +97,29 @@ const clientAuthenticationClientSecretInputFieldValidator = new FieldValidator(
   FORM_FIELDS.clientSecret
 );
 
-export const clientAuthenticationInputFieldValidatorChain =
-  clientAuthenticationMethodInputFieldValidator
-    .and(clientAuthenticationJwksUrlInputFieldValidator)
-    .and(clientAuthenticationPublicKeyInputFieldValidator)
-    .and(clientAuthenticationClientSecretInputFieldValidator);
-
-export const clientNameInputFieldValidator = new FieldValidator(
-  clientNameValidator.adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.clientName) ?? ""
-  ),
-  FORM_FIELDS.clientName
+export const clientAuthenticationInputFieldValidatorChain = allFields(
+  clientAuthenticationMethodInputFieldValidator,
+  clientAuthenticationJwksUrlInputFieldValidator,
+  clientAuthenticationPublicKeyInputFieldValidator,
+  clientAuthenticationClientSecretInputFieldValidator
 );
 
-export const claimsFieldValidator = new FieldValidator(
-  validClaimsValidator.adaptedFrom((req: Request) =>
-    formList(req, FORM_FIELDS.selectedClaims)
-  ),
-  FORM_FIELDS.selectedClaims
+export const clientNameInputFieldValidator = bodyField(
+  FORM_FIELDS.clientName,
+  clientNameValidator,
+  formValueOrEmpty
 );
 
-export const supportIdentityVerificationFieldValidator = new FieldValidator(
-  requiredValidator(
-    "Choose an option to support identity verification or not"
-  ).adaptedFrom(
-    (req: Request) =>
-      formValue(req, FORM_FIELDS.supportIdentityVerification) ?? ""
-  ),
-  FORM_FIELDS.supportIdentityVerification
+export const claimsFieldValidator = bodyField(
+  FORM_FIELDS.selectedClaims,
+  validClaimsValidator,
+  formList
+);
+
+export const supportIdentityVerificationFieldValidator = bodyField(
+  FORM_FIELDS.supportIdentityVerification,
+  requiredValidator("Choose an option to support identity verification or not"),
+  formValueOrEmpty
 );
 
 export const createClientSupportIdentityVerificationFieldValidator =
@@ -143,54 +148,37 @@ export const createClientSupportIdentityVerificationFieldValidator =
     FORM_FIELDS.supportIdentityVerification
   );
 
-export const idTokenSigningAlgorithmFieldValidator = new FieldValidator(
-  idTokenSigningAlgorithmValidator.adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.idTokenSigningAlgorithm) ?? ""
-  ),
-  FORM_FIELDS.idTokenSigningAlgorithm
+export const idTokenSigningAlgorithmFieldValidator = bodyField(
+  FORM_FIELDS.idTokenSigningAlgorithm,
+  idTokenSigningAlgorithmValidator,
+  formValueOrEmpty
 );
 
-export const isActiveFieldValidator = new FieldValidator(
-  requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.isActive) ?? ""
-  ),
-  FORM_FIELDS.isActive
-);
+export const isActiveFieldValidator = selectAnOption(FORM_FIELDS.isActive);
 
-export const jarValidationRequiredFieldValidator = new FieldValidator(
-  requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.jarValidationRequired) ?? ""
-  ),
+export const jarValidationRequiredFieldValidator = selectAnOption(
   FORM_FIELDS.jarValidationRequired
 );
 
-export const landingPageUrlFieldValidator = new FieldValidator(
+export const landingPageUrlFieldValidator = bodyField(
+  FORM_FIELDS.landingPageUrl,
   optional(
     validUrlValidator("landing page URL").and(
       productionUrlValidator("landing page URL")
     )
-  ).adaptedFrom((req: Request) => formValue(req, FORM_FIELDS.landingPageUrl)),
-  FORM_FIELDS.landingPageUrl
+  ),
+  formValue
 );
 
-export const maxAgeEnabledFieldValidator = new FieldValidator(
-  requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.maxAgeEnabled) ?? ""
-  ),
+export const maxAgeEnabledFieldValidator = selectAnOption(
   FORM_FIELDS.maxAgeEnabled
 );
 
-export const permitMissingNonceFieldValidator = new FieldValidator(
-  requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.permitMissingNonce) ?? ""
-  ),
+export const permitMissingNonceFieldValidator = selectAnOption(
   FORM_FIELDS.permitMissingNonce
 );
 
-export const pkceEnforcedFieldValidator = new FieldValidator(
-  requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.pkceEnforced) ?? ""
-  ),
+export const pkceEnforcedFieldValidator = selectAnOption(
   FORM_FIELDS.pkceEnforced
 );
 
@@ -252,39 +240,34 @@ export const redirectUrlsFieldValidator = new FieldValidator(
   FORM_FIELDS.redirectUrlInput
 );
 
-export const rateLimitFieldValidator = new FieldValidator(
-  rateLimitValidator.adaptedFrom((req: Request) =>
-    formValue(req, FORM_FIELDS.rateLimit)
-  ),
-  FORM_FIELDS.rateLimit
+export const rateLimitFieldValidator = bodyField(
+  FORM_FIELDS.rateLimit,
+  rateLimitValidator,
+  formValue
 );
 
-export const scopesFieldValidator = new FieldValidator(
-  validScopesValidator.adaptedFrom((req: Request) =>
-    formList(req, FORM_FIELDS.selectedScopes)
-  ),
-  FORM_FIELDS.selectedScopes
+export const scopesFieldValidator = bodyField(
+  FORM_FIELDS.selectedScopes,
+  validScopesValidator,
+  formList
 );
 
-export const allScopesFieldValidator = new FieldValidator(
-  allScopesValidator.adaptedFrom((req: Request) =>
-    formList(req, FORM_FIELDS.selectedScopes)
-  ),
-  FORM_FIELDS.selectedScopes
+export const allScopesFieldValidator = bodyField(
+  FORM_FIELDS.selectedScopes,
+  allScopesValidator,
+  formList
 );
 
-export const sectorIdentifierUriFieldValidator = new FieldValidator(
-  sectorIdentifierUriValidator.adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.sectorIdentifierUri) ?? ""
-  ),
-  FORM_FIELDS.sectorIdentifierUri
+export const sectorIdentifierUriFieldValidator = bodyField(
+  FORM_FIELDS.sectorIdentifierUri,
+  sectorIdentifierUriValidator,
+  formValueOrEmpty
 );
 
-export const serviceTypeFieldValidator = new FieldValidator(
-  serviceTypeValidator.adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.serviceType) ?? ""
-  ),
-  FORM_FIELDS.serviceType
+export const serviceTypeFieldValidator = bodyField(
+  FORM_FIELDS.serviceType,
+  serviceTypeValidator,
+  formValueOrEmpty
 );
 
 export const selectLevelOfConfidenceFieldValidator = new FieldValidator(

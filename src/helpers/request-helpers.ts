@@ -21,6 +21,9 @@ export const formValue = (
   return typeof value === "string" ? value : undefined;
 };
 
+export const formValueOrEmpty = (req: Request, name: FormFieldName): string =>
+  formValue(req, name) ?? "";
+
 export const formList = (req: Request, name: FormFieldName): string[] => {
   const value: unknown = req.body?.[name];
   if (value === undefined || value === null) {

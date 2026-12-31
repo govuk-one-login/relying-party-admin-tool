@@ -17,6 +17,7 @@ import {
 } from "../../../validation/create-client-summary-field-validators.js";
 import { PATH_NAMES } from "../../../app.constants.js";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
+import { allFields } from "../../../validation/validator.js";
 
 export const validateCreateClientRequest = (): ValidationChainFunc => {
   return [
@@ -28,18 +29,20 @@ export const validateCreateClientRequest = (): ValidationChainFunc => {
   ];
 };
 
-const summaryFieldValidators = clientNameSummaryFieldValidator
-  .and(clientAuthenticationMethodSummaryFieldValidator)
-  .and(jwksUrlSummaryFieldValidator)
-  .and(publicKeySummaryFieldValidator)
-  .and(clientSecretSummaryFieldValidator)
-  .and(tokenAuthenticationMethodSummaryFieldValidator)
-  .and(redirectUrlsSummaryFieldValidator)
-  .and(scopesSummaryFieldValidator)
-  .and(claimsFieldValidator)
-  .and(supportIdentityVerificationFieldValidator)
-  .and(landingPageUrlFieldValidator)
-  .and(levelOfConfidenceFieldValidator);
+const summaryFieldValidators = allFields(
+  clientNameSummaryFieldValidator,
+  clientAuthenticationMethodSummaryFieldValidator,
+  jwksUrlSummaryFieldValidator,
+  publicKeySummaryFieldValidator,
+  clientSecretSummaryFieldValidator,
+  tokenAuthenticationMethodSummaryFieldValidator,
+  redirectUrlsSummaryFieldValidator,
+  scopesSummaryFieldValidator,
+  claimsFieldValidator,
+  supportIdentityVerificationFieldValidator,
+  landingPageUrlFieldValidator,
+  levelOfConfidenceFieldValidator
+);
 
 const postValidationLocals = (req: Request): Record<string, unknown> => {
   return {

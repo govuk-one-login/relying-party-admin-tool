@@ -1,7 +1,17 @@
 import { FieldError } from "../utils/types.js";
+import { RequestBuilder } from "../utils/test-utils/builders.js";
+import {
+  formList,
+  formValue,
+  formValueOrEmpty,
+} from "../helpers/request-helpers.js";
+import { FORM_FIELDS } from "../models/form-fields.js";
 import {
   FieldValidator,
   FieldValidatorChain,
+  allFields,
+  bodyField,
+  optional,
   rule,
   when,
 } from "./validator.js";
@@ -314,8 +324,10 @@ describe("custom validator tests", () => {
         chainValidator.adaptedFrom((testType: TestType) => testType.chain),
         chainFieldName
       );
-      const fieldValidatorChain =
-        allCapsFieldValidator.and(chainFieldValidator);
+      const fieldValidatorChain = allFields(
+        allCapsFieldValidator,
+        chainFieldValidator
+      );
 
       const input: TestType = {
         chain: "ghi",
@@ -363,9 +375,11 @@ describe("custom validator tests", () => {
         defValidator.adaptedFrom((testType: TestType) => testType.def),
         defFieldName
       );
-      const fieldValidatorChain = allCapsFieldValidator
-        .and(abcFieldValidator)
-        .and(defFieldValidator);
+      const fieldValidatorChain = allFields(
+        allCapsFieldValidator,
+        abcFieldValidator,
+        defFieldValidator
+      );
 
       const input: TestType = {
         abc: "def",
@@ -391,6 +405,110 @@ describe("custom validator tests", () => {
 
       expect(result).toBeInvalid();
       expect(result).toHaveInvalidFieldErrors(expectFieldError);
+    });
+  });
+
+  describe("bodyField tests", () => {
+    const notEmpty = rule((input: string) => input !== "", "Value is required");
+
+    it("should read the named field from the request body as a string", async () => {
+      const req = new RequestBuilder()
+        .withBody({ [FORM_FIELDS.clientName]: "my client" })
+        .build();
+
+      const result = await bodyField(
+        FORM_FIELDS.clientName,
+        notEmpty,
+        formValueOrEmpty
+      ).validate(req);
+
+      expect(result).toBeValid();
+    });
+
+    it("should report errors against the field name", async () => {
+      const req = new RequestBuilder().withBody({}).build();
+
+      const result = await bodyField(
+        FORM_FIELDS.clientName,
+        notEmpty,
+        formValueOrEmpty
+      ).validate(req);
+
+      expect(result).toBeInvalid();
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: FORM_FIELDS.clientName, text: ["Value is required"] },
+      ]);
+    });
+
+    it("should use the given reader, so an optional validator receives undefined when the field is missing", async () => {
+      const req = new RequestBuilder().withBody({}).build();
+
+      const result = await bodyField(
+        FORM_FIELDS.landingPageUrl,
+        optional(notEmpty),
+        formValue
+      ).validate(req);
+
+      expect(result).toBeValid();
+    });
+
+    it("should use the given reader to read a list", async () => {
+      const atLeastTwo = rule(
+        (input: string[]) => input.length >= 2,
+        "Select at least two"
+      );
+      const req = new RequestBuilder()
+        .withBody({ [FORM_FIELDS.selectedScopes]: ["openid"] })
+        .build();
+
+      const result = await bodyField(
+        FORM_FIELDS.selectedScopes,
+        atLeastTwo,
+        formList
+      ).validate(req);
+
+      expect(result).toBeInvalid();
+      expect(result).toHaveInvalidFieldErrors([
+        {
+          fieldName: FORM_FIELDS.selectedScopes,
+          text: ["Select at least two"],
+        },
+      ]);
+    });
+  });
+
+  describe("allFields tests", () => {
+    it("should be valid when every field validator is valid", async () => {
+      const req = new RequestBuilder()
+        .withBody({ [FORM_FIELDS.clientName]: "a", [FORM_FIELDS.channel]: "b" })
+        .build();
+      const notEmpty = rule((input: string) => input !== "", "Required");
+
+      const result = await allFields(
+        bodyField(FORM_FIELDS.clientName, notEmpty, formValueOrEmpty),
+        bodyField(FORM_FIELDS.channel, notEmpty, formValueOrEmpty)
+      ).validate(req);
+
+      expect(result).toBeValid();
+    });
+
+    it("should collect errors from every failing field validator, in order", async () => {
+      const req = new RequestBuilder()
+        .withBody({ [FORM_FIELDS.channel]: "b" })
+        .build();
+      const notEmpty = rule((input: string) => input !== "", "Required");
+
+      const result = await allFields(
+        bodyField(FORM_FIELDS.clientName, notEmpty, formValueOrEmpty),
+        bodyField(FORM_FIELDS.channel, notEmpty, formValueOrEmpty),
+        bodyField(FORM_FIELDS.serviceType, notEmpty, formValueOrEmpty)
+      ).validate(req);
+
+      expect(result).toBeInvalid();
+      expect(result).toHaveInvalidFieldErrors([
+        { fieldName: FORM_FIELDS.clientName, text: ["Required"] },
+        { fieldName: FORM_FIELDS.serviceType, text: ["Required"] },
+      ]);
     });
   });
 });

@@ -1,7 +1,6 @@
-import type { Request } from "express";
-import { FieldValidator, rule } from "./validator.js";
+import { bodyField, rule } from "./validator.js";
 import { requiredValidator } from "./shared-validators.js";
-import { formValue } from "../helpers/request-helpers.js";
+import { formValueOrEmpty } from "../helpers/request-helpers.js";
 import { FORM_FIELDS } from "../models/form-fields.js";
 
 const serviceNameValidator = requiredValidator("Enter your service name")
@@ -19,9 +18,8 @@ const serviceNameValidator = requiredValidator("Enter your service name")
     )
   );
 
-export const enterServiceNameFieldValidator = new FieldValidator(
-  serviceNameValidator.adaptedFrom(
-    (req: Request) => formValue(req, FORM_FIELDS.serviceName) ?? ""
-  ),
-  FORM_FIELDS.serviceName
+export const enterServiceNameFieldValidator = bodyField(
+  FORM_FIELDS.serviceName,
+  serviceNameValidator,
+  formValueOrEmpty
 );

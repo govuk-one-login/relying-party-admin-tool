@@ -1,5 +1,10 @@
 import { RequestBuilder } from "../utils/test-utils/builders.js";
-import { formList, formValue, getOptionalList } from "./request-helpers.js";
+import {
+  formList,
+  formValue,
+  formValueOrEmpty,
+  getOptionalList,
+} from "./request-helpers.js";
 import { FORM_FIELDS } from "../models/form-fields.js";
 
 describe("request helpers", () => {
@@ -82,6 +87,32 @@ describe("request helpers", () => {
 
       expect(formValue(req, FORM_FIELDS.clientName)).toBeUndefined();
     });
+  });
+
+  describe("formValueOrEmpty", () => {
+    it("returns the value when the field is a string", () => {
+      const req = new RequestBuilder()
+        .withBody({ [FORM_FIELDS.clientName]: "my client" })
+        .build();
+
+      expect(formValueOrEmpty(req, FORM_FIELDS.clientName)).toBe("my client");
+    });
+
+    it.each([
+      ["missing", undefined],
+      ["an array", ["a", "b"]],
+      ["a number", 1],
+      ["null", null],
+    ])(
+      "returns an empty string when the field is %s",
+      (_description, value) => {
+        const req = new RequestBuilder()
+          .withBody({ [FORM_FIELDS.clientName]: value })
+          .build();
+
+        expect(formValueOrEmpty(req, FORM_FIELDS.clientName)).toBe("");
+      }
+    );
   });
 
   describe("formList", () => {

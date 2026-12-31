@@ -1,3 +1,5 @@
+import type { Request } from "express";
+import type { FormFieldName } from "../models/form-fields.js";
 import {
   FieldValidationResult,
   FieldError,
@@ -114,10 +116,6 @@ export class FieldValidator<T> {
     }
     return validField();
   }
-
-  and(other: FieldValidator<T>): FieldValidatorChain<T> {
-    return new FieldValidatorChain([this, other]);
-  }
 }
 
 export class FieldValidatorChain<T> {
@@ -140,8 +138,20 @@ export class FieldValidatorChain<T> {
     }
     return validField();
   }
-
-  and(other: FieldValidator<T>): FieldValidatorChain<T> {
-    return new FieldValidatorChain([...this.fieldValidators, other]);
-  }
 }
+
+export const allFields = <T>(
+  ...validators: FieldValidator<T>[]
+): FieldValidatorChain<T> => new FieldValidatorChain(validators);
+
+type FormFieldReader<T> = (req: Request, name: FormFieldName) => T;
+
+export const bodyField = <T>(
+  name: FormFieldName,
+  validator: Validator<T>,
+  read: FormFieldReader<T>
+): FieldValidator<Request> =>
+  new FieldValidator(
+    validator.adaptedFrom((req: Request) => read(req, name)),
+    name
+  );
