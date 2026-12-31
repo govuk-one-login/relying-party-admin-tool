@@ -60,9 +60,7 @@ export const test = base.extend<
   ],
   globalSetup: [
     async ({ page }, use) => {
-      await page.goto(`${getBaseUrl()}/services`, {
-        waitUntil: "domcontentloaded",
-      });
+      await page.goto(`${getBaseUrl()}/services`);
       await page.locator("#account").selectOption({ value: "alice-001" });
       await page.getByRole("button", { name: "Continue to service" }).click();
 
