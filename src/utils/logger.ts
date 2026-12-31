@@ -33,7 +33,7 @@ export const getRefererFrom = (referer?: string | null): string | undefined => {
       const refererUrl = new URL(referer);
       return refererUrl.pathname + refererUrl.search;
     } catch (error) {
-      console.error(`Logger: Error obtaining referer URL ${error}`);
+      logger.error({ error }, "Error obtaining referer URL");
       return undefined;
     }
   } else {
