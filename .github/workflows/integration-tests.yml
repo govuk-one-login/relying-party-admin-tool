@@ -74,4 +74,4 @@ jobs:
           cat ../../.env >> .env
           echo "PRE_OR_POST_DEPLOY=pre" >> .env
           echo "PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:3000/" >> .env
-          npm run test
+          DEBUG=pw:api npm run test
