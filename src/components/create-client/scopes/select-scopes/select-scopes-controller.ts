@@ -4,6 +4,7 @@ import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
 import { getOptionalList } from "../../../../helpers/request-helpers.js";
+import { FORM_FIELDS } from "../../../../models/form-fields.js";
 
 export const createClientSelectScopesGet = (): ExpressRouteFunc => {
   return async (_req: Request, res: Response) => {
@@ -14,7 +15,9 @@ export const createClientSelectScopesGet = (): ExpressRouteFunc => {
 export const createClientSelectScopesPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     let scopes = ["openid"];
-    scopes = scopes.concat(getOptionalList(req.body["selected-scopes"]));
+    scopes = scopes.concat(
+      getOptionalList(req.body[FORM_FIELDS.selectedScopes])
+    );
     req.session.newClientConfig = {
       ...req.session.newClientConfig,
       scopes,

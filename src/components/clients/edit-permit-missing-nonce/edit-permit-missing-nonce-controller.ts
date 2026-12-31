@@ -3,6 +3,7 @@ import { PATH_NAMES } from "../../../app.constants.js";
 import { ExpressRouteFunc } from "../../../types.js";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../utils/save-session-and-redirect.js";
+import { FORM_FIELDS } from "../../../models/form-fields.js";
 
 export const editPermitMissingNonceGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
@@ -18,7 +19,7 @@ export const editPermitMissingNoncePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     req.session.changedClientConfig = {
       ...req.session.changedClientConfig,
-      permitMissingNonce: req.body["permit-missing-nonce"],
+      permitMissingNonce: req.body[FORM_FIELDS.permitMissingNonce],
     };
     return saveSessionAndRedirect(
       req,

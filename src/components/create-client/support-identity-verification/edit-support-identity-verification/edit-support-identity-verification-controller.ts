@@ -3,6 +3,7 @@ import { PATH_NAMES } from "../../../../app.constants.js";
 import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
+import { FORM_FIELDS } from "../../../../models/form-fields.js";
 
 export const createClientEditIsIdentityVerificationSupportedGet =
   (): ExpressRouteFunc => {
@@ -21,7 +22,7 @@ export const createClientEditIsIdentityVerificationSupportedPost =
   (): ExpressRouteFunc => {
     return async (req: Request, res: Response) => {
       if (
-        req.body["support-identity-verification"] ===
+        req.body[FORM_FIELDS.supportIdentityVerification] ===
         req.session.newClientConfig?.isIdentityVerificationSupported?.toString()
       ) {
         return saveSessionAndRedirect(
@@ -32,7 +33,7 @@ export const createClientEditIsIdentityVerificationSupportedPost =
           })
         );
       }
-      if (req.body["support-identity-verification"] === "true") {
+      if (req.body[FORM_FIELDS.supportIdentityVerification] === "true") {
         req.session.newClientConfig = {
           ...req.session.newClientConfig,
           isIdentityVerificationSupported: true,

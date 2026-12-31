@@ -4,6 +4,7 @@ import { ExpressRouteFunc } from "../../../types.js";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../utils/save-session-and-redirect.js";
 import { getOptionalList } from "../../../helpers/request-helpers.js";
+import { FORM_FIELDS } from "../../../models/form-fields.js";
 
 export const createClientSelectLevelsOfConfidenceGet = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
@@ -14,7 +15,7 @@ export const createClientSelectLevelsOfConfidenceGet = (): ExpressRouteFunc => {
 export const createClientSelectLevelsOfConfidencePost =
   (): ExpressRouteFunc => {
     return async (req: Request, res: Response) => {
-      const locs = getOptionalList(req.body["selected-locs"]);
+      const locs = getOptionalList(req.body[FORM_FIELDS.selectedLocs]);
       req.session.newClientConfig = {
         ...req.session.newClientConfig,
         locs,

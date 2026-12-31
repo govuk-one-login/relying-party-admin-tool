@@ -3,6 +3,7 @@ import { PATH_NAMES } from "../../../../app.constants.js";
 import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
+import { FORM_FIELDS } from "../../../../models/form-fields.js";
 
 export const createClientIsIdentityVerificationSupportedGet =
   (): ExpressRouteFunc => {
@@ -19,12 +20,12 @@ export const createClientIsIdentityVerificationSupportedPost =
       req.session.newClientConfig = {
         ...req.session.newClientConfig,
         isIdentityVerificationSupported:
-          req.body["support-identity-verification"] === "true",
-        ...(req.body["support-identity-verification"] === "false" && {
+          req.body[FORM_FIELDS.supportIdentityVerification] === "true",
+        ...(req.body[FORM_FIELDS.supportIdentityVerification] === "false" && {
           locs: ["P0"],
         }),
       };
-      if (req.body["support-identity-verification"] === "true") {
+      if (req.body[FORM_FIELDS.supportIdentityVerification] === "true") {
         return saveSessionAndRedirect(
           req,
           res,

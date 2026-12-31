@@ -2,6 +2,7 @@ import type { Request } from "express";
 import { validateFieldsMiddleware } from "../../../middleware/form-validation-middleware.js";
 import { ValidationChainFunc } from "../../../types.js";
 import { redirectUrlsFieldValidator } from "../../../validation/client-question-field-validators.js";
+import { FORM_FIELDS } from "../../../models/form-fields.js";
 
 export const validateCreateClientEnterRedirectUrlsRequest =
   (): ValidationChainFunc => {
@@ -27,10 +28,10 @@ export const validateCreateClientEditRedirectUrlsRequest =
 
 const postValidationLocals = (req: Request): Record<string, unknown> => {
   let redirectUrls: string[] = [];
-  if (req.body && req.body["redirect-urls"]) {
-    redirectUrls = Array.isArray(req.body["redirect-urls"])
-      ? req.body["redirect-urls"]
-      : [req.body["redirect-urls"]];
+  if (req.body && req.body[FORM_FIELDS.redirectUrls]) {
+    redirectUrls = Array.isArray(req.body[FORM_FIELDS.redirectUrls])
+      ? req.body[FORM_FIELDS.redirectUrls]
+      : [req.body[FORM_FIELDS.redirectUrls]];
   }
   return {
     redirectUrls,

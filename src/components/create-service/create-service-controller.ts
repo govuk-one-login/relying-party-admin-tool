@@ -5,13 +5,14 @@ import { populateUrlRoute } from "../../utils/populate-url-route.js";
 import { createNewServiceWithManagerUserPermissions } from "../../datastores/user-permissions-services-data-store.js";
 import { randomBytes } from "crypto";
 import { Result } from "../../models/result.js";
+import { FORM_FIELDS } from "../../models/form-fields.js";
 
 export const createServicePost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     const serviceId = randomBytes(20).toString("base64url");
     // We can assume this is defined as our auth middleware checks it
     const userId = req.session.userId as string;
-    const serviceName = req.body.name;
+    const serviceName = req.body[FORM_FIELDS.serviceName];
 
     const createServiceResult = await Result.tryAsync(() =>
       createNewServiceWithManagerUserPermissions(

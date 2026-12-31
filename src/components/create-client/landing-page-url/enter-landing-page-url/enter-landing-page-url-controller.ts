@@ -3,6 +3,7 @@ import { PATH_NAMES } from "../../../../app.constants.js";
 import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
+import { FORM_FIELDS } from "../../../../models/form-fields.js";
 
 export const createClientEnterLandingPageUrlGet = (): ExpressRouteFunc => {
   return async (_req: Request, res: Response) => {
@@ -16,7 +17,7 @@ export const createClientEnterLandingPageUrlPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
     req.session.newClientConfig = {
       ...req.session.newClientConfig,
-      landingPageUrl: req.body["landing-page-url"],
+      landingPageUrl: req.body[FORM_FIELDS.landingPageUrl],
     };
     return saveSessionAndRedirect(
       req,

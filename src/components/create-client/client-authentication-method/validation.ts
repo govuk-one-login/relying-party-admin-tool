@@ -2,6 +2,7 @@ import type { Request } from "express";
 import { ValidationChainFunc } from "../../../types.js";
 import { validateFieldsMiddleware } from "../../../middleware/form-validation-middleware.js";
 import { clientAuthenticationInputFieldValidatorChain } from "../../../validation/client-question-field-validators.js";
+import { FORM_FIELDS } from "../../../models/form-fields.js";
 
 export const validateCreateClientSelectClientAuthenticationRequest =
   (): ValidationChainFunc => {
@@ -28,8 +29,8 @@ export const validateCreateClientEditClientAuthenticationRequest =
 const postValidationLocals = (req: Request): Record<string, unknown> => {
   return {
     clientAuthenticationMethod:
-      req.body && req.body["client-authentication-method"]
-        ? req.body["client-authentication-method"]
+      req.body && req.body[FORM_FIELDS.clientAuthenticationMethod]
+        ? req.body[FORM_FIELDS.clientAuthenticationMethod]
         : undefined,
   };
 };

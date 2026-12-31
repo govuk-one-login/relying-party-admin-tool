@@ -2,6 +2,7 @@ import type { Request } from "express";
 import { validateFieldsMiddleware } from "../../../middleware/form-validation-middleware.js";
 import { ValidationChainFunc } from "../../../types.js";
 import { postLogoutRedirectUrlsFieldValidator } from "../../../validation/client-question-field-validators.js";
+import { FORM_FIELDS } from "../../../models/form-fields.js";
 
 export const validateEditPostLogoutRedirectUrlsRequest =
   (): ValidationChainFunc => {
@@ -16,12 +17,12 @@ export const validateEditPostLogoutRedirectUrlsRequest =
 
 const postValidationLocals = (req: Request): Record<string, unknown> => {
   let postLogoutRedirectUrls: string[] = [];
-  if (req.body && req.body["post-logout-redirect-urls"]) {
+  if (req.body && req.body[FORM_FIELDS.postLogoutRedirectUrls]) {
     postLogoutRedirectUrls = Array.isArray(
-      req.body["post-logout-redirect-urls"]
+      req.body[FORM_FIELDS.postLogoutRedirectUrls]
     )
-      ? req.body["post-logout-redirect-urls"]
-      : [req.body["post-logout-redirect-urls"]];
+      ? req.body[FORM_FIELDS.postLogoutRedirectUrls]
+      : [req.body[FORM_FIELDS.postLogoutRedirectUrls]];
   }
   return {
     postLogoutRedirectUrls,

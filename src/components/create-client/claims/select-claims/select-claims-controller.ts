@@ -4,6 +4,7 @@ import { ExpressRouteFunc } from "../../../../types.js";
 import { populateUrlRoute } from "../../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../../utils/save-session-and-redirect.js";
 import { getOptionalList } from "../../../../helpers/request-helpers.js";
+import { FORM_FIELDS } from "../../../../models/form-fields.js";
 
 export const createClientSelectClaimsGet = (): ExpressRouteFunc => {
   return async (_req: Request, res: Response) => {
@@ -13,7 +14,7 @@ export const createClientSelectClaimsGet = (): ExpressRouteFunc => {
 
 export const createClientSelectClaimsPost = (): ExpressRouteFunc => {
   return async (req: Request, res: Response) => {
-    const claims = getOptionalList(req.body["selected-claims"]);
+    const claims = getOptionalList(req.body[FORM_FIELDS.selectedClaims]);
     req.session.newClientConfig = {
       ...req.session.newClientConfig,
       claims,

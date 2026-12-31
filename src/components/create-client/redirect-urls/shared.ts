@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 import { saveSessionAndRedirect } from "../../../utils/save-session-and-redirect.js";
+import { FORM_FIELDS } from "../../../models/form-fields.js";
 
 export const createClientRedirectUrlsPost = async (
   req: Request,
@@ -8,13 +9,13 @@ export const createClientRedirectUrlsPost = async (
   redirectPath: string,
   templatePath: string
 ): Promise<void> => {
-  const { action } = req.body;
-  const redirectUrlInput = req.body["redirect-url-input"];
+  const action = req.body[FORM_FIELDS.action];
+  const redirectUrlInput = req.body[FORM_FIELDS.redirectUrlInput];
   let redirectUrls: string[] = [];
-  if (req.body["redirect-urls"]) {
-    redirectUrls = Array.isArray(req.body["redirect-urls"])
-      ? req.body["redirect-urls"]
-      : [req.body["redirect-urls"]];
+  if (req.body[FORM_FIELDS.redirectUrls]) {
+    redirectUrls = Array.isArray(req.body[FORM_FIELDS.redirectUrls])
+      ? req.body[FORM_FIELDS.redirectUrls]
+      : [req.body[FORM_FIELDS.redirectUrls]];
   }
 
   if (action === "add") {
