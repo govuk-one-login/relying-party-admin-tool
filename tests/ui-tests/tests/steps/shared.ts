@@ -95,8 +95,7 @@ Then("the page title is {string}", async ({ page }, pageTitle: string) => {
 });
 
 Given("the page has finished loading", async ({ page }) => {
-  // eslint-disable-next-line playwright/no-networkidle
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState();
 });
 
 Then("the page contains the text: {string}", async ({ page }, text: string) => {
@@ -198,8 +197,7 @@ Given("I click the {string} link", async ({ page }, name: string) => {
 });
 
 Then("I am taken to the {string} page", async ({ page }, pageName: string) => {
-  // eslint-disable-next-line playwright/no-networkidle
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState();
   assert.ok(pageNameToPath[pageName]);
   await expect(page).toHaveURL(pageNameToPath[pageName]);
 });

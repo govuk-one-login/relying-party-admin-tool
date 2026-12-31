@@ -2,7 +2,6 @@ import { ClientRegistryService } from "../../../api/client-registry-service.js";
 import { PATH_NAMES } from "../../../app.constants.js";
 import { addClientToService } from "../../../datastores/services-data-store.js";
 import { Result } from "../../../models/result.js";
-import { permissionsService } from "../../../services/permissions-service.js";
 import { populateUrlRoute } from "../../../utils/populate-url-route.js";
 import {
   mockResponse,
@@ -51,33 +50,8 @@ describe("summary controller tests", () => {
     });
   });
 
-  it("POST checks permissions and renders redirects to a 403 if the user does not have permissions", async () => {
-    vi.spyOn(
-      permissionsService,
-      "checkUserHasWriterPermissions"
-    ).mockResolvedValue(false);
-
-    // arrange
-    const postController = createClientSummaryPost(mockClientRegistryApi);
-    const testServiceId = "test-service-123";
-    const req = new RequestBuilder()
-      .withParams({ serviceId: testServiceId })
-      .build();
-    const res = mockResponse();
-
-    // act
-    await postController(req, res);
-
-    // assert
-    expect(res.redirect).toHaveBeenCalledWith(PATH_NAMES["403_ERROR"]);
-  });
-
   it("POST redirects to a 500 page if there is an error creating the client using the client registry api", async () => {
     // arrange
-    vi.spyOn(
-      permissionsService,
-      "checkUserHasWriterPermissions"
-    ).mockResolvedValue(true);
     vi.mocked(
       mockClientRegistryApi.addClientToClientRegistry
     ).mockResolvedValue(
@@ -101,11 +75,6 @@ describe("summary controller tests", () => {
   it("POST calls the client registry API, creates a service client entry and redirects to success page", async () => {
     // arrange
     const testClientId = "client-123";
-
-    vi.spyOn(
-      permissionsService,
-      "checkUserHasWriterPermissions"
-    ).mockResolvedValue(true);
 
     vi.mocked(
       mockClientRegistryApi.addClientToClientRegistry

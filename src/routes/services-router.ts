@@ -4,10 +4,8 @@ import { serviceGet } from "../components/service/service-controller.js";
 import { validateServiceRequest } from "../components/create-service/create-service-validation.js";
 import { createServicePost } from "../components/create-service/create-service-controller.js";
 import { servicesGet } from "../components/services/services-controller.js";
-import {
-  checkManagerPermissionsMiddleware,
-  checkReaderPermissionsMiddleware,
-} from "../middleware/permissions-check-middleware.js";
+import { requirePermission } from "../middleware/permissions-check-middleware.js";
+import { UserPermission } from "../models/permissions.js";
 import { serviceExistsMiddleware } from "../middleware/check-service-exists-middleware.js";
 import { goLiveGet } from "../components/service/go-live/go-live-controller.js";
 
@@ -28,14 +26,14 @@ router.post(
 router.get(
   PATH_NAMES.GO_LIVE,
   serviceExistsMiddleware,
-  checkManagerPermissionsMiddleware,
+  requirePermission(UserPermission.MANAGER),
   goLiveGet()
 );
 
 router.get(
   PATH_NAMES.SERVICE,
   serviceExistsMiddleware,
-  checkReaderPermissionsMiddleware,
+  requirePermission(UserPermission.READER),
   serviceGet()
 );
 
