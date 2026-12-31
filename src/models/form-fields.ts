@@ -1,0 +1,31 @@
+export const FORM_FIELDS = {
+  action: "action",
+  backchannelLogoutUrl: "backchannel-logout-url",
+  channel: "channel",
+  clientAuthenticationMethod: "client-authentication-method",
+  clientName: "client-name",
+  clientSecret: "client-secret", // pragma: allowlist secret
+  idTokenSigningAlgorithm: "id-token-signing-algorithm",
+  isActive: "is-active",
+  jarValidationRequired: "jar-validation-required",
+  jwksEndpoint: "jwks-endpoint",
+  landingPageUrl: "landing-page-url",
+  maxAgeEnabled: "max-age-enabled",
+  permitMissingNonce: "permit-missing-nonce",
+  pkceEnforced: "pkce-enforced",
+  postLogoutRedirectUrlInput: "post-logout-redirect-url-input",
+  postLogoutRedirectUrls: "post-logout-redirect-urls",
+  publicKey: "public-key",
+  rateLimit: "rate-limit",
+  redirectUrlInput: "redirect-url-input",
+  redirectUrls: "redirect-urls",
+  sectorIdentifierUri: "sector-identifier-uri",
+  selectedClaims: "selected-claims",
+  selectedLocs: "selected-locs",
+  selectedScopes: "selected-scopes",
+  serviceName: "name",
+  serviceType: "service-type",
+  supportIdentityVerification: "support-identity-verification",
+} as const;
+
+export type FormFieldName = (typeof FORM_FIELDS)[keyof typeof FORM_FIELDS];

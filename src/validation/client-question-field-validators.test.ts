@@ -26,6 +26,32 @@ import { InvalidField } from "../utils/types.js";
 import { RequestBuilder } from "../utils/test-utils/builders.js";
 
 describe("create client field validators", () => {
+  describe("fields that are not submitted as a string", () => {
+    it("should fail the client name check, not throw, when the value is a list", async () => {
+      const req = new RequestBuilder()
+        .withBody({ "client-name": ["one", "two"] })
+        .build();
+
+      const result = await clientNameInputFieldValidator.validate(req);
+
+      expect(result.isValid).toBe(false);
+      expect((result as InvalidField).errors[0].text).toContain(
+        "Enter your client name"
+      );
+    });
+
+    it("should fail the client name check, not throw, when the field is missing", async () => {
+      const req = new RequestBuilder().withBody({}).build();
+
+      const result = await clientNameInputFieldValidator.validate(req);
+
+      expect(result.isValid).toBe(false);
+      expect((result as InvalidField).errors[0].text).toContain(
+        "Enter your client name"
+      );
+    });
+  });
+
   describe("backchannelLogoutUrlFieldValidator", () => {
     it("should pass validation with valid URL", async () => {
       const req = new RequestBuilder()
@@ -1411,6 +1437,40 @@ describe("create client field validators", () => {
         );
       });
 
+      it("should fail validation when redirect url matches the only url in the table", async () => {
+        const req = new RequestBuilder()
+          .withBody({
+            action: "add",
+            "redirect-url-input": "http://url.com",
+            "redirect-urls": "http://url.com",
+          })
+          .build();
+
+        const result = await redirectUrlsFieldValidator.validate(req);
+
+        expect(result.isValid).toBe(false);
+
+        const errorsArray = (result as InvalidField).errors;
+
+        expect(errorsArray[0].text).toStrictEqual([
+          "You have already added this redirect URL",
+        ]);
+      });
+
+      it("should pass validation when redirect url is only part of the only url in the table", async () => {
+        const req = new RequestBuilder()
+          .withBody({
+            action: "add",
+            "redirect-url-input": "http://url.com",
+            "redirect-urls": "http://url.com/callback",
+          })
+          .build();
+
+        const result = await redirectUrlsFieldValidator.validate(req);
+
+        expect(result.isValid).toBe(true);
+      });
+
       it("should fail validation when redirect url contains an invalid query parameter", async () => {
         const req = new RequestBuilder()
           .withBody({
@@ -1504,6 +1564,16 @@ describe("create client field validators", () => {
   });
 
   describe("scopesFieldValidator", () => {
+    it("should fail validation when a selected scope is not a string", async () => {
+      const req = new RequestBuilder()
+        .withBody({ "selected-scopes": ["openid", { nested: "value" }] })
+        .build();
+
+      const result = await scopesFieldValidator.validate(req);
+
+      expect(result.isValid).toBe(false);
+    });
+
     it("should pass validation with valid scope", async () => {
       const req = new RequestBuilder()
         .withBody({

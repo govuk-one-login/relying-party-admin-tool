@@ -18,6 +18,7 @@ import {
   validUrlValidator,
 } from "./shared-validators.js";
 import { getOptionalList } from "../helpers/request-helpers.js";
+import { FORM_FIELDS } from "../models/form-fields.js";
 
 export const clientAuthenticationMethodSummaryFieldValidator =
   new FieldValidator(
@@ -32,7 +33,7 @@ export const clientAuthenticationMethodSummaryFieldValidator =
         (req: Request) =>
           req.session.newClientConfig?.clientAuthenticationMethod ?? ""
       ),
-    "client-authentication-method"
+    FORM_FIELDS.clientAuthenticationMethod
   );
 
 export const jwksUrlSummaryFieldValidator = new FieldValidator(
@@ -54,7 +55,7 @@ export const jwksUrlSummaryFieldValidator = new FieldValidator(
         }, "Token authentication method must be private_key_jwt if client authentication method is a JWKS URL")
       )
   ),
-  "jwks-endpoint"
+  FORM_FIELDS.jwksEndpoint
 );
 
 export const publicKeySummaryFieldValidator = new FieldValidator(
@@ -78,7 +79,7 @@ export const publicKeySummaryFieldValidator = new FieldValidator(
         }, "Token authentication method must be private_key_jwt if client authentication method is a public key")
       )
   ),
-  "public-key"
+  FORM_FIELDS.publicKey
 );
 
 // TODO: add more validation for client secret
@@ -103,7 +104,7 @@ export const clientSecretSummaryFieldValidator = new FieldValidator(
         }, "Token authentication method must be client_secret_post if client authentication method is client secret")
       )
   ),
-  "client-secret"
+  FORM_FIELDS.clientSecret
 );
 
 export const claimsFieldValidator = new FieldValidator(
@@ -117,7 +118,7 @@ export const clientNameSummaryFieldValidator = new FieldValidator(
   clientNameValidator.adaptedFrom(
     (req: Request) => req.session.newClientConfig?.clientName ?? ""
   ),
-  "client-name"
+  FORM_FIELDS.clientName
 );
 
 export const supportIdentityVerificationFieldValidator = new FieldValidator(
@@ -142,7 +143,7 @@ export const supportIdentityVerificationFieldValidator = new FieldValidator(
         )
       )
     ),
-  "support-identity-verification"
+  FORM_FIELDS.supportIdentityVerification
 );
 
 export const landingPageUrlFieldValidator = new FieldValidator(
@@ -153,7 +154,7 @@ export const landingPageUrlFieldValidator = new FieldValidator(
   ).adaptedFrom(
     (req: Request) => req.session.newClientConfig?.landingPageUrl as string
   ),
-  "landing-page-url"
+  FORM_FIELDS.landingPageUrl
 );
 
 export const levelOfConfidenceFieldValidator = new FieldValidator(
@@ -182,7 +183,7 @@ export const redirectUrlsSummaryFieldValidator = new FieldValidator(
     .adaptedFrom(
       (req: Request) => req.session.newClientConfig?.redirectUrls ?? []
     ),
-  "redirect-urls"
+  FORM_FIELDS.redirectUrls
 );
 
 export const scopesSummaryFieldValidator = new FieldValidator(

@@ -18,61 +18,73 @@ import {
 } from "./shared-client-validators.js";
 import { FieldValidator, optional, rule, when } from "./validator.js";
 import {
+  notEmptyListValidator,
   productionUrlValidator,
   requiredValidator,
   validUrlValidator,
 } from "./shared-validators.js";
-import { getOptionalList } from "../helpers/request-helpers.js";
+import { formList, formValue } from "../helpers/request-helpers.js";
+import { FORM_FIELDS } from "../models/form-fields.js";
 
 export const backchannelLogoutUrlFieldValidator = new FieldValidator(
-  backchannelLogoutUrlValidator.adaptedFrom(
-    (req: Request) => req.body["backchannel-logout-url"] as string
+  backchannelLogoutUrlValidator.adaptedFrom((req: Request) =>
+    formValue(req, FORM_FIELDS.backchannelLogoutUrl)
   ),
-  "backchannel-logout-url"
+  FORM_FIELDS.backchannelLogoutUrl
 );
 
 export const channelFieldValidator = new FieldValidator(
-  allChannelsValidator.adaptedFrom((req: Request) => req.body["channel"]),
-  "channel"
+  allChannelsValidator.adaptedFrom(
+    (req: Request) => formValue(req, FORM_FIELDS.channel) ?? ""
+  ),
+  FORM_FIELDS.channel
 );
 
 const clientAuthenticationMethodInputFieldValidator = new FieldValidator(
   requiredValidator("Choose a client authentication method").adaptedFrom(
-    (req: Request) => req.body["client-authentication-method"]
+    (req: Request) =>
+      formValue(req, FORM_FIELDS.clientAuthenticationMethod) ?? ""
   ),
-  "client-authentication-method"
+  FORM_FIELDS.clientAuthenticationMethod
 );
 
 const clientAuthenticationJwksUrlInputFieldValidator = new FieldValidator(
   when(
-    (req: Request) => req.body["client-authentication-method"] === "JWKS",
+    (req: Request) =>
+      formValue(req, FORM_FIELDS.clientAuthenticationMethod) === "JWKS",
     requiredValidator("Enter a JWKS endpoint URL")
       .and(jwksUrlValidator)
-      .adaptedFrom((req: Request) => req.body["jwks-endpoint"])
+      .adaptedFrom(
+        (req: Request) => formValue(req, FORM_FIELDS.jwksEndpoint) ?? ""
+      )
   ),
-  "jwks-endpoint"
+  FORM_FIELDS.jwksEndpoint
 );
 
 const clientAuthenticationPublicKeyInputFieldValidator = new FieldValidator(
   when(
-    (req: Request) => req.body["client-authentication-method"] === "STATIC",
+    (req: Request) =>
+      formValue(req, FORM_FIELDS.clientAuthenticationMethod) === "STATIC",
     requiredValidator("Enter a public key")
       .and(publicKeyValidator)
-      .adaptedFrom((req: Request) => req.body["public-key"])
+      .adaptedFrom(
+        (req: Request) => formValue(req, FORM_FIELDS.publicKey) ?? ""
+      )
   ),
-  "public-key"
+  FORM_FIELDS.publicKey
 );
 
 // TODO: add more validation for client secret
 const clientAuthenticationClientSecretInputFieldValidator = new FieldValidator(
   when(
     (req: Request) =>
-      req.body["client-authentication-method"] === "CLIENT_SECRET",
+      formValue(req, FORM_FIELDS.clientAuthenticationMethod) ===
+      "CLIENT_SECRET",
     requiredValidator("Enter a client secret").adaptedFrom(
-      (req: Request) => req.body["client-secret"]
+      (req: Request) => formValue(req, FORM_FIELDS.clientSecret) ?? ""
     )
   ),
-  "client-secret"
+  FORM_FIELDS.clientSecret
 );
 
 export const clientAuthenticationInputFieldValidatorChain =
@@ -83,23 +95,26 @@ export const clientAuthenticationInputFieldValidatorChain =
 
 export const clientNameInputFieldValidator = new FieldValidator(
   clientNameValidator.adaptedFrom(
-    (req: Request) => req.body["client-name"] as string
+    (req: Request) => formValue(req, FORM_FIELDS.clientName) ?? ""
   ),
-  "client-name"
+  FORM_FIELDS.clientName
 );
 
 export const claimsFieldValidator = new FieldValidator(
   validClaimsValidator.adaptedFrom((req: Request) =>
-    getOptionalList(req.body["selected-claims"])
+    formList(req, FORM_FIELDS.selectedClaims)
   ),
-  "selected-claims"
+  FORM_FIELDS.selectedClaims
 );
 
 export const supportIdentityVerificationFieldValidator = new FieldValidator(
   requiredValidator(
     "Choose an option to support identity verification or not"
-  ).adaptedFrom((req: Request) => req.body["support-identity-verification"]),
-  "support-identity-verification"
+  ).adaptedFrom(
+    (req: Request) =>
+      formValue(req, FORM_FIELDS.supportIdentityVerification) ?? ""
+  ),
+  FORM_FIELDS.supportIdentityVerification
 );
 
 export const createClientSupportIdentityVerificationFieldValidator =
@@ -107,7 +122,10 @@ export const createClientSupportIdentityVerificationFieldValidator =
     requiredValidator(
       "Choose an option to support identity verification or not"
     )
-      .adaptedFrom((req: Request) => req.body["support-identity-verification"])
+      .adaptedFrom(
+        (req: Request) =>
+          formValue(req, FORM_FIELDS.supportIdentityVerification) ?? ""
+      )
       .and(
         when(
           (req: Request) =>
@@ -117,32 +135,33 @@ export const createClientSupportIdentityVerificationFieldValidator =
             (input: string) => input !== "true",
             "Identity verification cannot be supported if client secret is used as authentication method"
           ).adaptedFrom(
-            (req: Request) => req.body["support-identity-verification"]
+            (req: Request) =>
+              formValue(req, FORM_FIELDS.supportIdentityVerification) ?? ""
           )
         )
       ),
-    "support-identity-verification"
+    FORM_FIELDS.supportIdentityVerification
   );
 
 export const idTokenSigningAlgorithmFieldValidator = new FieldValidator(
   idTokenSigningAlgorithmValidator.adaptedFrom(
-    (req: Request) => req.body["id-token-signing-algorithm"]
+    (req: Request) => formValue(req, FORM_FIELDS.idTokenSigningAlgorithm) ?? ""
   ),
-  "id-token-signing-algorithm"
+  FORM_FIELDS.idTokenSigningAlgorithm
 );
 
 export const isActiveFieldValidator = new FieldValidator(
   requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => req.body["is-active"]
+    (req: Request) => formValue(req, FORM_FIELDS.isActive) ?? ""
   ),
-  "is-active"
+  FORM_FIELDS.isActive
 );
 
 export const jarValidationRequiredFieldValidator = new FieldValidator(
   requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => req.body["jar-validation-required"]
+    (req: Request) => formValue(req, FORM_FIELDS.jarValidationRequired) ?? ""
   ),
-  "jar-validation-required"
+  FORM_FIELDS.jarValidationRequired
 );
 
 export const landingPageUrlFieldValidator = new FieldValidator(
@@ -150,42 +169,44 @@ export const landingPageUrlFieldValidator = new FieldValidator(
     validUrlValidator("landing page URL").and(
       productionUrlValidator("landing page URL")
     )
-  ).adaptedFrom((req: Request) => req.body["landing-page-url"] as string),
-  "landing-page-url"
+  ).adaptedFrom((req: Request) => formValue(req, FORM_FIELDS.landingPageUrl)),
+  FORM_FIELDS.landingPageUrl
 );
 
 export const maxAgeEnabledFieldValidator = new FieldValidator(
   requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => req.body["max-age-enabled"]
+    (req: Request) => formValue(req, FORM_FIELDS.maxAgeEnabled) ?? ""
   ),
-  "max-age-enabled"
+  FORM_FIELDS.maxAgeEnabled
 );
 
 export const permitMissingNonceFieldValidator = new FieldValidator(
   requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => req.body["permit-missing-nonce"]
+    (req: Request) => formValue(req, FORM_FIELDS.permitMissingNonce) ?? ""
   ),
-  "permit-missing-nonce"
+  FORM_FIELDS.permitMissingNonce
 );
 
 export const pkceEnforcedFieldValidator = new FieldValidator(
   requiredValidator("Select an option").adaptedFrom(
-    (req: Request) => req.body["pkce-enforced"]
+    (req: Request) => formValue(req, FORM_FIELDS.pkceEnforced) ?? ""
   ),
-  "pkce-enforced"
+  FORM_FIELDS.pkceEnforced
 );
 
 const postLogoutRedirectUrlInputValidator = when(
-  (req: Request) => req.body.action === "add",
+  (req: Request) => formValue(req, FORM_FIELDS.action) === "add",
   postLogoutRedirectUrlValidator
-    .adaptedFrom((req: Request) => req.body["post-logout-redirect-url-input"])
+    .adaptedFrom(
+      (req: Request) =>
+        formValue(req, FORM_FIELDS.postLogoutRedirectUrlInput) ?? ""
+    )
     .and(
       rule((req: Request) => {
+        const input = formValue(req, FORM_FIELDS.postLogoutRedirectUrlInput);
         if (
-          req.body["post-logout-redirect-urls"] !== undefined &&
-          req.body["post-logout-redirect-urls"].includes(
-            req.body["post-logout-redirect-url-input"]
-          )
+          input !== undefined &&
+          formList(req, FORM_FIELDS.postLogoutRedirectUrls).includes(input)
         ) {
           return false;
         }
@@ -196,18 +217,21 @@ const postLogoutRedirectUrlInputValidator = when(
 
 export const postLogoutRedirectUrlsFieldValidator = new FieldValidator(
   postLogoutRedirectUrlInputValidator,
-  "post-logout-redirect-url-input"
+  FORM_FIELDS.postLogoutRedirectUrlInput
 );
 
 const redirectUrlInputValidator = when(
-  (req: Request) => req.body.action === "add",
+  (req: Request) => formValue(req, FORM_FIELDS.action) === "add",
   redirectUrlValidator
-    .adaptedFrom((req: Request) => req.body["redirect-url-input"])
+    .adaptedFrom(
+      (req: Request) => formValue(req, FORM_FIELDS.redirectUrlInput) ?? ""
+    )
     .and(
       rule((req: Request) => {
+        const input = formValue(req, FORM_FIELDS.redirectUrlInput);
         if (
-          req.body["redirect-urls"] !== undefined &&
-          req.body["redirect-urls"].includes(req.body["redirect-url-input"])
+          input !== undefined &&
+          formList(req, FORM_FIELDS.redirectUrls).includes(input)
         ) {
           return false;
         }
@@ -217,53 +241,55 @@ const redirectUrlInputValidator = when(
 );
 
 const redirectUrlTableValidator = when(
-  (req: Request) => req.body.action === "continue",
-  requiredValidator("You must have at least one redirect URL").adaptedFrom(
-    (req: Request) => req.body["redirect-urls"]
+  (req: Request) => formValue(req, FORM_FIELDS.action) === "continue",
+  notEmptyListValidator("You must have at least one redirect URL").adaptedFrom(
+    (req: Request) => formList(req, FORM_FIELDS.redirectUrls)
   )
 );
 
 export const redirectUrlsFieldValidator = new FieldValidator(
   redirectUrlInputValidator.and(redirectUrlTableValidator),
-  "redirect-url-input"
+  FORM_FIELDS.redirectUrlInput
 );
 
 export const rateLimitFieldValidator = new FieldValidator(
-  rateLimitValidator.adaptedFrom(
-    (req: Request) => req.body["rate-limit"] || undefined
+  rateLimitValidator.adaptedFrom((req: Request) =>
+    formValue(req, FORM_FIELDS.rateLimit)
   ),
-  "rate-limit"
+  FORM_FIELDS.rateLimit
 );
 
 export const scopesFieldValidator = new FieldValidator(
   validScopesValidator.adaptedFrom((req: Request) =>
-    getOptionalList(req.body["selected-scopes"])
+    formList(req, FORM_FIELDS.selectedScopes)
   ),
-  "selected-scopes"
+  FORM_FIELDS.selectedScopes
 );
 
 export const allScopesFieldValidator = new FieldValidator(
   allScopesValidator.adaptedFrom((req: Request) =>
-    getOptionalList(req.body["selected-scopes"])
+    formList(req, FORM_FIELDS.selectedScopes)
   ),
-  "selected-scopes"
+  FORM_FIELDS.selectedScopes
 );
 
 export const sectorIdentifierUriFieldValidator = new FieldValidator(
   sectorIdentifierUriValidator.adaptedFrom(
-    (req: Request) => req.body["sector-identifier-uri"]
+    (req: Request) => formValue(req, FORM_FIELDS.sectorIdentifierUri) ?? ""
   ),
-  "sector-identifier-uri"
+  FORM_FIELDS.sectorIdentifierUri
 );
 
 export const serviceTypeFieldValidator = new FieldValidator(
-  serviceTypeValidator.adaptedFrom((req: Request) => req.body["service-type"]),
-  "service-type"
+  serviceTypeValidator.adaptedFrom(
+    (req: Request) => formValue(req, FORM_FIELDS.serviceType) ?? ""
+  ),
+  FORM_FIELDS.serviceType
 );
 
 export const selectLevelOfConfidenceFieldValidator = new FieldValidator(
   validLevelOfConfidenceValidator
-    .adaptedFrom((req: Request) => getOptionalList(req.body["selected-locs"]))
+    .adaptedFrom((req: Request) => formList(req, FORM_FIELDS.selectedLocs))
     .and(
       when(
         (req: Request) =>
@@ -271,10 +297,8 @@ export const selectLevelOfConfidenceFieldValidator = new FieldValidator(
         rule(
           (value: string[]) => !value.includes("P1") && !value.includes("P2"),
           "Identity verification must be supported"
-        ).adaptedFrom((req: Request) =>
-          getOptionalList(req.body["selected-locs"])
-        )
+        ).adaptedFrom((req: Request) => formList(req, FORM_FIELDS.selectedLocs))
       )
     ),
-  "selected-locs"
+  FORM_FIELDS.selectedLocs
 );
